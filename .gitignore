@@ -1,0 +1,11 @@
+# Build
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+
+# Local workspace: plugin copies, extracted archives, cloned sources, dumps
+work/

@@ -1,2 +1,14 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+
+# Plugins, compiled scripts and archives are binary: never normalize line endings
+*.esp binary
+*.esm binary
+*.esl binary
+*.bsa binary
+*.pex binary
+
+# Published mod folders are kept byte for byte as verified (sources and license in CRLF, see ModLayout)
+dist/** -text
+
+# Shell scripts run under bash: LF on every checkout
+*.sh text eol=lf

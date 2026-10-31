@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SkyshardsQuestMarkers/SkyshardsQuestMarkers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SkyshardsQuestMarkers.Tests/SkyshardsQuestMarkers.Tests.csproj" />
+  </Folder>
+</Solution>
