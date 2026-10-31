@@ -1,0 +1,79 @@
+name: Bug report
+description: Markers missing, wrong or misbehaving
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+    validations:
+      required: true
+  - type: dropdown
+    id: file
+    attributes:
+      label: File installed
+      options:
+        - Tweaks and ESLed build
+        - Original Skyshards build
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Skyshards setup
+      options:
+        - Skyshards 1.6.0 + Tweaks and ESLed
+        - Skyshards 1.6.0 only
+        - Other / translation (specify below)
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game version
+      options:
+        - "1.5.97"
+        - 1.6.x (AE)
+        - Other
+  - type: dropdown
+    id: manager
+    attributes:
+      label: Mod manager
+      options:
+        - MO2
+        - Vortex
+        - Manual
+        - Other
+  - type: dropdown
+    id: quest-system
+    attributes:
+      label: Skyshards quest system
+      options:
+        - Full
+        - Lite
+        - "Don't know"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: sqv
+    attributes:
+      label: "Console output of `sqv DMN_SkyshardsSkyrim<Hold>`"
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: "Papyrus log lines containing `SkyshardsQM`"
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I loaded SkyshardsQuestMarkers.esp after Skyshards.esp
+        - label: I installed the file that matches my Skyshards.esp
