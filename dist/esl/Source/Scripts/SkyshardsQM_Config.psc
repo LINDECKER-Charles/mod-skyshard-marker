@@ -1,0 +1,85 @@
+; Skyshards Quest Markers
+; Copyright (C) 2026 LINDECKER Charles
+;
+; This program is free software: you can redistribute it and/or modify it under the terms of the GNU General
+; Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
+; option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY
+; WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+; GNU General Public License for more details: <https://www.gnu.org/licenses/>.
+
+Scriptname SkyshardsQM_Config extends SKI_ConfigBase
+{SkyUI configuration menu: restores the markers of the hold quests started before the install and shows their state.}
+
+; Optional: without SkyUI this script does not bind and SkyshardsQM_Sync still restores the markers on each load.
+; OnInit is left to SKI_ConfigBase, which registers the menu.
+
+SkyshardsQM_Sync Property Sync Auto
+
+Int refreshOption
+
+Int Function GetVersion()
+	Return 1
+EndFunction
+
+Event OnConfigInit()
+	ModName = "Skyshards Quest Markers"
+EndEvent
+
+Event OnPageReset(String a_page)
+	SetCursorFillMode(TOP_TO_BOTTOM)
+	AddHeaderOption("Quest markers")
+	refreshOption = AddTextOption("Refresh quest markers", MarkersStateLabel())
+	AddEmptyOption()
+	AddHeaderOption("Installation")
+	AddTextOption("Quest system", Sync.QuestSystemName(), OPTION_FLAG_DISABLED)
+	AddTextOption("Built for", Sync.BuiltFor, OPTION_FLAG_DISABLED)
+	AddTextOption("Version", Sync.ModVersion, OPTION_FLAG_DISABLED)
+
+	SetCursorPosition(1)
+	AddHeaderOption("Hold quests")
+	Int i = 0
+	While i < Sync.HoldNames.Length
+		AddTextOption(Sync.HoldNames[i], Sync.HoldStatus(i), OPTION_FLAG_DISABLED)
+		i += 1
+	EndWhile
+EndEvent
+
+Event OnOptionHighlight(Int a_option)
+	If a_option == refreshOption
+		SetInfoText("Adds the missing markers to the hold quests already started in this save, for example after installing Skyshards Quest Markers mid-playthrough. This also runs on its own a few seconds after a save is loaded.")
+	EndIf
+EndEvent
+
+Event OnOptionSelect(Int a_option)
+	If a_option == refreshOption
+		SetTextOptionValue(refreshOption, "Working...")
+		ShowMessage(RestoreMarkers(), False, "OK")
+		ForcePageReset()
+	EndIf
+EndEvent
+
+String Function MarkersStateLabel()
+	If !Sync.IsBuiltForInstalledSkyshards()
+		Return "Wrong file"
+	EndIf
+
+	Int missing = Sync.MissingMarkers()
+	If missing == 0
+		Return "Up to date"
+	EndIf
+	Return "" + missing + " missing"
+EndFunction
+
+String Function RestoreMarkers()
+	Int restored = Sync.Refresh(False)
+	If restored < 0
+		Return "This file was built for " + Sync.BuiltFor + ". Install the Skyshards Quest Markers file that matches your Skyshards.esp."
+	ElseIf !Sync.IsFullQuestSystem()
+		Return "Skyshards uses its Lite quest system: hold quests and their markers only exist in Full mode. Switch to Full mode with the Skyshards configuration book."
+	ElseIf restored > 0
+		Return Sync.MarkerCount(restored) + " restored."
+	ElseIf Sync.RunningHoldQuests() == 0
+		Return "No hold quest has started yet. A hold quest and its markers appear when you absorb the first Skyshard of that hold."
+	EndIf
+	Return "All quest markers are already in place."
+EndFunction
