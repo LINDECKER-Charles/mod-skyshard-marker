@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="t d">
+<title id="t">108 Skyshards across the 9 holds</title>
+<desc id="d">Scatter map of the 108 Skyshard positions colored by hold, with convex hull areas.</desc>
+<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1b2027"/><stop offset="1" stop-color="#14171c"/></radialGradient></defs>
+<rect width="1600" height="1200" fill="url(#bg)"/>
+<text x="800.0" y="82.0" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700" fill="#d8b26a" text-anchor="middle" >108 Skyshards across the 9 holds</text>
+<text x="800.0" y="126.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#a79f8e" text-anchor="middle" >Positions of every Skyshard placed by Skyshards, colored by hold</text>
+<path d="M869.6,754.8 L1027.5,569.6 L1170.8,440.3 L1177.0,484.9 L1188.0,761.6 L1008.6,769.7 z" fill="#E69F00" fill-opacity=".10" stroke="#E69F00" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M869.6,754.8 L1027.5,569.6 L1170.8,440.3 L1177.0,484.9 L1188.0,761.6 L1008.6,769.7 z" fill="none" stroke="#E69F00" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M398.1,865.6 L455.7,818.9 L529.2,832.5 L703.2,902.7 L730.2,987.9 L577.3,969.6 L461.5,927.7 z" fill="#2FBF71" fill-opacity=".10" stroke="#2FBF71" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M398.1,865.6 L455.7,818.9 L529.2,832.5 L703.2,902.7 L730.2,987.9 L577.3,969.6 L461.5,927.7 z" fill="none" stroke="#2FBF71" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M155.4,377.5 L167.2,315.8 L340.3,245.5 L408.1,218.6 L407.7,291.6 L322.4,330.7 L229.1,358.9 z" fill="#F0E442" fill-opacity=".10" stroke="#F0E442" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M155.4,377.5 L167.2,315.8 L340.3,245.5 L408.1,218.6 L407.7,291.6 L322.4,330.7 L229.1,358.9 z" fill="none" stroke="#F0E442" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M340.8,452.5 L458.2,348.3 L527.9,366.5 L617.3,441.4 L571.4,510.6 L517.5,550.7 L413.3,542.2 z" fill="#CC79A7" fill-opacity=".10" stroke="#CC79A7" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M340.8,452.5 L458.2,348.3 L527.9,366.5 L617.3,441.4 L571.4,510.6 L517.5,550.7 L413.3,542.2 z" fill="none" stroke="#CC79A7" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M588.9,353.1 L686.3,353.0 L871.4,496.0 L873.7,559.5 L829.2,619.9 L664.8,564.1 z" fill="#E0E0E0" fill-opacity=".10" stroke="#E0E0E0" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M588.9,353.1 L686.3,353.0 L871.4,496.0 L873.7,559.5 L829.2,619.9 L664.8,564.1 z" fill="none" stroke="#E0E0E0" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M50.0,713.0 L62.4,588.1 L92.0,510.1 L180.0,481.4 L277.1,519.5 L390.6,766.4 L329.2,768.2 z" fill="#E8603C" fill-opacity=".10" stroke="#E8603C" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M50.0,713.0 L62.4,588.1 L92.0,510.1 L180.0,481.4 L277.1,519.5 L390.6,766.4 L329.2,768.2 z" fill="none" stroke="#E8603C" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M862.6,912.5 L938.5,828.1 L1054.7,825.8 L1190.7,861.9 L1240.0,995.1 L1124.5,1051.4 L939.1,968.1 z" fill="#A98BFF" fill-opacity=".10" stroke="#A98BFF" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M862.6,912.5 L938.5,828.1 L1054.7,825.8 L1190.7,861.9 L1240.0,995.1 L1124.5,1051.4 L939.1,968.1 z" fill="none" stroke="#A98BFF" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M293.3,606.6 L333.7,590.1 L576.3,590.0 L727.2,629.9 L789.2,704.3 L803.2,816.3 L592.0,804.8 L352.5,698.7 z" fill="#56B4E9" fill-opacity=".10" stroke="#56B4E9" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M293.3,606.6 L333.7,590.1 L576.3,590.0 L727.2,629.9 L789.2,704.3 L803.2,816.3 L592.0,804.8 L352.5,698.7 z" fill="none" stroke="#56B4E9" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<path d="M806.1,382.3 L868.8,303.4 L1109.3,304.2 L1087.1,413.8 L986.6,487.9 z" fill="#8FA3C4" fill-opacity=".10" stroke="#8FA3C4" stroke-opacity=".08" stroke-width="34" stroke-linejoin="round"/>
+<path d="M806.1,382.3 L868.8,303.4 L1109.3,304.2 L1087.1,413.8 L986.6,487.9 z" fill="none" stroke="#8FA3C4" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<circle cx="1018.9" cy="622.9" r="15" fill="#E69F00" opacity=".18"/><circle cx="1018.9" cy="622.9" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1142.4" cy="694.6" r="15" fill="#E69F00" opacity=".18"/><circle cx="1142.4" cy="694.6" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="869.6" cy="754.8" r="15" fill="#E69F00" opacity=".18"/><circle cx="869.6" cy="754.8" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1170.8" cy="440.3" r="15" fill="#E69F00" opacity=".18"/><circle cx="1170.8" cy="440.3" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1188.0" cy="761.6" r="15" fill="#E69F00" opacity=".18"/><circle cx="1188.0" cy="761.6" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1027.5" cy="569.6" r="15" fill="#E69F00" opacity=".18"/><circle cx="1027.5" cy="569.6" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1115.0" cy="547.8" r="15" fill="#E69F00" opacity=".18"/><circle cx="1115.0" cy="547.8" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1008.6" cy="769.7" r="15" fill="#E69F00" opacity=".18"/><circle cx="1008.6" cy="769.7" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="933.4" cy="682.9" r="15" fill="#E69F00" opacity=".18"/><circle cx="933.4" cy="682.9" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1132.9" cy="641.8" r="15" fill="#E69F00" opacity=".18"/><circle cx="1132.9" cy="641.8" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1177.0" cy="484.9" r="15" fill="#E69F00" opacity=".18"/><circle cx="1177.0" cy="484.9" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="1041.0" cy="707.0" r="15" fill="#E69F00" opacity=".18"/><circle cx="1041.0" cy="707.0" r="7" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<circle cx="518.0" cy="881.6" r="15" fill="#2FBF71" opacity=".18"/><circle cx="518.0" cy="881.6" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="577.3" cy="969.6" r="15" fill="#2FBF71" opacity=".18"/><circle cx="577.3" cy="969.6" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="703.2" cy="902.7" r="15" fill="#2FBF71" opacity=".18"/><circle cx="703.2" cy="902.7" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="398.1" cy="865.6" r="15" fill="#2FBF71" opacity=".18"/><circle cx="398.1" cy="865.6" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="730.2" cy="987.9" r="15" fill="#2FBF71" opacity=".18"/><circle cx="730.2" cy="987.9" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="607.0" cy="880.9" r="15" fill="#2FBF71" opacity=".18"/><circle cx="607.0" cy="880.9" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="455.7" cy="818.9" r="15" fill="#2FBF71" opacity=".18"/><circle cx="455.7" cy="818.9" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="572.4" cy="928.7" r="15" fill="#2FBF71" opacity=".18"/><circle cx="572.4" cy="928.7" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="529.2" cy="832.5" r="15" fill="#2FBF71" opacity=".18"/><circle cx="529.2" cy="832.5" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="461.5" cy="927.7" r="15" fill="#2FBF71" opacity=".18"/><circle cx="461.5" cy="927.7" r="7" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<circle cx="167.2" cy="315.8" r="15" fill="#F0E442" opacity=".18"/><circle cx="167.2" cy="315.8" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="407.7" cy="291.6" r="15" fill="#F0E442" opacity=".18"/><circle cx="407.7" cy="291.6" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="229.1" cy="358.9" r="15" fill="#F0E442" opacity=".18"/><circle cx="229.1" cy="358.9" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="340.3" cy="245.5" r="15" fill="#F0E442" opacity=".18"/><circle cx="340.3" cy="245.5" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="155.4" cy="377.5" r="15" fill="#F0E442" opacity=".18"/><circle cx="155.4" cy="377.5" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="408.1" cy="218.6" r="15" fill="#F0E442" opacity=".18"/><circle cx="408.1" cy="218.6" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="262.8" cy="280.4" r="15" fill="#F0E442" opacity=".18"/><circle cx="262.8" cy="280.4" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="322.4" cy="330.7" r="15" fill="#F0E442" opacity=".18"/><circle cx="322.4" cy="330.7" r="7" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<circle cx="455.1" cy="509.0" r="15" fill="#CC79A7" opacity=".18"/><circle cx="455.1" cy="509.0" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="493.5" cy="417.5" r="15" fill="#CC79A7" opacity=".18"/><circle cx="493.5" cy="417.5" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="340.8" cy="452.5" r="15" fill="#CC79A7" opacity=".18"/><circle cx="340.8" cy="452.5" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="617.3" cy="441.4" r="15" fill="#CC79A7" opacity=".18"/><circle cx="617.3" cy="441.4" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="458.2" cy="348.3" r="15" fill="#CC79A7" opacity=".18"/><circle cx="458.2" cy="348.3" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="517.5" cy="550.7" r="15" fill="#CC79A7" opacity=".18"/><circle cx="517.5" cy="550.7" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="377.3" cy="496.7" r="15" fill="#CC79A7" opacity=".18"/><circle cx="377.3" cy="496.7" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="516.0" cy="470.6" r="15" fill="#CC79A7" opacity=".18"/><circle cx="516.0" cy="470.6" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="527.9" cy="366.5" r="15" fill="#CC79A7" opacity=".18"/><circle cx="527.9" cy="366.5" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="413.3" cy="542.2" r="15" fill="#CC79A7" opacity=".18"/><circle cx="413.3" cy="542.2" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="394.5" cy="405.0" r="15" fill="#CC79A7" opacity=".18"/><circle cx="394.5" cy="405.0" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="571.4" cy="510.6" r="15" fill="#CC79A7" opacity=".18"/><circle cx="571.4" cy="510.6" r="7" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<circle cx="699.0" cy="435.3" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="699.0" cy="435.3" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="794.4" cy="534.6" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="794.4" cy="534.6" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="588.9" cy="353.1" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="588.9" cy="353.1" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="829.2" cy="619.9" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="829.2" cy="619.9" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="686.3" cy="353.0" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="686.3" cy="353.0" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="871.4" cy="496.0" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="871.4" cy="496.0" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="687.8" cy="503.5" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="687.8" cy="503.5" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="711.0" cy="565.9" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="711.0" cy="565.9" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="873.7" cy="559.5" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="873.7" cy="559.5" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="664.8" cy="564.1" r="15" fill="#E0E0E0" opacity=".18"/><circle cx="664.8" cy="564.1" r="7" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<circle cx="145.0" cy="592.6" r="15" fill="#E8603C" opacity=".18"/><circle cx="145.0" cy="592.6" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="249.1" cy="686.0" r="15" fill="#E8603C" opacity=".18"/><circle cx="249.1" cy="686.0" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="180.0" cy="481.4" r="15" fill="#E8603C" opacity=".18"/><circle cx="180.0" cy="481.4" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="390.6" cy="766.4" r="15" fill="#E8603C" opacity=".18"/><circle cx="390.6" cy="766.4" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="50.0" cy="713.0" r="15" fill="#E8603C" opacity=".18"/><circle cx="50.0" cy="713.0" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="277.1" cy="519.5" r="15" fill="#E8603C" opacity=".18"/><circle cx="277.1" cy="519.5" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="92.0" cy="510.1" r="15" fill="#E8603C" opacity=".18"/><circle cx="92.0" cy="510.1" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="177.3" cy="726.4" r="15" fill="#E8603C" opacity=".18"/><circle cx="177.3" cy="726.4" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="62.4" cy="588.1" r="15" fill="#E8603C" opacity=".18"/><circle cx="62.4" cy="588.1" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="254.7" cy="555.7" r="15" fill="#E8603C" opacity=".18"/><circle cx="254.7" cy="555.7" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="114.8" cy="655.9" r="15" fill="#E8603C" opacity=".18"/><circle cx="114.8" cy="655.9" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="329.2" cy="768.2" r="15" fill="#E8603C" opacity=".18"/><circle cx="329.2" cy="768.2" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="187.5" cy="546.6" r="15" fill="#E8603C" opacity=".18"/><circle cx="187.5" cy="546.6" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="275.0" cy="715.1" r="15" fill="#E8603C" opacity=".18"/><circle cx="275.0" cy="715.1" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="214.3" cy="622.4" r="15" fill="#E8603C" opacity=".18"/><circle cx="214.3" cy="622.4" r="7" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<circle cx="989.4" cy="906.9" r="15" fill="#A98BFF" opacity=".18"/><circle cx="989.4" cy="906.9" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1190.7" cy="1018.9" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1190.7" cy="1018.9" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1190.7" cy="861.9" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1190.7" cy="861.9" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="939.1" cy="968.1" r="15" fill="#A98BFF" opacity=".18"/><circle cx="939.1" cy="968.1" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="938.5" cy="828.1" r="15" fill="#A98BFF" opacity=".18"/><circle cx="938.5" cy="828.1" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1131.7" cy="918.6" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1131.7" cy="918.6" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1124.1" cy="849.8" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1124.1" cy="849.8" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1016.3" cy="995.5" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1016.3" cy="995.5" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="862.6" cy="912.5" r="15" fill="#A98BFF" opacity=".18"/><circle cx="862.6" cy="912.5" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1064.0" cy="889.2" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1064.0" cy="889.2" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1124.5" cy="1051.4" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1124.5" cy="1051.4" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1054.7" cy="825.8" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1054.7" cy="825.8" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1074.7" cy="963.9" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1074.7" cy="963.9" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1240.0" cy="995.1" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1240.0" cy="995.1" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="1137.5" cy="871.4" r="15" fill="#A98BFF" opacity=".18"/><circle cx="1137.5" cy="871.4" r="7" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<circle cx="627.6" cy="738.5" r="15" fill="#56B4E9" opacity=".18"/><circle cx="627.6" cy="738.5" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="461.4" cy="696.4" r="15" fill="#56B4E9" opacity=".18"/><circle cx="461.4" cy="696.4" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="628.7" cy="647.9" r="15" fill="#56B4E9" opacity=".18"/><circle cx="628.7" cy="647.9" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="592.0" cy="804.8" r="15" fill="#56B4E9" opacity=".18"/><circle cx="592.0" cy="804.8" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="738.9" cy="722.4" r="15" fill="#56B4E9" opacity=".18"/><circle cx="738.9" cy="722.4" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="503.3" cy="627.4" r="15" fill="#56B4E9" opacity=".18"/><circle cx="503.3" cy="627.4" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="415.6" cy="726.6" r="15" fill="#56B4E9" opacity=".18"/><circle cx="415.6" cy="726.6" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="727.2" cy="629.9" r="15" fill="#56B4E9" opacity=".18"/><circle cx="727.2" cy="629.9" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="375.8" cy="615.1" r="15" fill="#56B4E9" opacity=".18"/><circle cx="375.8" cy="615.1" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="803.2" cy="816.3" r="15" fill="#56B4E9" opacity=".18"/><circle cx="803.2" cy="816.3" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="352.5" cy="698.7" r="15" fill="#56B4E9" opacity=".18"/><circle cx="352.5" cy="698.7" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="789.2" cy="704.3" r="15" fill="#56B4E9" opacity=".18"/><circle cx="789.2" cy="704.3" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="293.3" cy="606.6" r="15" fill="#56B4E9" opacity=".18"/><circle cx="293.3" cy="606.6" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="696.9" cy="808.1" r="15" fill="#56B4E9" opacity=".18"/><circle cx="696.9" cy="808.1" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="333.7" cy="590.1" r="15" fill="#56B4E9" opacity=".18"/><circle cx="333.7" cy="590.1" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="692.0" cy="681.6" r="15" fill="#56B4E9" opacity=".18"/><circle cx="692.0" cy="681.6" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="429.8" cy="615.5" r="15" fill="#56B4E9" opacity=".18"/><circle cx="429.8" cy="615.5" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="576.3" cy="590.0" r="15" fill="#56B4E9" opacity=".18"/><circle cx="576.3" cy="590.0" r="7" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<circle cx="868.8" cy="303.4" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="868.8" cy="303.4" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="950.4" cy="398.4" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="950.4" cy="398.4" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="986.6" cy="487.9" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="986.6" cy="487.9" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="806.1" cy="382.3" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="806.1" cy="382.3" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="1109.3" cy="304.2" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="1109.3" cy="304.2" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="1087.1" cy="413.8" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="1087.1" cy="413.8" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="874.3" cy="420.0" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="874.3" cy="420.0" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<circle cx="990.4" cy="322.4" r="15" fill="#8FA3C4" opacity=".18"/><circle cx="990.4" cy="322.4" r="7" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<text x="1072.5" y="649.5" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#E69F00" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Eastmarch</text>
+<text x="1072.5" y="673.5" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">12 Skyshards</text>
+<text x="565.5" y="903.4" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#2FBF71" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Falkreath</text>
+<text x="565.5" y="927.4" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">10 Skyshards</text>
+<text x="289.4" y="300.2" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#F0E442" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Haafingar</text>
+<text x="289.4" y="324.2" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">8 Skyshards</text>
+<text x="480.0" y="453.1" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#CC79A7" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Hjaalmarch</text>
+<text x="480.0" y="477.1" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">12 Skyshards</text>
+<text x="735.1" y="483.8" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#E0E0E0" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">The Pale</text>
+<text x="735.1" y="507.8" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">10 Skyshards</text>
+<text x="204.1" y="632.5" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#E8603C" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">The Reach</text>
+<text x="204.1" y="656.5" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">15 Skyshards</text>
+<text x="1063.7" y="925.3" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#A98BFF" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">The Rift</text>
+<text x="1063.7" y="949.3" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">15 Skyshards</text>
+<text x="571.6" y="690.8" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#56B4E9" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Whiterun</text>
+<text x="571.6" y="714.8" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">18 Skyshards</text>
+<text x="969.1" y="375.1" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#8FA3C4" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">Winterhold</text>
+<text x="969.1" y="399.1" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ece4d2" text-anchor="middle" stroke="#14171c" stroke-width="7" stroke-linejoin="round" paint-order="stroke">8 Skyshards</text>
+<text x="1290.0" y="200.0" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#d8b26a" text-anchor="start" >Holds</text>
+<circle cx="1300" cy="242" r="9" fill="#E69F00" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="250.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >Eastmarch</text>
+<text x="1560.0" y="250.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#E69F00" text-anchor="end" >12</text>
+<circle cx="1300" cy="294" r="9" fill="#2FBF71" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="302.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >Falkreath</text>
+<text x="1560.0" y="302.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#2FBF71" text-anchor="end" >10</text>
+<circle cx="1300" cy="346" r="9" fill="#F0E442" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="354.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >Haafingar</text>
+<text x="1560.0" y="354.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#F0E442" text-anchor="end" >8</text>
+<circle cx="1300" cy="398" r="9" fill="#CC79A7" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="406.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >Hjaalmarch</text>
+<text x="1560.0" y="406.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#CC79A7" text-anchor="end" >12</text>
+<circle cx="1300" cy="450" r="9" fill="#E0E0E0" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="458.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >The Pale</text>
+<text x="1560.0" y="458.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#E0E0E0" text-anchor="end" >10</text>
+<circle cx="1300" cy="502" r="9" fill="#E8603C" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="510.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >The Reach</text>
+<text x="1560.0" y="510.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#E8603C" text-anchor="end" >15</text>
+<circle cx="1300" cy="554" r="9" fill="#A98BFF" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="562.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >The Rift</text>
+<text x="1560.0" y="562.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#A98BFF" text-anchor="end" >15</text>
+<circle cx="1300" cy="606" r="9" fill="#56B4E9" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="614.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >Whiterun</text>
+<text x="1560.0" y="614.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#56B4E9" text-anchor="end" >18</text>
+<circle cx="1300" cy="658" r="9" fill="#8FA3C4" stroke="#14171c" stroke-width="2"/>
+<text x="1324.0" y="666.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#ece4d2" text-anchor="start" >Winterhold</text>
+<text x="1560.0" y="666.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#8FA3C4" text-anchor="end" >8</text>
+<line x1="1290" y1="696" x2="1560" y2="696" stroke="#a79f8e" stroke-opacity=".5"/>
+<text x="1324.0" y="728.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#d8b26a" text-anchor="start" >Total</text>
+<text x="1560.0" y="728.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#d8b26a" text-anchor="end" >108</text>
+<path d="M1430,880 L1446,950 L1430,940 L1414,950 z" fill="#d8b26a"/>
+<path d="M1430,880 L1446,950 L1430,940 z" fill="#a98749"/>
+<text x="1430.0" y="864.0" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" fill="#d8b26a" text-anchor="middle" >N</text>
+<text x="800.0" y="1170.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#a79f8e" text-anchor="middle" >Game coordinates (Tamriel worldspace), aspect ratio preserved</text>
+</svg>
