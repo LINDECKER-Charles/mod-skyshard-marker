@@ -1,0 +1,109 @@
+ref_editorid,verdict,lieu,commentaire
+DMN_SkyshardEastmarch01,coherente,Riverside Shack,cabane au bord de la rivière à 20 m
+DMN_SkyshardEastmarch02,coherente,Mzulft,ruine dwemer étudiée par le College of Winterhold à 100 m
+DMN_SkyshardEastmarch03,coherente,cascade sur le flanc de la Throat of the World,objets de cascade à 1 m ; High Hrothgar à 330 m ; zone frontière Eastmarch / The Pale / Whiterun
+DMN_SkyshardEastmarch04,coherente,Wreck of the Winter War,proue de l'épave à 30 m ; location vanilla rattachée à Winterhold
+DMN_SkyshardEastmarch05,coherente,Ansilvund,tombeau nordique en cours de fouille à 10 m
+DMN_SkyshardEastmarch06,coherente,Windhelm (Gray Quarter),refuge des Dunmers : Windhelm à 210 m ; écuries de Windhelm à 160 m
+DMN_SkyshardEastmarch07,coherente,Hollyfrost Farm / Hlaalu Farm,fermes qui nourrissent Windhelm à 70 et 80 m
+DMN_SkyshardEastmarch08,coherente,Darkwater Crossing,lieu de l'embuscade où Ulfric a été capturé à 60 m
+DMN_SkyshardEastmarch09,coherente,Abandoned Prison,prison impériale à 60 m
+DMN_SkyshardEastmarch10,coherente,Cragwallow Slope,entrée de grotte à 67 m (Cragwallow Slope) ; entrée de Gloombound Mine à 52 m
+DMN_SkyshardEastmarch11,coherente,Wreck of the Winter War,navire de guerre occupé par des bandits à 200 m
+DMN_SkyshardEastmarch12,coherente,sources chaudes d'Eastmarch,bassins volcaniques et vapeurs à 10-23 m ; Bonestrewn Crest à 110 m
+DMN_SkyshardFalkreath01,coherente,Falkreath Watchtower,tour de guet en ruine à 0 m
+DMN_SkyshardFalkreath02,coherente,Ancestor Glade,chemin au-delà d'Ancestor Glade (Dawnguard) à 80 m
+DMN_SkyshardFalkreath03,coherente,Helgen,site des exécutions impériales à 70 m
+DMN_SkyshardFalkreath04,coherente,Knifepoint Ridge,camp de bandits à 40 m
+DMN_SkyshardFalkreath05,coherente,Southfringe Sanctum,repaire du coven (LocTypeWarlockLair) à 10 m
+DMN_SkyshardFalkreath06,coherente,Pinewatch,repaire de bandits à 60 m
+DMN_SkyshardFalkreath07,coherente,Hunter's Rest,cabane de chasseur à 40 m
+DMN_SkyshardFalkreath08,coherente,Peak's Shade Tower,tour envahie par la végétation à 0 m
+DMN_SkyshardFalkreath09,coherente,The Lady Stone,pierre dressée du lac Ilinalta à 30 m
+DMN_SkyshardFalkreath10,coherente,Cracked Tusk Keep,fort occupé par des orcs à 30 m
+DMN_SkyshardHaafingar01,coherente,Northwatch Keep,vue en surplomb sur Northwatch Keep à 190 m
+DMN_SkyshardHaafingar02,coherente,Thalmor Embassy,ambassade thalmor à 130 m
+DMN_SkyshardHaafingar03,coherente,Volskygge,tombeau nordique à 70 m
+DMN_SkyshardHaafingar04,coherente,Ravenscar Hollow,antre de hagravens sur la côte à 10 m
+DMN_SkyshardHaafingar05,coherente,Mor Khazgur,forteresse orque à 60 m ; location vanilla rattachée à The Reach
+DMN_SkyshardHaafingar06,coherente,Broken Oar Grotto,repaire des Blackblood Marauders à 110 m
+DMN_SkyshardHaafingar07,plausible,Fort Hraggstad,hauteurs à 50 m de Fort Hraggstad à l'extrémité ouest de Haafingar (côté couchant) ; pic non nommé dans les données
+DMN_SkyshardHaafingar08,coherente,Statue to Meridia,autel de Meridia (Lady of Infinite Energies) à 40 m
+DMN_SkyshardHjaalmarch01,coherente,Brood Cavern,grotte à 10 m
+DMN_SkyshardHjaalmarch02,coherente,Morthal,Morthal à 100 m
+DMN_SkyshardHjaalmarch03,coherente,caravane attaquée,chevaux sellés à 77 m ; cadavres et passager de charrette à 82-85 m
+DMN_SkyshardHjaalmarch04,coherente,Stonehills,village minier à 50 m
+DMN_SkyshardHjaalmarch05,coherente,alcôve de contrebandiers,caisses / sacs / tonneaux / couchage à 10-12 m dans une ruine nordique ; Folgunthur à 90 m
+DMN_SkyshardHjaalmarch06,coherente,Eldersblood Peak,repaire de dragon à 110 m
+DMN_SkyshardHjaalmarch07,coherente,Robber's Gorge,camp de bandits à 20 m
+DMN_SkyshardHjaalmarch08,coherente,Morthal,capitale de Hjaalmarch à 160 m
+DMN_SkyshardHjaalmarch09,coherente,piliers nordiques près d'Ustengrav,piliers de temple nordique à 3-4 m ; Ustengrav à 130 m
+DMN_SkyshardHjaalmarch10,plausible,rivière près d'Orotheim,rivière (courant / rapides) et ossements de mammouths à 43-60 m ; aucun braconnier placé dans les données ; Orotheim à 50 m
+DMN_SkyshardHjaalmarch11,coherente,Meeko's Shack,cabane de Meeko (chien) à 30 m
+DMN_SkyshardHjaalmarch12,coherente,Labyrinthian,sanctuaire en ruine à 20 m
+DMN_SkyshardThePale01,coherente,Hall of the Vigilant,quartier général des Vigilants of Stendarr à 20 m
+DMN_SkyshardThePale02,coherente,Korvanjund,sépulture du roi Borgas à 60 m
+DMN_SkyshardThePale03,coherente,ferme incendiée,ruines de ferme brûlée et cadavres calcinés à 13 m ; zone frontière avec Hjaalmarch
+DMN_SkyshardThePale04,coherente,Fellglow Keep,fort des expériences interdites à 20 m ; location vanilla rattachée à Whiterun
+DMN_SkyshardThePale05,coherente,Windward Ruins,ruines balayées par le vent à 20 m
+DMN_SkyshardThePale06,coherente,Nightgate Inn,auberge à 40 m
+DMN_SkyshardThePale07,coherente,Stonehill Bluff,camp de géants à 30 m ; location vanilla rattachée à Hjaalmarch
+DMN_SkyshardThePale08,coherente,charnier de mammouths,ossements et carcasse de mammouth avec braconniers à 3-15 m
+DMN_SkyshardThePale09,coherente,Irkngthand,ruine dwemer de la grande statue à 30 m
+DMN_SkyshardThePale10,coherente,Volunruud,tombeau nordique à 70 m
+DMN_SkyshardTheReach01,coherente,The Lover Stone,pierre dressée à 50 m
+DMN_SkyshardTheReach02,coherente,cascade près d'Old Hroldan,cascade et rapides à 9-13 m ; Old Hroldan à 100 m
+DMN_SkyshardTheReach03,coherente,Dragontooth Crater,cratère à 30 m
+DMN_SkyshardTheReach04,coherente,cercle de champignons,champignons en cercle à 3-5 m ; Bilegulch Mine à 60 m (location vanilla rattachée à Falkreath)
+DMN_SkyshardTheReach05,coherente,Dead Crone Rock,sommet tenu par les Forsworn à 30 m ; Hag Rock Redoubt à 130 m
+DMN_SkyshardTheReach06,coherente,Broken Tower Redoubt,tour brisée tenue par les Forsworn à 30 m
+DMN_SkyshardTheReach07,coherente,Bthardamz,refuge d'Orchendor (ancien serviteur de Peryite) à 80 m
+DMN_SkyshardTheReach08,coherente,Dushnikh Yal,forteresse orque à 60 m
+DMN_SkyshardTheReach09,coherente,autel de hagraven,ossements et bol de sang à 1-11 m ; Markarth à 200 m
+DMN_SkyshardTheReach10,coherente,Sundered Towers,deux tours face à face à 20 m
+DMN_SkyshardTheReach11,coherente,abords de Markarth,cascades hors de la ville ; Left Hand Mine à 60 m ; écuries de Markarth à 190 m
+DMN_SkyshardTheReach12,coherente,Lost Valley Redoubt,vallée à 60 m
+DMN_SkyshardTheReach13,coherente,Karthwasten,village minier en conflit à 130 m
+DMN_SkyshardTheReach14,coherente,genévriers sous une ruine dwemer,14 genévriers (TreeFloraJuniper) à 6 m dans des ruines dwemer non nommées
+DMN_SkyshardTheReach15,coherente,Karthspire Camp,camp forsworn sur la Karth à 30 m
+DMN_SkyshardTheRift01,coherente,Treva's Watch,fort à 30 m
+DMN_SkyshardTheRift02,coherente,Lost Tongue Overlook,repaire de dragon à 120 m
+DMN_SkyshardTheRift03,coherente,Shor's Stone,Shor's Stone à 200 m
+DMN_SkyshardTheRift04,coherente,Froki's Shack,cabane du reclus Froki à 30 m
+DMN_SkyshardTheRift05,coherente,Nilheim,tour nordique à 70 m
+DMN_SkyshardTheRift06,coherente,Autumnshade Clearing,clairière à 90 m
+DMN_SkyshardTheRift07,coherente,Shor's Stone,village minier en contrebas à 120 m
+DMN_SkyshardTheRift08,coherente,Heartwood Mill,moulin à 250 m ; Avanchnzel à 30 m
+DMN_SkyshardTheRift09,coherente,Alchemist's Shack,cabane de l'alchimiste à 30 m
+DMN_SkyshardTheRift10,coherente,Redwater Den,fumerie de skooma (Dawnguard) à 10 m
+DMN_SkyshardTheRift11,coherente,Darklight Tower,Darklight Tower à 170 m ; ruines de Rkund à 10 m
+DMN_SkyshardTheRift12,coherente,Clearspring Tarn,source chaude à 10 m
+DMN_SkyshardTheRift13,coherente,Heartwood Mill,roue à aubes du moulin à 100 m
+DMN_SkyshardTheRift14,coherente,Broken Helm Hollow,Broken Helm Hollow à 10 m ; Black-Briar Lodge à 190 m
+DMN_SkyshardTheRift15,coherente,Fort Greenwall,fort à 130 m
+DMN_SkyshardWhiterun01,coherente,Secunda's Kiss,camp de géants à 30 m ; location vanilla Secunda's Shelf rattachée à Falkreath
+DMN_SkyshardWhiterun02,coherente,Broken Fang Cave,grotte à 30 m
+DMN_SkyshardWhiterun03,coherente,Bleakwind Basin,camp de géants à 30 m
+DMN_SkyshardWhiterun04,coherente,cimetière de mammouths,ossements de mammouths en montagne à 6-15 m ; Bleak Falls Barrow à 220 m (location vanilla rattachée à Falkreath)
+DMN_SkyshardWhiterun05,coherente,cascade face à Dragonsreach,cascade à 8-19 m ; Honningbrew Meadery à 90 m
+DMN_SkyshardWhiterun06,coherente,cascade et ruisseau,cascade à 58 m qui rejoint un ruisseau ; Swindler's Den à 110 m
+DMN_SkyshardWhiterun07,plausible,Fort Sungard,ruines de Fort Sungard à 80 m (location vanilla rattachée à The Reach) ; Kjoric the White non vérifiable dans les données
+DMN_SkyshardWhiterun08,coherente,Whitewatch Tower,tour en contrebas à 100 m
+DMN_SkyshardWhiterun09,coherente,Rorikstead,village agricole à 80 m
+DMN_SkyshardWhiterun10,coherente,Throat of the World,sommet à 70 m
+DMN_SkyshardWhiterun11,coherente,Serpent's Bluff Redoubt,Serpent's Bluff à 200 m
+DMN_SkyshardWhiterun12,coherente,Whiterun Stormcloak Camp,camp Stormcloak à 30 m
+DMN_SkyshardWhiterun13,coherente,Bleakwind Bluff,tour nordique en ruine à 20 m ; location vanilla rattachée à The Reach
+DMN_SkyshardWhiterun14,coherente,Riverwood,triangle amoureux Camilla / Faendal / Sven à Riverwood (80 m)
+DMN_SkyshardWhiterun15,coherente,Lund's Hut,cabane infestée de skeevers à 30 m
+DMN_SkyshardWhiterun16,coherente,Whiterun Stables,écuries à 20 m
+DMN_SkyshardWhiterun17,coherente,îlot sur un ruisseau,îlot avec cascade à 20 m
+DMN_SkyshardWhiterun18,coherente,Dustman's Cairn,cairn à 10 m ; location vanilla rattachée à The Reach
+DMN_SkyshardWinterhold01,coherente,The Tower Stone,pierre dressée à 50 m
+DMN_SkyshardWinterhold02,coherente,Sightless Pit,grotte à 10 m
+DMN_SkyshardWinterhold03,coherente,Fort Kastav,fort de col à 50 m
+DMN_SkyshardWinterhold04,coherente,Driftshade Refuge,base de la Silver Hand à 60 m
+DMN_SkyshardWinterhold05,coherente,iceberg,iceberg à 2 m
+DMN_SkyshardWinterhold06,coherente,Snow Veil Sanctum,cachette de Karliah à 40 m
+DMN_SkyshardWinterhold07,coherente,Wayward Pass,col à 130 m
+DMN_SkyshardWinterhold08,coherente,Winterhold,site du Great Collapse à 50 m
