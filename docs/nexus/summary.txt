@@ -1,0 +1,1 @@
+Adds quest markers (map and compass) to every Skyshards riddle objective, so tracking a hold's quest shows where its remaining Skyshards are. 108 markers, riddles unchanged, works mid-playthrough. Two builds: Original Skyshards or Tweaks and ESLed. Optional SkyUI MCM.

@@ -1,0 +1,33 @@
+[size=5][b]Read before reporting[/b][/size]
+
+Most reports come down to a few causes. Check this first.
+
+[b]1. Right file?[/b]
+Tweaks and ESLed file if you use "Skyshards - Tweaks and ESLed" (ESL Patch). Original file otherwise. Install only one. A wrong file shows "Skyshards Quest Markers: this file is for <build>..." and leaves the markers off.
+
+[b]2. Full quest system?[/b]
+Lite mode is not supported. Check the Skyshards Configurator book, or the MCM page.
+
+[b]3. First Skyshard of the hold absorbed?[/b]
+A hold's quest starts with its first absorbed Skyshard. No quest, no markers.
+
+[b]4. Quest tracked?[/b]
+Markers show for the quest you track (Journal, then track / show on map). Compass limit: 16 markers at once, so track one hold at a time (Whiterun can exceed it).
+
+[b]5. Load order[/b]
+SkyshardsQuestMarkers.esp after Skyshards.esp. No other plugin editing the hold quests after it.
+
+[b]6. Console check[/b]
+Type [b]sqv DMN_SkyshardsSkyrim<Hold>[/b] (Eastmarch, Falkreath, Haafingar, Hjaalmarch, ThePale, TheReach, TheRift, Whiterun, Winterhold). The aliases DMN_Skyshard<Hold>01 and following should be filled.
+
+[b]If it still fails, report with:[/b]
+[list]
+[*]Which file you installed and your Skyshards files (with versions).
+[*]Skyrim version (1.5.97, 1.6.x).
+[*]New game or existing save.
+[*]The hold, and the [b]sqv[/b] output (copy the alias list).
+[*]Lines containing [b]SkyshardsQM[/b] from your Papyrus log (Documents\My Games\Skyrim Special Edition\Logs\Script\Papyrus.0.log; the log must be enabled).
+[*]Your load order around Skyshards.
+[/list]
+
+[b]Where to report:[/b] the Bugs tab of this page, or [url=https://github.com/LINDECKER-Charles/mod-skyshard-marker/issues]GitHub issues[/url].

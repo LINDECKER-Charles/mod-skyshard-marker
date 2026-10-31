@@ -1,0 +1,130 @@
+[center][img]{{COVER_IMAGE_URL}}[/img][/center]
+
+[b]Skyshards Quest Markers[/b] adds a quest marker (map and compass) to every riddle objective of [b]Skyshards[/b] by Deadmano, pointing at its Skyshard.
+
+Track a hold's quest, open the map, and see where the remaining Skyshards of that hold are. The riddles are unchanged and Skyshards still drives everything: this is only a patch that adds the markers.
+
+[line]
+
+[size=5][b]Features[/b][/size]
+[list]
+[*]108 quest markers, one per Skyshard, across the 9 holds (Eastmarch 12, Falkreath 10, Haafingar 8, Hjaalmarch 12, The Pale 10, The Reach 15, The Rift 15, Whiterun 18, Winterhold 8).
+[*]Markers on both the map and the compass, for the hold quest you track.
+[*]A marker disappears when you absorb its Skyshard.
+[*]Riddle texts untouched.
+[*]Safe to add mid-playthrough: running hold quests are fixed automatically after loading a save.
+[*]Optional SkyUI menu page with a manual refresh and a status per hold.
+[*]No SKSE needed: only SkyUI, for the optional menu page, requires it.
+[*]ESL-flagged plugin, works on Skyrim SE 1.5.97 and on 1.6.x / AE.
+[/list]
+
+[size=5][b]Which file do I need?[/b][/size]
+Both main files use the same plugin name. Install [b]exactly one[/b].
+[list]
+[*][b]Skyshards Quest Markers - Tweaks and ESLed[/b]: if you use [url=https://www.nexusmods.com/skyrimspecialedition/mods/115820]Skyshards - Tweaks and ESLed[/url] (its "ESL Patch" file).
+[*][b]Skyshards Quest Markers - Original Skyshards[/b]: if you use Skyshards 1.6.0 as downloaded from its own page, without the ESL patch.
+[/list]
+If you are unsure: ESL Patch installed means the ESL file, anything else means the Original file. If you install the wrong one, the markers stay off and the game shows "Skyshards Quest Markers: this file is for <build>. Install the file that matches your Skyshards." Replace it with the right file before you keep playing.
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]Skyrim Special Edition / Anniversary Edition (1.5.97 or 1.6.x)
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/60748]Skyshards[/url] 1.6.0 (both files)
+[*][url=https://www.nexusmods.com/skyrimspecialedition/mods/115820]Skyshards - Tweaks and ESLed[/url] (ESL file only)
+[*]Skyshards' [b]Full[/b] quest system (the default). The Lite quest system is not supported.
+[*]Optional: [url=https://www.nexusmods.com/skyrimspecialedition/mods/12604]SkyUI[/url] for the menu page.
+[/list]
+
+[size=5][b]Installation[/b][/size]
+[list=1]
+[*]Install the matching file with your mod manager (MO2 or Vortex).
+[*]Enable [b]SkyshardsQuestMarkers.esp[/b] and load it [b]after[/b] Skyshards.esp. LOOT sorts it correctly.
+[/list]
+Uninstalling mid-playthrough is not recommended, as with any mod that has scripts: no known damage, but script data stays in your save.
+
+[size=5][b]Existing saves[/b][/size]
+The patch works on a save in progress. About 5 seconds after a save loads, the mod fills the missing markers of the hold quests that are already running and shows "Skyshards Quest Markers: N quest markers restored." You do not need to toggle the quest system in the Skyshards Configurator book.
+
+[size=5][b]MCM (optional)[/b][/size]
+With SkyUI, the page "Skyshards Quest Markers" offers:
+[list]
+[*][b]Refresh quest markers[/b]: runs the sync now and reports how many markers were restored.
+[*][b]Quest system[/b]: Full or Lite, read from Skyshards.
+[*][b]Built for[/b]: the Skyshards file this build targets, and the mod version.
+[*][b]Hold quests[/b]: each hold with its status: "Not started", "N to find", "Completed", or "Not tracked" (Lite mode).
+[/list]
+
+[size=5][b]When do markers appear?[/b][/size]
+Skyshards starts a hold's quest when you absorb the [b]first[/b] Skyshard of that hold. From then on, every remaining Skyshard of that hold is marked. Before that, the hold has no quest, so no markers: the Skyshard beacons are still the way to find the first one.
+
+Markers are shown only for the quest you track: open the Journal, select the hold's quest ("Skyshards in Skyrim: <Hold>"), and use "Show on map" / track it.
+
+[size=5][b]Compatibility[/b][/size]
+[list]
+[*]Patches that move Skyshards (Skyshards - Tweaks - Patches, Orc Stronghold, Winterhold Restored...): compatible, markers follow the Skyshard.
+[*]Skyshards Randomized: expected to be compatible.
+[*]Any other plugin that edits the 9 hold quests: conflict, the last loaded wins.
+[/list]
+[spoiler=Compatibility details]
+[list]
+[*]Moving patches: Skyshards - Tweaks - Patches (Ryn's Bleakwind Basin, Ryn's Karthspire, RedBag's Rorikstead, Great City of Winterhold), Orc Stronghold AIO patch, Winterhold Restored patch. The alias points at the Skyshard reference, not at a position.
+[*]Skyshards Randomized: removed Skyshards appear as completed objectives, so they get no marker. Read from the mod pages, not tested in game.
+[*]Translations of Skyshards: this patch carries the English hold-quest records, so with a translation the riddles of the 9 hold quests display in English. Markers still work if the translation keeps the same FormIDs as the file you installed (translation of the original Skyshards.esp: Original file; translation of the ESLed file: ESL file). A build for a translated plugin can be generated with the open-source patcher.
+[*]Plugins editing the hold quests (DMN_SkyshardsSkyrim<Hold>): whichever loads last wins.
+[*]Not related to "Skyshards Framework" or "Skyshards Offer Skills".
+[*]Compatibility with other mods was verified by reading their pages, not by in-game testing, unless stated.
+[/list]
+[/spoiler]
+
+[size=5][b]Limitations[/b][/size]
+[list]
+[*]Full quest system only.
+[*]No markers for a hold whose quest has not started (no Skyshard absorbed there yet).
+[*]Skyrim shows at most 16 quest markers at once on the compass; the map shows all of them. Whiterun alone (17 Skyshards left when its quest starts) or several holds tracked together can exceed it: track one hold at a time.
+[*]With a translation of Skyshards, the hold-quest riddles display in English.
+[/list]
+
+[size=5][b]FAQ[/b][/size]
+[b]I do not see any marker.[/b]
+Check, in order:
+[list=1]
+[*]Is the hold's quest tracked in the Journal?
+[*]Did you absorb the first Skyshard of that hold? Before that, no quest exists.
+[*]Is Skyshards in Full mode? (Configurator book, or the MCM page.)
+[*]Is it the right file (ESL vs Original)? A wrong file shows a warning on load.
+[*]Is SkyshardsQuestMarkers.esp enabled and loaded after Skyshards.esp?
+[*]Open the console, select nothing, and type [b]sqv DMN_SkyshardsSkyrim<Hold>[/b] with Hold in Eastmarch, Falkreath, Haafingar, Hjaalmarch, ThePale, TheReach, TheRift, Whiterun, Winterhold. The aliases DMN_Skyshard<Hold>01 and following should be filled.
+[/list]
+Still stuck? See the sticky post.
+
+[b]Does it change the riddles?[/b]
+No. Objective texts are unchanged.
+
+[b]Does it work with Lite mode?[/b]
+No. In Lite mode no hold quests run. Switch back to Full in the Skyshards Configurator book. Note that the optional "Lite mode" start files of Tweaks and ESLed switch to Lite.
+
+[b]Does it work with translations?[/b]
+Markers do, riddles of the 9 hold quests show in English. See Compatibility details.
+
+[b]Will it break my save?[/b]
+No damage is known. It adds two small quests and some scripts, and overrides the 9 hold quests. As with any scripted mod, do not uninstall it mid-playthrough.
+
+[b]Why only 16 markers on the compass?[/b]
+That is an engine limit on simultaneous quest markers. The map shows all of them.
+
+[spoiler=How it works]
+The plugin overrides the 9 hold quests. For each Skyshard it adds a forced reference alias (optional, so that a disabled reference never blocks the quest) and a target on the matching objective that points at this alias. It also adds two small quests: a sync quest (vanilla Papyrus) that fills the aliases of running quests after a load, and an optional SkyUI MCM quest.
+
+The objective-to-Skyshard association was derived from Skyshards' own scripts and data, then cross-checked against geography (strict 108 to 108 match, checked automatically). The generated plugin is re-read and diffed against the original records before each release. It is an ESL-flagged .esp with a 1.70 header.
+[/spoiler]
+
+[size=5][b]Credits and permissions[/b][/size]
+[list]
+[*][b]Deadmano[/b]: Skyshards, the mod this patch is built for. Skyshards' source is GPL-3.0-or-later.
+[*][b]WhereDeadAngelsLie[/b]: Skyshards - Tweaks and ESLed, for which the ESL file is built.
+[*][b]SkyUI team[/b]: the MCM API.
+[*]This patch is not affiliated with these authors. Donation Points are disabled.
+[/list]
+
+[size=5][b]Source code[/b][/size]
+[url=https://github.com/LINDECKER-Charles/mod-skyshard-marker]github.com/LINDECKER-Charles/mod-skyshard-marker[/url] (GPL-3.0-or-later). The plugin is generated and verified by an open-source C# / Mutagen tool.

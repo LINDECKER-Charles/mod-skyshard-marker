@@ -1,0 +1,37 @@
+# Permissions and credits (proposal)
+
+**Review before use.** This is a draft for the author to check; it is not legal advice. Do not publish before both upstream authors have answered (see `outreach.md`).
+
+## Context
+
+- Skyshards (Deadmano): Nexus upload elsewhere not allowed; modification and asset use need his permission; Donation Points need permission. His GitHub repository, including the plugin and scripts, is GPL-3.0-or-later.
+- Skyshards - Tweaks and ESLed (WhereDeadAngelsLie): modification and asset use need permission; mods using its assets may not earn Donation Points; credits Deadmano.
+- This patch contains overrides of their hold-quest records (including riddle text) and, for the ESL file, is built against the ESLed plugin. Hence the permission requests, and no Donation Points.
+
+## Proposed Nexus settings
+
+- Upload permission (others uploading my files): not allowed without permission.
+- Modification (others modifying my files): allowed. Conditions: the GPL-3.0-or-later license of this mod's own work applies, and the credits below must be kept.
+- Conversion to other games: not allowed without permission.
+- Asset use in other mods: allowed for this mod's own scripts and tooling under GPL-3.0-or-later; the Skyshards and Tweaks and ESLed records are not mine to license.
+- Asset use in mods that earn Donation Points: not allowed.
+- Donation Points: disabled (opted out).
+- Tools/resources and "mod uses assets from other authors": yes, declare Skyshards and Skyshards - Tweaks and ESLed.
+
+## Author notes (paste into the permissions notes field)
+
+```
+Skyshards Quest Markers - (c) LINDECKER Charles, GPL-3.0-or-later for its own scripts and tooling. Source: https://github.com/LINDECKER-Charles/mod-skyshard-marker
+
+This patch overrides the hold quests of Skyshards by Deadmano (GPL-3.0-or-later source on GitHub) and, for the ESL file, is built against Skyshards - Tweaks and ESLed by WhereDeadAngelsLie. Their content remains theirs and is used with their permission ({{PERMISSION_STATUS_DEADMANO}}, {{PERMISSION_STATUS_WDAL}}). No assets, meshes or scripts of theirs are included.
+
+Donation Points are disabled for this mod.
+
+If you build on this work: keep the credits to Deadmano and WhereDeadAngelsLie, keep the license of the files you reuse, and do not upload this mod elsewhere without my permission.
+```
+
+## Credits section
+
+- Deadmano: Skyshards
+- WhereDeadAngelsLie: Skyshards - Tweaks and ESLed
+- SkyUI team: MCM API
