@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Generate the repository SVG visuals from mapping.csv.
+"""Generate the repository SVG diagrams from mapping.csv.
 
 Usage (from anywhere):
     python tools/visuals/render.py
 
 Reads docs/original/mapping.csv (the Skyshard positions and riddles are the
-same in both variants) and writes banner, nexus-cover, skyshards-map,
-how-it-works and pipeline SVGs into docs/images/. Standard library only;
-output is deterministic (no timestamps, fixed ordering).
+same in both variants) and writes the skyshards-map, how-it-works and pipeline
+SVGs into docs/images/. Standard library only; output is deterministic (no
+timestamps, fixed ordering). The banner and the Nexus cover are composed from
+the Skyshards cover art by compose.py, which imports this palette.
 """
 import csv
 from pathlib import Path
@@ -17,12 +18,13 @@ ROOT = Path(__file__).resolve().parents[2]
 MAPPING = ROOT / "docs" / "original" / "mapping.csv"
 OUT = ROOT / "docs" / "images"
 
-BG, BG2 = "#14171c", "#1b2027"
-TEXT, DIM = "#ece4d2", "#a79f8e"
-GOLD, CYAN = "#d8b26a", "#6fd3ff"
-FILL_BASE, FILL_PATCH, FILL_RESULT = "#1d2229", "#262116", "#12232c"
+# Night-blue palette of the Skyshards cover art; gold is kept for the quest marker and the patch.
+BG, BG2 = "#0b1022", "#161e3c"
+TEXT, DIM = "#eef1fa", "#9ba7c6"
+GOLD, CYAN = "#d8b26a", "#86b0ff"
+FILL_BASE, FILL_PATCH, FILL_RESULT = "#141b33", "#272216", "#142046"
 SANS = "'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif"
-SERIF = "Georgia, 'Times New Roman', serif"
+SERIF = "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif"
 MONO = "Consolas, 'Cascadia Mono', 'Courier New', monospace"
 
 # Okabe-Ito derived, readable on dark backgrounds.
@@ -87,17 +89,6 @@ def arrow(x0, y0, x1, y1, color, w=3):
     return s
 
 
-def glow_points(proj, rows, color=CYAN, r=5.0):
-    out = []
-    for r_ in rows:
-        px, py = proj(r_["x"], r_["y"])
-        out.append(f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(r*3.4)}" fill="{color}" opacity=".10"/>'
-                   f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(r*2)}" fill="{color}" opacity=".22"/>'
-                   f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(r)}" fill="{color}"/>'
-                   f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(r*.4)}" fill="#ffffff"/>')
-    return "\n".join(out) + "\n"
-
-
 def hull(pts):
     pts = sorted(set(pts))
     if len(pts) < 3:
@@ -143,51 +134,6 @@ def wrap(s, width):
         else:
             cur = f"{cur} {wd}".strip()
     return out + [cur]
-
-
-# ---------------------------------------------------------------- banner
-def banner(rows):
-    w, h = 1280, 400
-    p = Projection(rows, 850, 40, 390, 320)
-    b = glow_points(p, rows, r=3.6)
-    b += f'<rect x="1" y="1" width="{w-2}" height="{h-2}" fill="none" stroke="{GOLD}" stroke-opacity=".25" stroke-width="2"/>\n'
-    b += f'<rect x="70" y="106" width="64" height="4" fill="{GOLD}"/>\n'
-    b += text(70, 184, "Skyshards Quest Markers", 54, GOLD, SERIF, 700)
-    b += text(70, 238, "Quest markers for every Skyshard", 30, TEXT)
-    b += text(70, 278, "— map and compass", 30, TEXT)
-    b += text(70, 338, "Patch for Skyshards by Deadmano · 108 Skyshards · 9 holds", 20, DIM)
-    return svg(w, h, b, "Skyshards Quest Markers",
-               "Banner with the 108 Skyshard positions as glowing points.")
-
-
-# ---------------------------------------------------------------- cover
-def pill(x, y, label, size=38):
-    wd = len(label) * size * 0.55 + 110
-    s = (f'<rect x="{f(x)}" y="{y}" width="{f(wd)}" height="84" rx="42" fill="#0e1115" '
-         f'stroke="{GOLD}" stroke-width="3"/>\n')
-    cx, cy = x + 46, y + 42
-    s += f'<path d="M{f(cx)},{cy-15} L{f(cx+11)},{cy} L{f(cx)},{cy+15} L{f(cx-11)},{cy} z" fill="{CYAN}"/>\n'
-    s += text(x + 72, y + 54, label, size, TEXT, SANS, 600)
-    return s, wd
-
-
-def cover(rows):
-    w, h = 1920, 1080
-    p = Projection(rows, 1160, 150, 680, 560)
-    b = glow_points(p, rows, r=5.2)
-    b += f'<rect x="100" y="250" width="110" height="7" fill="{GOLD}"/>\n'
-    b += text(100, 390, "Skyshards", 126, GOLD, SERIF, 700)
-    b += text(100, 515, "Quest Markers", 126, GOLD, SERIF, 700)
-    b += text(104, 610, "Quest markers for every Skyshard", 48, TEXT)
-    b += text(104, 672, "— map and compass", 48, TEXT)
-    x = 100
-    for label in ("108 markers", "Works mid-playthrough", "Original & ESL builds"):
-        s, wd = pill(x, 840, label)
-        b += s
-        x += wd + 32
-    b += text(100, 990, "A patch for Skyshards by Deadmano · Skyrim Special Edition", 28, DIM)
-    return svg(w, h, b, "Skyshards Quest Markers",
-               "Nexus cover: title, tagline, Skyshard point map and three feature badges.")
 
 
 # ---------------------------------------------------------------- map
@@ -347,8 +293,7 @@ def main():
     rows = load()
     assert len(rows) == 108, len(rows)
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("banner", banner), ("nexus-cover", cover), ("skyshards-map", holdmap),
-                     ("how-it-works", howitworks), ("pipeline", pipeline)):
+    for name, fn in (("skyshards-map", holdmap), ("how-it-works", howitworks), ("pipeline", pipeline)):
         (OUT / f"{name}.svg").write_text(fn(rows), encoding="utf-8", newline="\n")
         print("wrote", OUT / f"{name}.svg")
 

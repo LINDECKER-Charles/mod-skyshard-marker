@@ -1,65 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
 <title id="t">How the markers work</title>
 <desc id="d">Diagram: hold quest, riddle objective, target and forced alias added by the patch, Skyshard, marker; then absorb, complete, marker disappears.</desc>
-<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1b2027"/><stop offset="1" stop-color="#14171c"/></radialGradient></defs>
+<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#161e3c"/><stop offset="1" stop-color="#0b1022"/></radialGradient></defs>
 <rect width="1600" height="900" fill="url(#bg)"/>
-<text x="800.0" y="76.0" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="700" fill="#d8b26a" text-anchor="middle" >How the markers work</text>
-<rect x="55" y="112" width="26" height="18" rx="4" fill="#262116" stroke="#d8b26a" stroke-width="2.5"/>
+<text x="800.0" y="76.0" font-family="'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif" font-size="46" font-weight="700" fill="#d8b26a" text-anchor="middle" >How the markers work</text>
+<rect x="55" y="112" width="26" height="18" rx="4" fill="#272216" stroke="#d8b26a" stroke-width="2.5"/>
 <text x="92.0" y="128.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#d8b26a" text-anchor="start" >Added by this patch</text>
-<rect x="330" y="112" width="26" height="18" rx="4" fill="#1d2229" stroke="#a79f8e" stroke-width="2.5"/>
-<text x="367.0" y="128.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#ece4d2" text-anchor="start" >Already done by Skyshards</text>
-<rect x="660" y="112" width="26" height="18" rx="4" fill="#12232c" stroke="#6fd3ff" stroke-width="2.5"/>
-<text x="697.0" y="128.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#6fd3ff" text-anchor="start" >What you see in game</text>
-<text x="55.0" y="180.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#a79f8e" text-anchor="start" letter-spacing="3">SETUP</text>
-<rect x="55" y="200" width="220" height="160" rx="14" fill="#1d2229" stroke="#a79f8e" stroke-width="2.5"/>
-<text x="165.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#ece4d2" text-anchor="middle" >Hold quest</text>
-<text x="165.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >Skyshards in</text>
-<text x="165.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >Skyrim: Whiterun</text>
-<rect x="309" y="200" width="220" height="160" rx="14" fill="#1d2229" stroke="#a79f8e" stroke-width="2.5"/>
-<text x="419.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#ece4d2" text-anchor="middle" >Riddle objective</text>
-<text x="419.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" font-style="italic">“Enjoying a</text>
-<text x="419.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >waterfalls view of</text>
-<text x="419.0" y="340.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" font-style="italic">Dragonsreach.”</text>
-<line x1="279.0" y1="280.0" x2="298.0" y2="280.0" stroke="#a79f8e" stroke-width="3"/>
-<path d="M306.0,280.0 L292.0,272.0 L292.0,288.0 z" fill="#a79f8e"/>
-<rect x="563" y="200" width="220" height="160" rx="14" fill="#262116" stroke="#d8b26a" stroke-width="2.5"/>
+<rect x="330" y="112" width="26" height="18" rx="4" fill="#141b33" stroke="#9ba7c6" stroke-width="2.5"/>
+<text x="367.0" y="128.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#eef1fa" text-anchor="start" >Already done by Skyshards</text>
+<rect x="660" y="112" width="26" height="18" rx="4" fill="#142046" stroke="#86b0ff" stroke-width="2.5"/>
+<text x="697.0" y="128.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#86b0ff" text-anchor="start" >What you see in game</text>
+<text x="55.0" y="180.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#9ba7c6" text-anchor="start" letter-spacing="3">SETUP</text>
+<rect x="55" y="200" width="220" height="160" rx="14" fill="#141b33" stroke="#9ba7c6" stroke-width="2.5"/>
+<text x="165.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1fa" text-anchor="middle" >Hold quest</text>
+<text x="165.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >Skyshards in</text>
+<text x="165.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >Skyrim: Whiterun</text>
+<rect x="309" y="200" width="220" height="160" rx="14" fill="#141b33" stroke="#9ba7c6" stroke-width="2.5"/>
+<text x="419.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1fa" text-anchor="middle" >Riddle objective</text>
+<text x="419.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" font-style="italic">“Enjoying a</text>
+<text x="419.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >waterfalls view of</text>
+<text x="419.0" y="340.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" font-style="italic">Dragonsreach.”</text>
+<line x1="279.0" y1="280.0" x2="298.0" y2="280.0" stroke="#9ba7c6" stroke-width="3"/>
+<path d="M306.0,280.0 L292.0,272.0 L292.0,288.0 z" fill="#9ba7c6"/>
+<rect x="563" y="200" width="220" height="160" rx="14" fill="#272216" stroke="#d8b26a" stroke-width="2.5"/>
 <text x="673.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#d8b26a" text-anchor="middle" >Target</text>
-<text x="673.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >added by the patch,</text>
-<text x="673.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >on the objective</text>
+<text x="673.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >added by the patch,</text>
+<text x="673.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >on the objective</text>
 <line x1="533.0" y1="280.0" x2="552.0" y2="280.0" stroke="#d8b26a" stroke-width="3"/>
 <path d="M560.0,280.0 L546.0,272.0 L546.0,288.0 z" fill="#d8b26a"/>
-<rect x="817" y="200" width="220" height="160" rx="14" fill="#262116" stroke="#d8b26a" stroke-width="2.5"/>
+<rect x="817" y="200" width="220" height="160" rx="14" fill="#272216" stroke="#d8b26a" stroke-width="2.5"/>
 <text x="927.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#d8b26a" text-anchor="middle" >Reference Alias</text>
-<text x="927.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >forced – added by</text>
-<text x="927.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >the patch</text>
+<text x="927.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >forced – added by</text>
+<text x="927.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >the patch</text>
 <line x1="787.0" y1="280.0" x2="806.0" y2="280.0" stroke="#d8b26a" stroke-width="3"/>
 <path d="M814.0,280.0 L800.0,272.0 L800.0,288.0 z" fill="#d8b26a"/>
-<rect x="1071" y="200" width="220" height="160" rx="14" fill="#1d2229" stroke="#a79f8e" stroke-width="2.5"/>
-<text x="1181.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#ece4d2" text-anchor="middle" >Skyshard</text>
-<text x="1181.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >placed reference</text>
-<text x="1181.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >in the world</text>
+<rect x="1071" y="200" width="220" height="160" rx="14" fill="#141b33" stroke="#9ba7c6" stroke-width="2.5"/>
+<text x="1181.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#eef1fa" text-anchor="middle" >Skyshard</text>
+<text x="1181.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >placed reference</text>
+<text x="1181.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >in the world</text>
 <line x1="1041.0" y1="280.0" x2="1060.0" y2="280.0" stroke="#d8b26a" stroke-width="3"/>
 <path d="M1068.0,280.0 L1054.0,272.0 L1054.0,288.0 z" fill="#d8b26a"/>
-<rect x="1325" y="200" width="220" height="160" rx="14" fill="#12232c" stroke="#6fd3ff" stroke-width="2.5"/>
-<text x="1435.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#6fd3ff" text-anchor="middle" >Quest marker</text>
-<text x="1435.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >on the map and</text>
-<text x="1435.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#ece4d2" text-anchor="middle" >on the compass</text>
-<line x1="1295.0" y1="280.0" x2="1314.0" y2="280.0" stroke="#6fd3ff" stroke-width="3"/>
-<path d="M1322.0,280.0 L1308.0,272.0 L1308.0,288.0 z" fill="#6fd3ff"/>
-<text x="55.0" y="440.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#a79f8e" text-anchor="start" letter-spacing="3">WHEN YOU PLAY</text>
-<rect x="55" y="460" width="400" height="100" rx="14" fill="#1d2229" stroke="#a79f8e" stroke-width="2.5"/>
-<text x="255.0" y="518.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#ece4d2" text-anchor="middle" >Absorb the Skyshard</text>
-<rect x="525" y="460" width="400" height="100" rx="14" fill="#1d2229" stroke="#a79f8e" stroke-width="2.5"/>
-<text x="725.0" y="518.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#ece4d2" text-anchor="middle" >Skyshards completes the objective</text>
-<line x1="459.0" y1="510.0" x2="514.0" y2="510.0" stroke="#a79f8e" stroke-width="3"/>
-<path d="M522.0,510.0 L508.0,502.0 L508.0,518.0 z" fill="#a79f8e"/>
-<rect x="995" y="460" width="400" height="100" rx="14" fill="#12232c" stroke="#6fd3ff" stroke-width="2.5"/>
-<text x="1195.0" y="518.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#6fd3ff" text-anchor="middle" >Marker disappears</text>
-<line x1="929.0" y1="510.0" x2="984.0" y2="510.0" stroke="#6fd3ff" stroke-width="3"/>
-<path d="M992.0,510.0 L978.0,502.0 L978.0,518.0 z" fill="#6fd3ff"/>
-<text x="55.0" y="600.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#a79f8e" text-anchor="start" >A hold quest starts when the first Skyshard of that hold is absorbed; from then on, the remaining Skyshards of the hold are marked.</text>
-<text x="55.0" y="690.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#a79f8e" text-anchor="start" letter-spacing="3">EXISTING SAVE</text>
-<rect x="55" y="710" width="1490" height="120" rx="14" fill="#262116" stroke="#d8b26a" stroke-width="2.5" stroke-dasharray="10 7"/>
-<text x="95.0" y="762.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="600" fill="#ece4d2" text-anchor="start" >Existing save? Missing markers are added automatically on load</text>
-<text x="95" y="802" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#a79f8e">— or from the MCM: <tspan fill="#d8b26a" font-weight="700">Refresh quest markers</tspan>. Riddle texts are never changed.</text>
+<rect x="1325" y="200" width="220" height="160" rx="14" fill="#142046" stroke="#86b0ff" stroke-width="2.5"/>
+<text x="1435.0" y="246.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#86b0ff" text-anchor="middle" >Quest marker</text>
+<text x="1435.0" y="286.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >on the map and</text>
+<text x="1435.0" y="313.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#eef1fa" text-anchor="middle" >on the compass</text>
+<line x1="1295.0" y1="280.0" x2="1314.0" y2="280.0" stroke="#86b0ff" stroke-width="3"/>
+<path d="M1322.0,280.0 L1308.0,272.0 L1308.0,288.0 z" fill="#86b0ff"/>
+<text x="55.0" y="440.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#9ba7c6" text-anchor="start" letter-spacing="3">WHEN YOU PLAY</text>
+<rect x="55" y="460" width="400" height="100" rx="14" fill="#141b33" stroke="#9ba7c6" stroke-width="2.5"/>
+<text x="255.0" y="518.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#eef1fa" text-anchor="middle" >Absorb the Skyshard</text>
+<rect x="525" y="460" width="400" height="100" rx="14" fill="#141b33" stroke="#9ba7c6" stroke-width="2.5"/>
+<text x="725.0" y="518.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#eef1fa" text-anchor="middle" >Skyshards completes the objective</text>
+<line x1="459.0" y1="510.0" x2="514.0" y2="510.0" stroke="#9ba7c6" stroke-width="3"/>
+<path d="M522.0,510.0 L508.0,502.0 L508.0,518.0 z" fill="#9ba7c6"/>
+<rect x="995" y="460" width="400" height="100" rx="14" fill="#142046" stroke="#86b0ff" stroke-width="2.5"/>
+<text x="1195.0" y="518.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="700" fill="#86b0ff" text-anchor="middle" >Marker disappears</text>
+<line x1="929.0" y1="510.0" x2="984.0" y2="510.0" stroke="#86b0ff" stroke-width="3"/>
+<path d="M992.0,510.0 L978.0,502.0 L978.0,518.0 z" fill="#86b0ff"/>
+<text x="55.0" y="600.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#9ba7c6" text-anchor="start" >A hold quest starts when the first Skyshard of that hold is absorbed; from then on, the remaining Skyshards of the hold are marked.</text>
+<text x="55.0" y="690.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#9ba7c6" text-anchor="start" letter-spacing="3">EXISTING SAVE</text>
+<rect x="55" y="710" width="1490" height="120" rx="14" fill="#272216" stroke="#d8b26a" stroke-width="2.5" stroke-dasharray="10 7"/>
+<text x="95.0" y="762.0" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="600" fill="#eef1fa" text-anchor="start" >Existing save? Missing markers are added automatically on load</text>
+<text x="95" y="802" font-family="'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#9ba7c6">— or from the MCM: <tspan fill="#d8b26a" font-weight="700">Refresh quest markers</tspan>. Riddle texts are never changed.</text>
 </svg>
