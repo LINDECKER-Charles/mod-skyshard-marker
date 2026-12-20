@@ -121,11 +121,13 @@ chaque push d'une version publiée échoue (`publish` refuse un `modId` ou un `f
 ## Versions suivantes
 
 1. Relever `PatchSettings.Version`, régénérer `dist/` (`dotnet run --project src/SkyshardsQuestMarkers -- build` puis
-   `verify`), recommiter `dist/` **et** `docs/esl/`, `docs/original/` (rapports de vérification : la CI en contrôle les
-   octets) et dater la section de la version dans `.github/CHANGELOG.md`. Pousser sur `main`.
+   `verify`), recommiter `dist/` **et** `docs/esl/`, `docs/original/` (rapport de vérification **et** `mapping.csv` : la CI
+   contrôle les octets du premier et les marqueurs du plugin contre le second) et dater la section de la version dans `.github/CHANGELOG.md`. Pousser sur `main`.
 2. La CI vérifie hors ligne la déclaration et le changelog, construit les deux archives depuis `dist/`
-   (`package --from-dist`, qui contrôle aussi HEDR 1.70, le flag ESL, les masters attendus et un
-   `docs/<variante>/verification.md` en N/N sans échec), publie la release GitHub `v<version>` (zips, `SHA256SUMS.txt`,
+   (`package --from-dist`, qui contrôle aussi HEDR 1.70, le flag ESL, les masters exactement `Skyrim.esm`, `Skyshards.esp`,
+   la description commençant par la version, un `docs/<variante>/verification.md` de la bonne variante en N/N sans échec
+   (base « fichier de la release », SHA-256 de la release Skyshards) et les marqueurs du plugin égaux aux 108 lignes de
+   `docs/<variante>/mapping.csv`), publie la release GitHub `v<version>` (zips, `SHA256SUMS.txt`,
    attestation). Si le tag existe déjà et que le contenu des archives diffère, le job `release` échoue (« `dist/` a
    changé sans nouvelle version »).
 3. `nexus.yml` télécharge les archives de cette release, contrôle leur SHA-256 et les envoie aux deux fichiers Nexus
