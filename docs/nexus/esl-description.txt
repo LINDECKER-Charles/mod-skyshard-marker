@@ -1,0 +1,1 @@
+For users of "Skyshards - Tweaks and ESLed" (ESL Patch), which replaces Skyshards.esp. Install only if you use that mod, and never with the Original file (same plugin name). Load after Skyshards.esp.
