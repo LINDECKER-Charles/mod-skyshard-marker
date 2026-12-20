@@ -64,7 +64,7 @@ internal static class PexBuilder
             body.UInt16(Index(property.Name));
             body.UInt16(Index(property.Type));
             body.UInt16(Index(string.Empty));
-            body.UInt32(0);
+            body.UInt32(property.Hidden ? PexFile.HiddenUserFlag : 0);
             body.Byte(AutoPropertyFlags);
             body.UInt16(Index($"::{property.Name}_var"));
         }

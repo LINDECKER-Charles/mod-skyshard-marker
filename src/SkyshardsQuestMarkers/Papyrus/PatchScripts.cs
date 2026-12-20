@@ -40,8 +40,16 @@ internal static class PatchScripts
         public const string SkyshardBase = "SkyshardBase";
         public const string QuestSystem = "QuestSystem";
         public const string BuiltFor = "BuiltFor";
-        public const string ModVersion = "ModVersion";
+
+        /// <summary>State of the MCM toggle: a <c>Hidden</c> auto property the patcher never sets, kept in the save.</summary>
+        public const string MarkersHidden = "MarkersHidden";
     }
+
+    /// <summary>
+    /// Function of <see cref="Sync"/> returning the patch version as a literal. Not a VMAD property: a save keeps the
+    /// property values of its first install, so a property would show the old version after an update.
+    /// </summary>
+    public const string SyncVersionFunction = "Version";
 
     /// <summary>Property of <see cref="Config"/> pointing at the sync quest.</summary>
     public const string ConfigSyncProperty = "Sync";

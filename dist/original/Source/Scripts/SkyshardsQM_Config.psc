@@ -32,7 +32,7 @@ Event OnPageReset(String a_page)
 	AddHeaderOption("Quest markers")
 	Bool shown = Sync.MarkersShown()
 	showOption = AddToggleOption("Show quest markers", shown)
-	If shown
+	If shown || !Sync.IsBuiltForInstalledSkyshards()
 		refreshOption = AddTextOption("Refresh quest markers", MarkersStateLabel())
 	Else
 		refreshOption = AddTextOption("Refresh quest markers", "Off", OPTION_FLAG_DISABLED)
@@ -41,7 +41,7 @@ Event OnPageReset(String a_page)
 	AddHeaderOption("Installation")
 	AddTextOption("Quest system", Sync.QuestSystemName(), OPTION_FLAG_DISABLED)
 	AddTextOption("Built for", Sync.BuiltFor, OPTION_FLAG_DISABLED)
-	AddTextOption("Version", Sync.ModVersion, OPTION_FLAG_DISABLED)
+	AddTextOption("Version", Sync.Version(), OPTION_FLAG_DISABLED)
 
 	SetCursorPosition(1)
 	AddHeaderOption("Hold quests")
@@ -60,12 +60,20 @@ Event OnOptionHighlight(Int a_option)
 	EndIf
 EndEvent
 
+Event OnOptionDefault(Int a_option)
+	If a_option == showOption && !Sync.MarkersShown()
+		OnOptionSelect(showOption)
+	EndIf
+EndEvent
+
 Event OnOptionSelect(Int a_option)
 	If a_option == showOption
 		Bool show = !Sync.MarkersShown()
 		SetToggleOptionValue(showOption, show)
 		SetTextOptionValue(refreshOption, "Working...")
-		Sync.ShowMarkers(show)
+		If Sync.ShowMarkers(show) < 0
+			ShowMessage(WrongFileMessage(), False, "OK")
+		EndIf
 		ForcePageReset()
 	ElseIf a_option == refreshOption
 		SetTextOptionValue(refreshOption, "Working...")
@@ -89,7 +97,7 @@ EndFunction
 String Function RestoreMarkers()
 	Int restored = Sync.Refresh(False)
 	If restored < 0
-		Return "This file was built for " + Sync.BuiltFor + ". Install the Skyshards Quest Markers file that matches your Skyshards.esp."
+		Return WrongFileMessage()
 	ElseIf !Sync.IsFullQuestSystem()
 		Return "Skyshards uses its Lite quest system: hold quests and their markers only exist in Full mode. Switch to Full mode with the Skyshards configuration book."
 	ElseIf restored > 0
@@ -98,4 +106,8 @@ String Function RestoreMarkers()
 		Return "No hold quest has started yet. A hold quest and its markers appear when you absorb the first Skyshard of that hold."
 	EndIf
 	Return "All quest markers are already in place."
+EndFunction
+
+String Function WrongFileMessage()
+	Return "This file was built for " + Sync.BuiltFor + ". Install the Skyshards Quest Markers file that matches your Skyshards.esp."
 EndFunction

@@ -107,7 +107,7 @@ The plugin adds two script-only, start-game-enabled quests (`Patching/PatchQuest
   starts and 5 s after every save load (`OnPlayerLoadGame` in `SkyshardsQM_PlayerAlias` calls it), then, for each
   running hold quest, fills the empty marker alias of every Skyshard whose objective is not completed. It also
   checks that it belongs to the installed `Skyshards.esp`; otherwise it does nothing and shows the notification.
-  It also holds the on/off choice of the MCM (a script variable, kept in the save, on by default; see below).
+  It also holds the on/off choice of the MCM (`MarkersHidden`, kept in the save, on by default; see below).
 - **`SkyshardsQM_Config`**. The SkyUI menu page: the *Show quest markers* toggle, a manual refresh, the quest system
   (read from the global `DMN_SkyshardsQuestSystem`, 1 = Full), the build and version, and a status per hold (*Not
   started*, *N to find*, *Completed*, *Not tracked* when Skyshards stopped the quest with its Lite system, stage 500).
@@ -116,25 +116,45 @@ The plugin adds two script-only, start-game-enabled quests (`Patching/PatchQuest
 ### Turning the markers off
 
 *Show quest markers* off empties (`Clear()`) every marker alias added by the patch in the running hold quests, absorbed
-Skyshards included; the original Skyshards aliases are never touched. On again, the sync fills at once the aliases of the
-Skyshards still to find, as the manual refresh does. While the markers are off, *Refresh quest markers* is disabled
-(value *Off*), a save load restores nothing and shows no "restored" notification, and the wrong-file warning is kept.
+Skyshards included; the original Skyshards aliases are never touched. On again (or *Default*, `OnOptionDefault`), the
+sync fills at once the aliases of the Skyshards still to find, as the manual refresh does. While the markers are off,
+*Refresh quest markers* is disabled (value *Off*), a save load restores nothing and shows no "restored" notification,
+and the wrong-file warning is kept: with the wrong file, the refresh line still reads *Wrong file* and switching the
+toggle shows the wrong-file message.
 
 The engine fills every forced alias again whenever a hold quest (re)starts: first Skyshard absorbed in a hold, or
 Skyshards switched back from Lite to Full. No Papyrus event reports a quest start to another quest, and a script on an
-alias of the hold quests would change their VMAD, outside the alias/target/`ANAM` diff the verification allows. So, only
-while the markers are off, a single update polls the hold quests every 2 s (and 5 s after a save load): for each
-running one it reads the alias of its first existing Skyshard. A quest start fills all of them, disabled Skyshards
-included, and the clear empties all of them, so that one alias tells whether the quest restarted; if it is filled,
-every marker alias of the quest is emptied. Cost per poll: one `IsRunning` per hold and one alias read per running
+alias of the hold quests would change their VMAD, outside the alias/target/`ANAM` diff the verification allows. So,
+while the markers are off, a single update polls the hold quests every 2 s (and 5 s after a save load). For each
+running one it reads the aliases of its first two existing Skyshards (two, so that a reference the engine cannot fill,
+deleted by another mod, does not hide a restart). A quest start fills all of them, disabled Skyshards included, and the
+clear empties all of them; if one is filled, every marker alias of the quest is emptied. Cost per poll: one
+`IsRunning` per hold, `IsCompleted`/`GetStageDone(500)` for the stopped ones, at most two alias reads per running
 hold. Consequence: a hold quest that starts while the markers are off shows its markers for up to about 2 s. The first
-pass after each save load empties every marker alias of the running hold quests, whatever its sentinel says: an alias a
-pass missed (toggle switched during a pass, toggle turned off while the wrong file was installed, sentinel that the
-engine could not fill) is caught at the next load at the latest.
+pass after each save load empties every marker alias of the running hold quests, whatever the sentinels say: an alias a
+pass missed (toggle switched during a pass, toggle turned off while the wrong file was installed) is caught at the
+next load at the latest.
+
+The poll is not re-armed once the markers are back on, nor once no hold quest can start again: every hold quest
+completed with all its Skyshards absorbed (stage 500, *Not tracked*, still counts as startable, since Skyshards restarts
+it when going back to Full). A save load re-checks.
 
 The flag is read again before each `Clear()` and `ForceRefTo()`, because native calls yield and the player may switch
-in between. The MCM state needs no `OnVersionUpdate`: the menu version went from 1 to 2, the choice lives in the sync
-script and defaults to on.
+in between; a refresh only counts, and notifies, the aliases it actually filled.
+
+**State kept in the save.** The choice is `MarkersHidden`, a `Bool` auto property declared `Hidden`: never set by the
+plugin (the verification fails if the VMAD sets a `Hidden` property), false (markers on) by default, so saves from
+1.0.0 and games without SkyUI keep their markers. Being a property, it can be reset from the console when the markers
+were turned off and SkyUI was then removed: `setpqv SkyshardsQM_SyncQuest MarkersHidden 0` (the markers come back
+within about 2 s, or at the next save load, with the "restored" notification). The MCM needs no `OnVersionUpdate`: the menu version went from 1
+to 2, the page is rebuilt on each opening.
+
+**Properties are baked into the save.** A save keeps the property values its first install gave the script; a later
+plugin does not change them. The VMAD of the sync script therefore only holds values that stay the same from one
+release to the next for a variant (quests, Skyshards, alias IDs, objective indexes, `BuiltFor`). The version is a
+literal returned by `Version()`, which the verification checks against `PatchSettings.Version` (1.0.0 had a
+`ModVersion` property: a 1.0.0 save showed "1.0.0" after an update). Known limit: switching an existing save to the
+other variant keeps the arrays of the first one, so the sync stays inactive ("wrong file") on that save.
 
 The Papyrus compiler is not deterministic, so `build` reuses the `.pex` already in `dist/` while the shipped `.psc` are
 identical to `src/Papyrus/`, and normalizes compiled scripts (no date, user or machine name). Compiling needs the
@@ -154,7 +174,8 @@ Creation Kit's compiler and is only done after a script change or with `--recomp
   and the original `ANAM`; `ANAM` above every AliasID; 108 targets, exactly one per mapped objective, none elsewhere;
 - added quests (flags, player alias, expected scripts, sync arrays equal to the mapping);
 - scripts: exactly the expected files, `.pex` normalized, `.psc` identical to `src/Papyrus`, VMAD properties equal to
-  the `Auto` properties.
+  the `Auto` properties but the `Hidden` ones (never in the VMAD), `SkyshardsQM_Sync.Version()` equal to
+  `PatchSettings.Version`.
 
 Unit tests (`tests/SkyshardsQuestMarkers.Tests/`, xUnit) use synthetic plugins and need no game data.
 

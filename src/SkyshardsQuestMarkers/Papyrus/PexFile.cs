@@ -4,7 +4,10 @@ using System.Text;
 namespace SkyshardsQuestMarkers.Papyrus;
 
 /// <summary>Auto property of a script: name and declared type (<c>Int[]</c>, <c>Quest</c>, a script name...).</summary>
-internal sealed record PapyrusProperty(string Name, string Type)
+/// <param name="Hidden">
+/// Declared <c>Hidden</c>: script state kept in the save, never set by the plugin (absent from the VMAD).
+/// </param>
+internal sealed record PapyrusProperty(string Name, string Type, bool Hidden = false)
 {
     public bool IsArray => Type.EndsWith("[]", StringComparison.Ordinal);
 
@@ -12,9 +15,11 @@ internal sealed record PapyrusProperty(string Name, string Type)
 
     /// <summary>Papyrus identifiers are case-insensitive.</summary>
     public bool Matches(PapyrusProperty other) =>
-        string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase) && string.Equals(Type, other.Type, StringComparison.OrdinalIgnoreCase);
+        string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(Type, other.Type, StringComparison.OrdinalIgnoreCase)
+        && Hidden == other.Hidden;
 
-    public override string ToString() => $"{Type} {Name}";
+    public override string ToString() => Hidden ? $"{Type} {Name} Hidden" : $"{Type} {Name}";
 }
 
 /// <summary>The script object of a compiled file: its name, the script it extends and its auto properties.</summary>
@@ -37,6 +42,9 @@ internal sealed record PexFile(
     private const byte MajorVersion = 3;
     private const ushort SkyrimGameId = 1;
     private const byte AutoPropertyFlag = 0x4;
+
+    /// <summary>User flag <c>Hidden</c>, index 0 of <c>TESV_Papyrus_Flags.flg</c>.</summary>
+    public const uint HiddenUserFlag = 0x1;
 
     /// <summary>Strings are stored in the compiler's ANSI code page; Latin-1 keeps every byte as is.</summary>
     private static readonly Encoding StringEncoding = Encoding.Latin1;
@@ -174,7 +182,8 @@ internal sealed record PexFile(
         {
             var propertyName = reader.StringRef(strings);
             var type = reader.StringRef(strings);
-            reader.Skip(sizeof(ushort) + sizeof(uint));
+            reader.Skip(sizeof(ushort));
+            var hidden = (reader.UInt32() & HiddenUserFlag) != 0;
             if ((reader.Byte() & AutoPropertyFlag) == 0)
             {
                 // Read/write handlers are compiled functions: out of scope, the shipped scripts only declare auto properties.
@@ -182,7 +191,7 @@ internal sealed record PexFile(
             }
 
             reader.Skip(sizeof(ushort));
-            properties[i] = new PapyrusProperty(propertyName, type);
+            properties[i] = new PapyrusProperty(propertyName, type, hidden);
         }
 
         return new PexObject(name, parent, properties);

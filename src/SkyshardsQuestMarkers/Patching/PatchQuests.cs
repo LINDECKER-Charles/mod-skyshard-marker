@@ -100,8 +100,7 @@ internal static class PatchQuests
             IntListProperty(PatchScripts.SyncProperties.ObjectiveIndexes, ordered.Select(m => (int)m.Entry.ObjectiveIndex)),
             ObjectProperty(PatchScripts.SyncProperties.SkyshardBase, SkyshardsConventions.SkyshardActivator(skyshards).FormKey),
             ObjectProperty(PatchScripts.SyncProperties.QuestSystem, SkyshardsConventions.QuestSystem(skyshards).FormKey),
-            StringProperty(PatchScripts.SyncProperties.BuiltFor, settings.Variant.BaseModName),
-            StringProperty(PatchScripts.SyncProperties.ModVersion, PatchSettings.Version));
+            StringProperty(PatchScripts.SyncProperties.BuiltFor, settings.Variant.BaseModName));
     }
 
     /// <summary>Quest VMAD: the main script, and the alias script of the player alias.</summary>
