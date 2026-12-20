@@ -236,9 +236,9 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         foreach (var (variant, files) in folders)
         {
             var fileName = ReleasePackager.ArchiveFileName(variant);
-            var sha256 = ReleasePackager.Write(workspace.For(variant).DistDirectory, files, Path.Combine(releaseDirectory, fileName));
+            var sha256 = ReleasePackager.Write(workspace.For(variant).DistDirectory, files, variant, workspace.BannerPath, Path.Combine(releaseDirectory, fileName));
             archives.Add((fileName, sha256));
-            Log.Ok($"{fileName} ({files.Count} fichiers, SHA-256 {sha256})");
+            Log.Ok($"{fileName} ({files.Count} fichiers + installeur FOMOD, SHA-256 {sha256})");
         }
 
         var checksums = ReleasePackager.WriteChecksums(releaseDirectory, archives);
