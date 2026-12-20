@@ -35,7 +35,7 @@ Unit tests use synthetic plugins and need no game data:
 
 ```
 dotnet build SkyshardsQuestMarkers.slnx   # warnings are errors
-dotnet test SkyshardsQuestMarkers.slnx
+dotnet test --solution SkyshardsQuestMarkers.slnx
 ```
 
 The Nexus publisher (`release/nexus`) needs Python 3.13 or newer and nothing else, no package to install:
