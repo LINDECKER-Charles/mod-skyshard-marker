@@ -4,15 +4,13 @@ Détail des champs et de l'envoi : `README.md`.
 
 ## 1. Dépôt GitHub public
 
-- [x] Rendre le dépôt public (fait le 2026-12-20, avant les réponses des auteurs, par décision du mainteneur ; la description Nexus et les messages de permission le citent comme open source).
+- [x] Rendre le dépôt public (fait le 2026-12-20 ; la description Nexus le cite comme open source).
 - [ ] Vérifier que `docs/images/nexus-cover.png` est joignable par `raw.githubusercontent.com/LINDECKER-Charles/mod-skyshard-marker/main/docs/images/nexus-cover.png`.
 
 ## 2. Permissions
 
-- [ ] Envoyer le message à Deadmano (`outreach.md`).
-- [ ] Envoyer le message à WhereDeadAngelsLie (`outreach.md`).
-- [ ] Attendre les réponses. Aucun fichier n'est envoyé sur Nexus sans la réponse de Deadmano, ni le fichier ESL sans celle de WhereDeadAngelsLie.
-- [ ] Renseigner les `{{PERMISSION_STATUS_*}}` de `permissions.md` et `{{AUTHOR_NEXUS_NAME}}` de `outreach.md` ; relire ces fichiers.
+- [x] Publication sans demande préalable aux auteurs, sur la base de la GPL de Skyshards (décision du 2026-12-20, `permissions.md`). Changement ou retrait si un auteur le demande.
+- [ ] Choisir la réponse « Third-party content » du formulaire (`permissions.md`) : elle engage le mainteneur.
 
 ## 3. Tests en jeu
 
@@ -26,32 +24,34 @@ Détail des champs et de l'envoi : `README.md`.
 
 ## 4. Captures
 
-- [ ] Prendre les captures en jeu (`screenshots.md`).
-- [ ] Si `docs/original/mapping.csv` ou les visuels ont changé : `python -I tools/visuals/build.py` (jeu installé requis, `tools/visuals/README.md`), puis relire les cinq PNG.
+- [ ] Prendre les captures en jeu (`screenshots.md`). Les `illustration-*.png` ne valent ni capture ni test : elles tiennent la galerie en attendant, et chaque capture prise remplace l'illustration du même sujet.
+- [ ] Si `docs/original/mapping.csv`, les scripts Papyrus, `dist/original/` ou les visuels ont changé : `python -I tools/visuals/build.py` (jeu installé requis, `tools/visuals/README.md`), puis relire les dix PNG (cinq visuels, cinq illustrations).
 
 ## 5. Build local et release GitHub
 
-- [ ] `dotnet run --project src/SkyshardsQuestMarkers -- build`
-- [ ] `dotnet run --project src/SkyshardsQuestMarkers -- verify`
-- [ ] Commiter `dist/` **et** `docs/esl/`, `docs/original/` (rapport de vérification **et** `mapping.csv`) s'ils ont changé : la CI contrôle les octets de `dist/` contre ces rapports, la version du plugin, les masters et les marqueurs contre `mapping.csv`.
-- [ ] Dater la section `1.0.0` de `.github/CHANGELOG.md` (pas `Unreleased`).
-- [ ] `python -m release.nexus check --version 1.0.0` passe.
-- [ ] Pousser sur `main` : la CI publie la release GitHub `v1.0.0` (deux zips, `SHA256SUMS.txt`, attestation).
-- [ ] Télécharger la release (`gh release download v1.0.0 --dir work/nexus-upload`, jamais dans `artifacts/`), contrôler les SHA-256 et le contenu des archives (liste dans `README.md`).
+- [x] `dotnet run --project src/SkyshardsQuestMarkers -- build`
+- [x] `dotnet run --project src/SkyshardsQuestMarkers -- verify`
+- [x] Commiter `dist/` **et** `docs/esl/`, `docs/original/` (rapport de vérification **et** `mapping.csv`) s'ils ont changé : la CI contrôle les octets de `dist/` contre ces rapports, la version du plugin, les masters et les marqueurs contre `mapping.csv`.
+- [x] Dater la section `1.0.0` de `.github/CHANGELOG.md` (pas `Unreleased`).
+- [x] `python -m release.nexus check --version 1.0.0` passe.
+- [x] Pousser sur `main` : la CI publie la release GitHub `v1.0.0` (deux zips, `SHA256SUMS.txt`, attestation).
+- [x] Télécharger la release (`gh release download v1.0.0 --dir work/nexus-upload`, jamais dans `artifacts/`), contrôler les SHA-256 et le contenu des archives (liste dans `README.md`).
 
 ## 6. Page Nexus et premier envoi manuel
 
-- [ ] Créer la page (jeu Skyrim Special Edition, catégorie Patches, contenu adulte non) : champs dans `README.md`.
-- [ ] Résumé, description, requirements, permissions et crédits (Donation Points désactivés), changelog.
-- [ ] Images : couverture en premier, ordre et légendes de `screenshots.md`.
-- [ ] Envoyer à la main les deux fichiers de la release GitHub, pris dans `work/nexus-upload/` (`README.md`, section Fichiers), sans fichier principal unique.
+- [x] Créer la page (jeu Skyrim Special Edition, catégorie Patches, contenu adulte non) : champs dans `README.md`. Brouillon non publié, mod 204115.
+- [x] Résumé, description, requirements, permissions et crédits, changelog.
+- [ ] Déclaration « Generative AI usage » (champ obligatoire de l'onglet General) : à choisir par le mainteneur, elle l'engage.
+- [ ] Vérifier que les Donation Points sont désactivés pour ce mod (réglages Donation Points du compte).
+- [ ] Images : couverture en premier, ordre et légendes de `screenshots.md` (légendes des illustrations commençant par « Illustration: »). Couverture, carte et schéma envoyés ; illustrations à ajouter.
+- [x] Envoyer à la main les deux fichiers de la release GitHub, pris dans `work/nexus-upload/` (`README.md`, section Fichiers), sans fichier principal unique.
 - [ ] Créer le post épinglé (`sticky-post.bbcode`).
 - [ ] Publier, puis relire la page en ligne : liens, spoilers, `{{` oubliés.
 
 ## 7. Automatisation
 
-- [ ] Reporter `page`, `modId` et les `fileId` de `esl` et `original` dans `release/nexus.json` ; `python -m release.nexus check --version 1.0.0`.
-- [ ] Créer l'environnement `nexus-mods`, restreint à la branche `main`, et son secret `NEXUS_API_KEY`, **avant** `NEXUS_PUBLISH` (sinon GitHub crée l'environnement sans restriction au premier run).
+- [x] Reporter `page`, `modId` et les `fileId` de `esl` et `original` dans `release/nexus.json` ; `python -m release.nexus check --version 1.0.0`.
+- [x] Créer l'environnement `nexus-mods`, restreint à la branche `main`, et son secret `NEXUS_API_KEY`, **avant** `NEXUS_PUBLISH` (sinon GitHub crée l'environnement sans restriction au premier run).
 - [ ] Définir la variable de dépôt (pas d'environnement) `NEXUS_PUBLISH=true` (seulement une fois `modId` et les deux `fileId` renseignés : sinon chaque push d'une version publiée échoue).
 - [ ] Ajouter le lien de la page Nexus au README du dépôt.
 
