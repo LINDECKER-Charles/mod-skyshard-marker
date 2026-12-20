@@ -107,6 +107,18 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(api.changelog, "holds\ncompass")
         self.assertTrue(self.reports[-1].startswith("::warning::"))
 
+    def test_refuses_to_send_a_version_below_the_one_the_file_carries(self):
+        api = FakeApi([published("1.0.0", "1"), published("1.3.0", "2"), published("1.3.0-beta.1", "3")])
+        with self.assertRaisesRegex(ValueError, "1.3.0.*pas de retour"):
+            self.publish(api)
+        self.assertEqual(api.calls, ["versions 22"])
+
+    def test_refuses_a_pre_release_before_any_call(self):
+        api = FakeApi([published("1.0.0", "1")])
+        with self.assertRaisesRegex(ValueError, "pré-release"):
+            publish(api, NexusPlan(DECLARATION, "1.2.0-beta.1", self.archive, CHANGES), self.reports.append)
+        self.assertEqual(api.calls, [])
+
     def test_a_version_already_on_the_file_is_never_sent_again(self):
         api = FakeApi([published("1.1.0", "2"), published("1.2.0", "3")],
                       changelogs=[{"version": "1.2.0", "entries": ["holds"]}])

@@ -37,9 +37,13 @@ class NexusPlan:
 
 def publish(api, plan, report, wait=time.sleep):
     declaration, version = plan.declaration, plan.version
+    if version_key(version) is None:
+        raise ValueError(f"La version {version} est une pré-release : elle remplacerait la version principale de "
+                         "Nexus Mods, elle n'y est pas publiée.")
     versions = api.versions(declaration.file_id)
     published = find_version(versions, version)
     if published is None:
+        refuse_downgrade(versions, version)
         upload = upload_archive(api, plan.archive, wait)
         api.create_version(declaration.file_id, version_request(plan, versions, upload))
         report(f"Version {version} ajoutée au fichier Nexus Mods {declaration.file_id} ({declaration.page}).")
@@ -50,6 +54,16 @@ def publish(api, plan, report, wait=time.sleep):
     report(SCAN_REPORTS.get(published.get("security_scan_status"),
                             "::notice::État de l'analyse antivirus de la version {version} inconnu.")
            .format(version=version))
+
+
+def refuse_downgrade(versions, version):
+    """A version below one the file already carries would archive it and bring the page back down."""
+    current = version_key(version)
+    later = [entry["version"] for entry in versions
+             if (key := version_key(entry.get("version"))) is not None and key > current]
+    if later:
+        raise ValueError(f"Le fichier Nexus Mods porte déjà la version {max(later, key=version_key)}, supérieure à "
+                         f"{version} : pas de retour en arrière.")
 
 
 def find_version(versions, version):
