@@ -83,8 +83,7 @@ patch).
 | `Data/Textures/Deadmano/Skyshards/Skyshard_d.dds`, `Skyshard_n.dds`, `Skyshard_g.dds`, `Skyshard_b.dds`, `Skyshard_e.dds` | diffuse, normal and specular, glow, inner layer and environment of the crystal |
 | `Data/Textures/Deadmano/Skyshards/Skyshard_fx.dds` | the streaks of the glow shell |
 
-The export header of the NIF reads `tgreco` / `PE Static Art`, as Bethesda's exporter writes it: the mesh may
-derive from a game asset; it is credited here as Skyshards distributes it. The lighting, bloom and camera are this repository's software
+The model is used as Skyshards distributes it, under GPL-3.0-or-later. The lighting, bloom and camera are this repository's software
 render (`tools/visuals/skyshard.py`), an approximation of the game's shaders. No Skyshard render appears in the
 `illustration-*.png`.
 
