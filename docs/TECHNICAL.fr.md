@@ -165,11 +165,13 @@ et `version` ([CONTRIBUTING](../.github/CONTRIBUTING.md#pipeline)). Le patcher n
 `Skyshards.esp` et écrit `work/release/`. `package --from-dist` (CI, sans jeu) archive le `dist/<variante>/` commité
 dans `artifacts/` (ignoré par git, effacé et reconstruit à chaque exécution) avec `SHA256SUMS.txt`, après avoir contrôlé
 par variante : exactement les fichiers de `ModLayout`, des octets égaux à la table « Fichiers » de
-`docs/<variante>/verification.md` commité, une description de plugin portant `PatchSettings.VersionStamp`, HEDR 1.70, le
-flag ESL, les masters attendus du plugin commité, et un `verification.md` qui affiche un résultat N/N sans section
-d'échecs. Les deux écrivent des zips reproductibles (horodatage fixe).
+`docs/<variante>/verification.md` commité, une description de plugin commençant par `PatchSettings.VersionStamp`, HEDR 1.70,
+le flag ESL, les masters exactement `Skyrim.esm`, `Skyshards.esp` dans cet ordre, un `verification.md` de la bonne
+variante qui affiche un résultat N/N sans section d'échecs, avec la base « fichier de la release » et le SHA-256 de la
+release Nexus de Skyshards de cette variante, et le mapping : les marqueurs du plugin commité (target de chaque
+objectif, alias forcé, ref) doivent être exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`. Les deux écrivent des zips reproductibles (horodatage fixe).
 Conséquence pour une nouvelle version : changer `PatchSettings.Version`, relancer `build` (et `verify`) en local,
-recommiter `dist/` **et** `docs/<variante>/`, puis ajouter ou dater la section de `.github/CHANGELOG.md` ; sinon la
+recommiter `dist/` **et** `docs/<variante>/` (rapport de vérification **et** `mapping.csv`), puis ajouter ou dater la section de `.github/CHANGELOG.md` ; sinon la
 pull request échoue.
 
 **CI** (`.github/workflows/ci.yml`), à chaque push et pull request :

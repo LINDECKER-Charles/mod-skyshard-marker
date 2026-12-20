@@ -155,9 +155,12 @@ regenerate and verify `dist/esl/` and `dist/original/`, which are committed toge
 and writes `work/release/`. `package --from-dist` (CI, no game) archives the committed `dist/<variant>/` to
 `artifacts/` (git-ignored, wiped and rebuilt on each run) with `SHA256SUMS.txt`, after checking per variant: exactly the
 files of `ModLayout`, bytes equal to the `Files` table of the committed `docs/<variant>/verification.md`, a plugin
-description carrying `PatchSettings.VersionStamp`, HEDR 1.70, the ESL flag, the masters expected of the committed
-plugin, and a `verification.md` that shows an N/N result with no failure section. Both write reproducible zips (fixed timestamps). Consequence for a new version: change
-`PatchSettings.Version`, run `build` (and `verify`) locally, recommit `dist/` **and** `docs/<variant>/`, and add or
+description starting with `PatchSettings.VersionStamp`, HEDR 1.70, the ESL flag, masters exactly `Skyrim.esm`,
+`Skyshards.esp` in that order, a `verification.md` of the right variant that shows an N/N result with no failure
+section, with the "release file" base and the SHA-256 of that variant's Skyshards Nexus release, and the mapping: the
+committed plugin's markers (each objective's target, its forced alias, the reference) must be exactly those of the 108
+rows of `docs/<variant>/mapping.csv`. Both write reproducible zips (fixed timestamps). Consequence for a new version: change
+`PatchSettings.Version`, run `build` (and `verify`) locally, recommit `dist/` **and** `docs/<variant>/` (verification report **and** `mapping.csv`), and add or
 date the section of `.github/CHANGELOG.md`; otherwise the pull request fails.
 
 **CI** (`.github/workflows/ci.yml`), on every push and pull request:

@@ -142,13 +142,15 @@ Tests take the scope of the code they test. A `CHANGELOG.md` entry goes in the c
 The version has a single source: `PatchSettings.Version` in `src/SkyshardsQuestMarkers/Patching/PatchSettings.cs`.
 
 1. **Locally** (needs the game and MO2): change `PatchSettings.Version`, run `build` (and `verify`) to regenerate and
-   verify `dist/esl/` and `dist/original/`, and commit `dist/` **and** `docs/<variant>/` (the verification reports)
+   verify `dist/esl/` and `dist/original/`, and commit `dist/` **and** `docs/<variant>/` (the verification report **and** `mapping.csv`)
    as `build(dist)`. CI has no `Skyshards.esp`, so this verification is done here only. A pull request fails if
    `dist/` no longer matches what CI checks (`package --from-dist`, per variant): exactly the files of the mod
    layout, bytes equal to the `Files` table of the committed `docs/<variant>/verification.md`, a plugin
-   description carrying `PatchSettings.VersionStamp` (the current version), HEDR 1.70, the ESL flag, the masters
-   expected of the committed plugin, and a `docs/<variant>/verification.md` that shows an N/N result with no failure
-   section. Compiled scripts are reused unless
+   description starting with `PatchSettings.VersionStamp` (the current version), HEDR 1.70, the ESL flag, masters
+   exactly `Skyrim.esm`, `Skyshards.esp` in that order, a `docs/<variant>/verification.md` of the right variant that
+   shows an N/N result with no failure section, with the "release file" base and the SHA-256 of that variant's
+   Skyshards Nexus release, and the plugin's markers (each objective's target, its forced alias, the reference)
+   exactly those of the 108 rows of `docs/<variant>/mapping.csv`. Compiled scripts are reused unless
    `src/Papyrus` changed (see [Scripts](#scripts)).
 2. In `.github/CHANGELOG.md`, add or date the version's section: `## [X.Y.Z] - YYYY-MM-DD`, or
    `## [X.Y.Z] - Unreleased` while it is not ready. `release/notes.ps1` extracts it as the release notes and fails the
