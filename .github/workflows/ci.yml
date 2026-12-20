@@ -19,6 +19,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # The Windows runner prints in cp1252 by default: a UnicodeEncodeError of the publisher would pass for a refusal.
+  PYTHONUTF8: 1
 
 jobs:
   # Read-only token: tests and packaging run third-party code (NuGet packages and their MSBuild targets).
@@ -111,6 +113,9 @@ jobs:
     concurrency:
       group: release
       cancel-in-progress: false
+    outputs:
+      # true when the GitHub release of this version exists, just created or already there; false while Unreleased.
+      published: ${{ steps.tag.outputs.published }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -124,26 +129,71 @@ jobs:
           if [ "$RELEASED" != "true" ]; then
             echo "::notice::La section [$VERSION] de CHANGELOG.md n'est pas datée (Unreleased) : rien à publier."
             echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "published=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
           count=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq "map(select(.ref == \"refs/tags/$TAG\")) | length")
           if [ "$count" -gt 0 ]; then
-            echo "::notice::$TAG existe déjà : rien à publier."
+            echo "::notice::$TAG existe déjà : rien à publier, contenu de la release vérifié."
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.tag.outputs.new == 'true'
+        if: steps.tag.outputs.published == 'true'
         with:
           name: skyshards-quest-markers
           path: release
 
       - name: Check the archives
-        if: steps.tag.outputs.new == 'true'
+        if: steps.tag.outputs.published == 'true'
         working-directory: release
         run: sha256sum --check --strict SHA256SUMS.txt
+
+      # The tag exists: dist/ must not have changed under the same version, or the archives of the release (and of
+      # Nexus Mods) would no longer be what main builds. Compared by content, entry after entry: the bytes of a zip
+      # depend on the .NET runtime of the runner.
+      - name: Same content as the release
+        if: steps.tag.outputs.published == 'true' && steps.tag.outputs.new != 'true'
+        run: |
+          existing="$RUNNER_TEMP/existing"
+          if ! gh release view "$TAG" --json tagName > /dev/null; then
+            echo "::error::$TAG existe sans release : la recréer ou supprimer le tag."
+            exit 1
+          fi
+          gh release download "$TAG" --pattern SHA256SUMS.txt --pattern 'SkyshardsQuestMarkers-*.zip' --dir "$existing"
+          (cd "$existing" && sha256sum --check --strict SHA256SUMS.txt)
+          python3 -I - release "$existing" <<'PY'
+          import hashlib
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          def contents(folder):
+              archives = {}
+              for path in sorted(Path(folder).glob("*.zip")):
+                  with zipfile.ZipFile(path) as archive:
+                      archives[path.name] = {entry.filename: hashlib.sha256(archive.read(entry)).hexdigest()
+                                             for entry in archive.infolist()}
+              return archives
+
+          built, released = contents(sys.argv[1]), contents(sys.argv[2])
+          differences = []
+          for name in sorted(built.keys() | released.keys()):
+              if name not in built or name not in released:
+                  differences.append(f"{name} : archive absente du build ou de la release")
+                  continue
+              for entry in sorted(built[name].keys() | released[name].keys()):
+                  if built[name].get(entry) != released[name].get(entry):
+                      differences.append(f"{name} : {entry}")
+          if differences:
+              print("::error::dist/ a changé sans nouvelle version : monter PatchSettings.Version.")
+              print("\n".join(differences))
+              sys.exit(1)
+          print("Le contenu des archives est celui de la release.")
+          PY
 
       # SLSA build provenance of the archives, checked with `gh attestation verify`.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -161,11 +211,15 @@ jobs:
           gh release create "$TAG" release/*.zip release/SHA256SUMS.txt "${prerelease[@]}" \
             --target "$GITHUB_SHA" --title "$TAG" --notes-file release/release-notes.md
 
-  # Sends both archives of the release to their Nexus Mods files. Every push to main retries a version that did not
-  # make it; a version already on Nexus is never sent twice. Nothing while the version is Unreleased: no release yet.
+  # Sends both archives of the release to their Nexus Mods files. While PatchSettings.Version stays the version
+  # concerned, every push to main retries a version that did not make it (otherwise: workflow_dispatch of nexus.yml);
+  # a version already on Nexus is never sent twice. Nothing while the version is Unreleased (no release yet) nor for
+  # a SemVer pre-release (it would replace the main version of the page).
   nexus:
     needs: [build, release]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.released == 'true'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.release.outputs.published == 'true'
+      && !contains(needs.build.outputs.version, '-')
     permissions:
       contents: read
     uses: ./.github/workflows/nexus.yml
