@@ -73,11 +73,11 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
 
 | Entry | Content |
 |---|---|
-| Show quest markers | On by default. Off: the markers leave the started hold quests at once, and a hold quest that starts later loses its markers within about 2 seconds. On: the markers of the Skyshards still to find come back at once, no reload needed. Saved with your game. Without SkyUI the markers are always on. |
-| Refresh quest markers | Restores the missing markers now. Its value reads *Up to date*, *N missing* or *Wrong file*; greyed out (*Off*) while the markers are turned off, and loading a save then restores no marker. |
+| Show quest markers | On by default. Applied when you close the menu. Off: the markers leave the started hold quests, and a hold quest that starts later loses its markers within about 2 seconds. On: the markers of the Skyshards still to find come back, no reload needed, with the *"N quest markers restored."* notification. Saved with your game. Without SkyUI the markers are always on. |
+| Refresh quest markers | Restores the missing markers now. Its value reads *Up to date*, *N missing* or *Wrong file*, or *Checking...* during the first seconds after a load or after turning the markers back on; greyed out (*Off*) while the markers are turned off, and loading a save then restores no marker. |
 | Quest system | *Full* or *Lite*, read from Skyshards. |
 | Built for, Version | The Skyshards file this build targets, and the version of the patch. |
-| Hold quests | Each hold: *Not started*, *N to find*, *Completed*, or *Not tracked* (stopped by the Lite system). |
+| Hold quests | Each hold: *Not started*, *N to find*, *Completed*, or *Not tracked* (stopped by the Lite system); *Checking...* during the first seconds after a load. |
 
 ## Compatibility
 

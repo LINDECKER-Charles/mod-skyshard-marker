@@ -77,11 +77,11 @@ Avec SkyUI, la page de menu **Skyshards Quest Markers** montre la même chose, e
 
 | Entrée | Contenu |
 |---|---|
-| Show quest markers | Activé par défaut. Désactivé : les marqueurs quittent aussitôt les quêtes de hold en cours, et une quête de hold qui démarre plus tard perd les siens en 2 secondes environ. Réactivé : les marqueurs des Skyshards restants reviennent aussitôt, sans recharger. Enregistré dans la sauvegarde. Sans SkyUI, les marqueurs restent toujours actifs. |
-| Refresh quest markers | Restaure les marqueurs manquants tout de suite. Sa valeur indique *Up to date*, *N missing* ou *Wrong file* ; grisé (*Off*) tant que les marqueurs sont désactivés, et le chargement d'une sauvegarde n'en restaure alors aucun. |
+| Show quest markers | Activé par défaut. Appliqué à la fermeture du menu. Désactivé : les marqueurs quittent les quêtes de hold en cours, et une quête de hold qui démarre plus tard perd les siens en 2 secondes environ. Réactivé : les marqueurs des Skyshards restants reviennent, sans recharger, avec la notification *« N quest markers restored. »* Enregistré dans la sauvegarde. Sans SkyUI, les marqueurs restent toujours actifs. |
+| Refresh quest markers | Restaure les marqueurs manquants tout de suite. Sa valeur indique *Up to date*, *N missing* ou *Wrong file*, ou *Checking...* pendant les premières secondes après un chargement ou après la réactivation des marqueurs ; grisé (*Off*) tant que les marqueurs sont désactivés, et le chargement d'une sauvegarde n'en restaure alors aucun. |
 | Quest system | *Full* ou *Lite*, lu depuis Skyshards. |
 | Built for, Version | Le fichier Skyshards visé par cette version, et la version du patch. |
-| Hold quests | Chaque hold : *Not started*, *N to find*, *Completed*, ou *Not tracked* (arrêtée par le système Lite). |
+| Hold quests | Chaque hold : *Not started*, *N to find*, *Completed*, ou *Not tracked* (arrêtée par le système Lite) ; *Checking...* pendant les premières secondes après un chargement. |
 
 ## Compatibilité
 
