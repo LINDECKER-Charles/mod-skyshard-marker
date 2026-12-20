@@ -13,7 +13,7 @@ Until the in-game shots are taken, the gallery uses five **illustrations** rende
 | `docs/images/illustration-map-whiterun.png` | "Illustration: track a hold quest, and its remaining Skyshards show on the map." |
 | `docs/images/illustration-compass.png` | "Illustration: the compass guides you to the Skyshards of the tracked hold." |
 | `docs/images/illustration-journal.png` | "Illustration: the hold quest in the journal, riddles unchanged." |
-| `docs/images/illustration-mcm.png` | "Illustration: optional SkyUI page, refresh and per-hold status (drawn without SkyUI art)." |
+| `docs/images/illustration-mcm.png` | "Illustration: optional SkyUI page, show or hide the markers, refresh and per-hold status (drawn without SkyUI art)." |
 | `docs/images/illustration-notification.png` | "Illustration: existing saves get their markers back a few seconds after loading." |
 
 Each in-game shot below replaces the illustration of the same subject in the gallery once taken.
