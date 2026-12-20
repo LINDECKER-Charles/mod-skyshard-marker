@@ -121,12 +121,34 @@ pas pour faire tourner le mod.
   système Lite, stage 500). Sans SkyUI le script ne se lie pas, les marqueurs restent actifs et la synchro fonctionne
   quand même.
 
+### Coût de la page MCM
+
+SkyUI n'affiche une page qu'au retour d'`OnPageReset`, et un appel natif sur une forme peut attendre la frame suivante :
+une page qui parcourt les Skyshards (contrôle de variante, 108 `GetBaseObject` ; lectures d'objectif et d'alias de
+chaque Skyshard restant) reste vide plusieurs secondes, plusieurs dizaines dans un gros ordre de chargement. La page ne
+lit donc que des valeurs que la synchro calcule hors du menu :
+
+- le contrôle de variante, calculé à chaque chargement (`InstalledSkyshardsCheck()` : 1, -1, ou 0 tant qu'il n'a pas
+  tourné) ;
+- les marqueurs que le dernier scan a laissés vides (`MissingMarkers()`, -1 jusqu'au premier scan après un chargement
+  ou après la réactivation des marqueurs) ;
+- les états des holds (`HoldStatuses`), calculés à chaque chargement et mis en cache avec une clé par hold : deux fois
+  le stage courant, plus un, plus un si la quête tourne. Skyshards règle le stage d'une quête de hold en cours sur dix
+  fois le nombre de ses Skyshards trouvés (`setQuestStage`) : chaque absorption change la clé et seule cette hold est
+  recalculée à l'ouverture de la page, deux appels natifs par hold au lieu d'un par Skyshard. Le contrat Papyrus de
+  `map`/`build` vérifie cette règle dans les sources de Skyshards (les scripts de `Skyshards.bsa` 1.6.0 sont
+  identiques octet pour octet à ces sources).
+
+Une valeur pas encore calculée affiche *Checking...*. L'interrupteur ne fait qu'enregistrer le choix et programmer une
+mise à jour, qui s'exécute à la fermeture du menu (les mises à jour ne tournent pas en mode menu) ; le *Refresh quest
+markers* explicite scanne toujours dans le menu, sa valeur affichant *Working...* pendant ce temps.
+
 ### Désactiver les marqueurs
 
-*Show quest markers* décoché vide (`Clear()`) tous les alias de marqueur ajoutés par le patch dans les quêtes de hold
-en cours, Skyshards absorbés compris ; les alias d'origine de Skyshards ne sont jamais touchés. Recoché (ou *Default*,
-`OnOptionDefault`), la synchro remplit aussitôt les alias des Skyshards encore à trouver, comme le rafraîchissement
-manuel. Tant que les marqueurs sont désactivés, *Refresh quest markers* est grisé (valeur *Off*), un chargement de
+*Show quest markers* décoché vide (`Clear()`), à la fermeture du menu, tous les alias de marqueur ajoutés par le patch
+dans les quêtes de hold en cours, Skyshards absorbés compris ; les alias d'origine de Skyshards ne sont jamais touchés.
+Recoché (ou *Default*, `OnOptionDefault`), la synchro remplit les alias des Skyshards encore à trouver à la fermeture
+du menu, comme le rafraîchissement manuel, et notifie les marqueurs restaurés. Tant que les marqueurs sont désactivés, *Refresh quest markers* est grisé (valeur *Off*), un chargement de
 sauvegarde ne restaure rien et n'affiche pas la notification de restauration ; l'avertissement de mauvais fichier
 reste : avec le mauvais fichier, la ligne de rafraîchissement affiche toujours *Wrong file* et basculer l'interrupteur
 affiche le message de mauvais fichier.

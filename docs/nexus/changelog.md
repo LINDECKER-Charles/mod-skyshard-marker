@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: the MCM page could stay blank for tens of seconds; it now opens at once ("Checking..." during the first seconds after a load).
+- "Show quest markers" now applies when you close the menu; turning the markers back on shows the "restored" notification.
+
 ## 1.1.0
 
 - New MCM option "Show quest markers" (on by default): turn the markers off and on at any time; the choice is saved with your game. Off, hold quests that start later lose their markers within about 2 seconds; on, the remaining markers come back without reloading.

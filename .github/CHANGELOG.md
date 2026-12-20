@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-20
+
+### Fixed
+
+- The MCM page "Skyshards Quest Markers" could stay blank for tens of seconds before showing its options. It now opens at once: it reads values computed outside the menu, and shows "Checking..." for those not computed yet, during the first seconds after a load.
+
+### Changed
+
+- "Show quest markers" now applies when you close the menu. Turning the markers back on shows the "N quest markers restored." notification.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
@@ -28,5 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warning on load, markers left off, when the installed build does not match the `Skyshards.esp` of the load order.
 - ESL-flagged plugin with header 1.70 (works on 1.5.97 and 1.6+).
 
+[1.1.1]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.1.1
 [1.1.0]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.1.0
 [1.0.0]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.0.0
