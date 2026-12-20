@@ -154,7 +154,7 @@ que là.
 16. **Le patch activé n'est pas un override tiers.** Une fois actif, `SkyshardsQuestMarkers.esp` a
     `Skyshards.esp` en master et override les QUST de hold. Le garde-fou de la décision 2 l'ignore, sinon il
     bloquerait tout rebuild.
-17. **Scripts et quêtes ajoutées, à la demande de Charles** (dérogation au brief : « pas de script Papyrus,
+17. **Scripts et quêtes ajoutées, à la demande du mainteneur** (dérogation au brief : « pas de script Papyrus,
     pas de nouvel objet »).
     - Besoin : les alias forcés ne se remplissent qu'au démarrage d'une quête. Sans aide, une quête de hold
       déjà lancée à l'installation reste sans marqueur, sauf bascule Lite → Full dans le livre de config.
@@ -389,7 +389,7 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 
 ## Reste à tester en jeu
 
-À faire par Charles, avec la variante `esl` déjà déposée et activée dans le profil `Default`.
+À faire par le mainteneur, avec la variante `esl` déjà déposée et activée dans le profil `Default`.
 
 1. Nouvelle partie : absorber un premier Skyshard dans une hold, puis `sqv DMN_SkyshardsSkyrim<Hold>` :
    tous les alias `DMN_Skyshard<Hold>NN` sont remplis. Suivre la quête et ouvrir la carte : un marqueur par
