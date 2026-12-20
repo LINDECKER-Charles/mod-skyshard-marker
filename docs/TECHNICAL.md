@@ -146,27 +146,48 @@ names the archives, is written in the plugin description and, with the dated `.g
 the release.
 
 **Local maintenance** (needs the game and MO2). `dotnet run --project src/SkyshardsQuestMarkers -- build` then `verify`
-regenerate and verify `dist/esl/` and `dist/original/`, which are committed. Pipeline verbs: `env`, `dump`, `map`,
-`build`, `verify`, `deploy`, `package` ([CONTRIBUTING](../.github/CONTRIBUTING.md#pipeline)). The patcher only reads
-outside the repository; `deploy` is the single exception and never enables the mod.
+regenerate and verify `dist/esl/` and `dist/original/`, which are committed together with their reports
+`docs/<variant>/verification.md`. Pipeline verbs: `env`, `dump`, `map`, `build`, `verify`, `deploy`, `package`, plus
+`version` ([CONTRIBUTING](../.github/CONTRIBUTING.md#pipeline)). The patcher only reads outside the repository;
+`deploy` is the single exception and never enables the mod.
+
+**Two ways to archive.** `package` (local) re-verifies each Nexus release found in MO2 against its `Skyshards.esp`
+and writes `work/release/`. `package --from-dist` (CI, no game) archives the committed `dist/<variant>/` to
+`artifacts/` (git-ignored) with `SHA256SUMS.txt`, after checking per variant: exactly the files of `ModLayout`, bytes
+equal to the `Files` table of the committed `docs/<variant>/verification.md`, and a plugin description carrying
+`PatchSettings.VersionStamp`. Both write reproducible zips (fixed timestamps). Consequence for a new version: change
+`PatchSettings.Version`, run `build` (and `verify`) locally, recommit `dist/` **and** `docs/<variant>/`, and add or
+date the section of `.github/CHANGELOG.md`; otherwise the pull request fails.
 
 **CI** (`.github/workflows/ci.yml`), on every push and pull request:
 
-- .NET build and tests;
-- the Nexus publisher's tests (Python, standard library only, `release/nexus`) and `python -m release.nexus check`,
-  offline;
-- the two release archives, built from the committed `dist/`. CI has no `Skyshards.esp`, so it does not re-verify them
-  against the masters: that is done locally before committing `dist/`.
+- .NET restore, build and tests;
+- `version` (prints `PatchSettings.Version`, which must be `X.Y.Z` with an optional SemVer suffix);
+- `package --from-dist`: the two release archives and `SHA256SUMS.txt`, built from the committed `dist/` (see above).
+  CI has no `Skyshards.esp`, so it does not re-verify them against the masters: that is done locally before
+  committing `dist/`;
+- `release/notes.ps1`: the notes of the version, extracted from `.github/CHANGELOG.md`. It fails when the section is
+  missing, empty or its heading is not `## [X.Y.Z] - YYYY-MM-DD` / `- Unreleased`, and returns `true` only for a dated
+  section;
+- the Nexus publisher's tests (Python 3.13, standard library only, `release/nexus`) and
+  `python -m release.nexus check --version <version>`, offline;
+- upload of the archives and the notes as a workflow artifact.
 
-**Release.** When a version reaches `main`, its tag `v<version>` does not exist yet **and** its `.github/CHANGELOG.md`
-section is dated (`## [X.Y.Z] - YYYY-MM-DD`, not `Unreleased`), CI publishes the GitHub release:
-`SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` and a SLSA
-build provenance attestation ([SECURITY](../SECURITY.md#verify-a-release)). Tags `v*` are immutable and `main` takes no
-force-push.
+**Release.** On a push to `main`, the `release` job (write token and signing identity, **no checkout**: it only
+handles the archives the build job produced and tested) publishes the GitHub release when its tag `v<version>` does
+not exist yet **and** the `.github/CHANGELOG.md` section is dated (`## [X.Y.Z] - YYYY-MM-DD`, not `Unreleased`). It
+checks `SHA256SUMS.txt`, attests the provenance (SLSA) and creates the release with
+`SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` and the
+notes ([SECURITY](../SECURITY.md#verify-a-release)). A SemVer suffix (`-beta.1`) makes it a pre-release. Tags `v*` are
+immutable and `main` takes no force-push.
 
-**Nexus.** `.github/workflows/nexus.yml` (environment `nexus-mods`, secret `NEXUS_API_KEY`) runs only when the variable
-`NEXUS_PUBLISH` is `true`, and sends the two archives of the release to the two Nexus files declared in
-`release/nexus.json`. The first upload is manual: see [`nexus/`](nexus/publication-checklist.md).
+**Nexus.** The `nexus` job of `ci.yml` runs on `main` only when the section is dated, and calls
+`.github/workflows/nexus.yml` (environment `nexus-mods`, secret `NEXUS_API_KEY`), which then runs only if the
+repository variable `NEXUS_PUBLISH` is `true`. It downloads the release assets, checks them against `SHA256SUMS.txt`
+and sends each archive to its Nexus file declared in `release/nexus.json` (`python -m release.nexus publish --version
+<v> --file <esl|original> --archive <zip>`); a version already on a file is not sent twice. Set `NEXUS_PUBLISH` only
+once the page exists and every `fileId` is filled in: before that, each push of a released version fails. The first
+upload is manual: see [`nexus/`](nexus/publication-checklist.md).
 
 **Security tooling.** CodeQL (C#, Python, Actions) and Dependabot (NuGet, Actions) run weekly.
 

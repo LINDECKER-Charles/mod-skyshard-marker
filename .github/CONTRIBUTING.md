@@ -42,7 +42,7 @@ The Nexus publisher (`release/nexus`) needs Python 3.13 or newer and nothing els
 
 ```
 python -m unittest discover --start-directory release/tests --top-level-directory .
-python -m release.nexus check          # offline: validates release/nexus.json and the docs/nexus files
+python -m release.nexus check --version <version>   # offline: release/nexus.json, docs/nexus files, changelog of the version
 ```
 
 CI runs all of these on every push and pull request.
@@ -61,7 +61,9 @@ dotnet run --project src/SkyshardsQuestMarkers -- <verb> [options]
 | `build` | Generate, verify and publish every variant to `dist/<variant>/`, with `docs/<variant>/verification.md`. |
 | `verify` | Re-verify the published variants. Writes nothing. |
 | `deploy` | Copy the verified variant matching the MO2 winner into the MO2 mod folder "Skyshards Quest Markers". Never enables it. |
-| `package` | Re-verify the variants, then write reproducible release zips and `SHA256SUMS.txt` to `work/release/`. |
+| `package` | Re-verify the variants against the MO2 `Skyshards.esp`, then write reproducible release zips and `SHA256SUMS.txt` to `work/release/`. |
+| `package --from-dist` | CI path, no game and no MO2: archive the committed `dist/<variant>/` to `artifacts/` (git-ignored) with `SHA256SUMS.txt`. No re-verification against the masters; see [Releases](#releases). |
+| `version` | Print `PatchSettings.Version` alone (used by CI). |
 
 Options:
 
@@ -139,19 +141,29 @@ Tests take the scope of the code they test. A `CHANGELOG.md` entry goes in the c
 
 The version has a single source: `PatchSettings.Version` in `src/SkyshardsQuestMarkers/Patching/PatchSettings.cs`.
 
-1. **Locally** (needs the game and MO2): change the version if needed, then run `build` and `verify` to regenerate and
-   verify `dist/esl/` and `dist/original/`, and commit them (`build(dist)`). CI has no `Skyshards.esp`, so this
-   verification is done here only. Compiled scripts are reused unless `src/Papyrus` changed (see [Scripts](#scripts)).
-2. In `.github/CHANGELOG.md`, give the version its section `## [X.Y.Z] - YYYY-MM-DD`. A section still marked
-   `Unreleased` publishes nothing.
-3. Merge to `main`. CI builds and tests, checks the Nexus publisher offline (`python -m release.nexus check`) and builds
-   the archives from the committed `dist/`. When the version has no `v<version>` tag yet and a dated changelog section,
-   it publishes the GitHub release: `SkyshardsQuestMarkers-<version>-esl.zip`,
-   `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` and a provenance attestation
-   ([SECURITY.md](../SECURITY.md#verify-a-release)). Tags `v*` are immutable.
-4. **Nexus**: `.github/workflows/nexus.yml` (environment `nexus-mods`, secret `NEXUS_API_KEY`) sends the two archives of
-   the release to the two files declared in `release/nexus.json`, only when the repository variable `NEXUS_PUBLISH` is
-   `true`. The first upload is manual: see [`docs/nexus/`](../docs/nexus/publication-checklist.md).
+1. **Locally** (needs the game and MO2): change `PatchSettings.Version`, run `build` (and `verify`) to regenerate and
+   verify `dist/esl/` and `dist/original/`, and commit `dist/` **and** `docs/<variant>/` (the verification reports)
+   as `build(dist)`. CI has no `Skyshards.esp`, so this verification is done here only. A pull request fails if
+   `dist/` no longer matches what CI checks (`package --from-dist`, per variant): exactly the files of the mod
+   layout, bytes equal to the `Files` table of the committed `docs/<variant>/verification.md`, and a plugin
+   description carrying `PatchSettings.VersionStamp` (the current version). Compiled scripts are reused unless
+   `src/Papyrus` changed (see [Scripts](#scripts)).
+2. In `.github/CHANGELOG.md`, add or date the version's section: `## [X.Y.Z] - YYYY-MM-DD`, or
+   `## [X.Y.Z] - Unreleased` while it is not ready. `release/notes.ps1` extracts it as the release notes and fails the
+   build when the section is missing, empty or has another heading format; only a dated section is released.
+3. Merge to `main`. CI (Windows) builds, tests, runs `package --from-dist`, extracts the notes, runs the Nexus
+   publisher's tests and `python -m release.nexus check --version <version>` (offline: declaration, names, changes),
+   and uploads the archives. The `release` job (no checkout, only the archives of the build job) then runs when the
+   section is dated and `v<version>` does not exist yet: it checks `SHA256SUMS.txt`, attests the provenance and
+   creates the GitHub release with `SkyshardsQuestMarkers-<version>-esl.zip`,
+   `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` and the notes
+   ([SECURITY.md](../SECURITY.md#verify-a-release)). A version with a SemVer suffix (`1.0.0-beta.1`) is published as a
+   pre-release. Tags `v*` are immutable.
+4. **Nexus**: when the section is dated, the `nexus` job calls `.github/workflows/nexus.yml` (environment
+   `nexus-mods`, secret `NEXUS_API_KEY`), which downloads the release assets, checks their SHA-256 and sends each
+   archive to its file declared in `release/nexus.json`. It only runs when the repository variable `NEXUS_PUBLISH` is
+   `true`: set it once the page exists and every `fileId` is filled in, otherwise each push of a released version
+   fails. The first upload is manual: see [`docs/nexus/`](../docs/nexus/publication-checklist.md).
 
 CodeQL (C#, Python, Actions) and Dependabot (NuGet, Actions) run weekly; Dependabot pull requests follow the `ci` or
 `build` commit conventions above.
