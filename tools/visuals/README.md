@@ -121,7 +121,9 @@ positions of the compass markers) is laid out here.
   the engine; here, objective index order, the tracked quest selected. Long names are shrunk to their field, long
   riddles wrap.
 - **`mcm`**: the page of `SkyshardsQM_Config` with the strings of the script, drawn plainly with the game's fonts and
-  the HUD glow line under the title. The look of a SkyUI menu belongs to SkyUI: **no SkyUI file is read or drawn**.
+  the HUD glow line under the title: "Show quest markers" ticked (a plain square box drawn here), "Refresh quest
+  markers" highlighted with its info text, "Version" as `Version()` of `SkyshardsQM_Sync` returns it. The look of a
+  SkyUI menu belongs to SkyUI: **no SkyUI file is read or drawn**.
 
 No logo of the game or its publisher (Skyrim, The Elder Scrolls, Bethesda) is extracted or drawn: `startmenu.swf` and
 `titles.swf` are not read. The only logo is the mod's own (`logo.png`). The illustrations carry no Skyshard render:

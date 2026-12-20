@@ -12,8 +12,9 @@ here by hand from the sources below; the MCM panel is drawn without any SkyUI fi
 
 Strings come from the sources only: riddles and positions from docs/original/mapping.csv; quest name and journal log
 from dist/original/SkyshardsQuestMarkers.esp (it carries the quest records of Skyshards.esp); MCM labels, statuses and
-the restore notification from src/Papyrus/*.psc (each literal is checked against the script); hold names, version and
-"Built for" from the patcher sources; menu labels from the game's translate_english.txt.
+the restore notification from src/Papyrus/*.psc (each literal is checked against the script), the version from
+Version() of SkyshardsQM_Sync.psc; hold names and "Built for" from the patcher sources; menu labels from the game's
+translate_english.txt.
 """
 import hashlib
 import math
@@ -101,8 +102,18 @@ class Sources:
 
     @cached_property
     def version(self):
-        src = (SOURCES / "Patching" / "PatchSettings.cs").read_text(encoding="utf-8")
-        return re.search(r'public const string Version = "([^"]+)";', src)[1]
+        """What Version() of the Sync script returns: the "Version" row of the MCM shows it."""
+        m = re.search(r'String Function Version\(\)\s+Return "([^"]+)"\s+EndFunction', self.sync_psc)
+        if m is None:
+            raise SystemExit("illustrations: Version() not found in SkyshardsQM_Sync.psc, update illustrations.py")
+        return m[1]
+
+    def info_text(self, option):
+        """SetInfoText of the MCM option whose id variable is `option` (OnOptionHighlight)."""
+        m = re.search(rf'a_option == {option}\s+SetInfoText\("([^"]+)"\)', self.config_psc)
+        if m is None:
+            raise SystemExit(f"illustrations: no SetInfoText for {option} in SkyshardsQM_Config.psc")
+        return m[1]
 
     @cached_property
     def built_for(self):
@@ -418,12 +429,31 @@ def mcm(game, src, st):
             ImageDraw.Draw(hl).rectangle((x - 12, y - 31, x + cw + 12, y + 13), fill=60)
             img.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", img.size, (255, 255, 255)).split(), hl)))
         p.text((x, y), label, 25, WHITE if enabled else dim, LIGHT, "ls", 0.02)
-        p.text((x + cw, y), value, 25, WHITE if enabled else dim, UI, "rs", 0.02)
+        if isinstance(value, bool):
+            checkbox(x + cw, y - 9, value, WHITE if enabled else dim)
+        else:
+            p.text((x + cw, y), value, 25, WHITE if enabled else dim, UI, "rs", 0.02)
+
+    def checkbox(right, cy, checked, colour, size=20, ss=4):
+        """Plain square box (ticked or not), right-aligned like the values, drawn here: no SkyUI art."""
+        s = size * ss
+        mark = Image.new("L", (s + 2 * ss, s + 2 * ss))
+        md = ImageDraw.Draw(mark)
+        md.rectangle((ss, ss, ss + s - 1, ss + s - 1), outline=255, width=2 * ss)
+        if checked:
+            md.line([(ss + s * 0.22, ss + s * 0.52), (ss + s * 0.43, ss + s * 0.74), (ss + s * 0.80, ss + s * 0.28)],
+                    fill=255, width=3 * ss, joint="curve")
+        mark = mark.resize((size + 2, size + 2), Image.Resampling.BOX)
+        layer = Image.new("RGBA", mark.size, colour[:3] + (255,))
+        layer.putalpha(mark)
+        img.alpha_composite(layer, (round(right - size - 1), round(cy - size / 2 - 1)))
 
     x, y = cols[0], 240
     header(x, y, src.config("Quest markers"))
-    option(x, y + row_h + 14, src.config("Refresh quest markers"), src.config("Up to date"), highlight=True)
-    y += 2 * row_h + 14 + row_h  # AddEmptyOption
+    # Scenario: markers shown (the default), the refresh option highlighted.
+    option(x, y + row_h + 14, src.config("Show quest markers"), True)
+    option(x, y + 2 * row_h + 14, src.config("Refresh quest markers"), src.config("Up to date"), highlight=True)
+    y += 3 * row_h + 14 + row_h  # AddEmptyOption
     header(x, y, src.config("Installation"))
     for i, (label, value) in enumerate(((src.config("Quest system"), src.sync("Full")),
                                         (src.config("Built for"), src.built_for),
@@ -435,7 +465,7 @@ def mcm(game, src, st):
     for i, (hold, _) in enumerate(src.holds):
         option(x, y + (i + 1) * row_h + 14, hold, st.status(hold), enabled=False)
 
-    info = src.config_psc.split('SetInfoText("', 1)[1].split('")', 1)[0]
+    info = src.info_text("refreshOption")
     d.line((box[0] + 40, 740, box[2] - 40, 740), fill=rule, width=1)
     lines = Screen(game, img, 1).wrap(info, w - 2 * 200, 22, 22 * 0.02, LIGHT)
     for i, ln in enumerate(lines):
