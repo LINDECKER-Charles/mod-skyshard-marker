@@ -255,7 +255,7 @@ que là.
     capitales de la même source ; texte dans les polices du jeu (`fonts_en.swf`, rasterisées depuis leurs
     contours, aucune police versionnée) ; liseré lumineux du HUD et parchemin des notes pour l'habillage.
     Projection contrôlée à chaque rendu (cellule de chaque Skyshard, hauteur médiane au-dessus du terrain ≈ 160).
-    Aucun logo, aucun fichier du jeu versionné : seuls les PNG le sont. Rendu déterministe (deux exécutions,
+    Aucun logo du jeu (logo du mod : décision 38), aucun fichier du jeu versionné : seuls les PNG le sont. Rendu déterministe (deux exécutions,
     mêmes octets). Les PNG montrent du contenu de Skyrim (ZeniMax / Bethesda) : ils ne sont pas sous GPL dans
     leur ensemble (`docs/images/CREDITS.md`).
 34. **Illustrations en attendant les captures en jeu.** Le mainteneur ne peut pas encore capturer en jeu ; la galerie
@@ -318,6 +318,19 @@ que là.
     `FomodInstaller` depuis la version, la variante et `ModLayout`, sérialisés de façon déterministe (UTF-8 sans BOM,
     CRLF) : les zips restent reproductibles. Écarté : des XML figés dans le dépôt, qui pourraient diverger de la
     version et de la variante. Non vérifié dans MO2 ni Vortex hors du test du mainteneur.
+38. **Le Skyshard sur les visuels, logo du mod (1.1.0), à la demande du mainteneur.** Le cristal est rendu depuis le
+    modèle de Skyshards (Deadmano, GPL-3.0-or-later) : `Skyshard.nif` et ses textures `Skyshard_*.dds`, lus dans le
+    clone `work/skyrim-se-skyshards` (révision `286ebe7`, SHA-256 épinglés dans `tools/visuals/skyshard.py`), jamais
+    versionnés. Lecteur NIF maison (`nif.py`, format Skyrim LE BS 83, chaque bloc contrôlé contre sa taille d'en-tête)
+    et rendu logiciel numpy (`skyshard.py`) : z-buffer suréchantillonné 4x4, shaders du NIF approchés (multilayer
+    parallax, glow map, coque additive), bloom, lumière posée en mélange écran. L'emblème est le cristal surmonté du
+    `QuestTargetMarker` de `map.swf` : en héros sur la couverture et la bannière (les marqueurs de carte qu'il
+    recouvrirait sont retirés : 27 sur la couverture, 3 sur la bannière), en tête de la légende de `skyshards-map`,
+    dans la case « Skyshard » de `how-it-works`. `pipeline.png` et les illustrations sont inchangés : une scène 3D y
+    passerait pour une capture. Nouveau `docs/images/logo.png` (1024x1024) : l'emblème sur une pastille ronde sombre,
+    lisible à 64 px sur fond clair comme sombre. Rendu déterministe. Les rendus du Skyshard suivent la GPL de
+    Deadmano (`docs/images/CREDITS.md`). L'en-tête d'export du NIF (`tgreco`, `PE Static Art`) laisse penser que le
+    mesh dérive d'un asset Bethesda : non vérifié.
 
 ## Mapping objectifs ↔ Skyshards
 
