@@ -27,8 +27,9 @@ The images in this folder come from two generators in [`tools/visuals/`](../../t
 - **License:** none stated. The art comes from the Nexus page, not from the GPL-3.0-or-later
   [source repository](https://github.com/Deadmano/skyrim-se-skyshards), which contains no artwork of this kind. The
   Skyshards Nexus permissions require the author's permission for asset use.
-- **Status:** used **subject to Deadmano's permission**, not yet requested (draft in
-  [`docs/nexus/outreach.md`](../nexus/outreach.md)). If he declines, `banner.png` and `nexus-cover.png` must be replaced.
+- **Status:** used **subject to Deadmano's permission**, requested in
+  [`docs/nexus/outreach.md`](../nexus/outreach.md), answer pending; shown in this public repository since 2026-12-20
+  by the maintainer's decision. If he declines, `banner.png` and `nexus-cover.png` must be replaced.
 - **What this repository adds:** cropping and scaling, dark veils, the tagline hidden behind a band, the
   "Quest Markers" title and texts (Palatino Linotype and Segoe UI, system fonts, not embedded), and the quest-marker
   glyph. The glyph is drawn from scratch as a vector shape; it is not taken from the game's interface.

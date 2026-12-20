@@ -4,7 +4,7 @@ Détail des champs et de l'envoi : `README.md`.
 
 ## 1. Dépôt GitHub public
 
-- [ ] Rendre le dépôt public (la description Nexus et les messages de permission le citent comme open source).
+- [x] Rendre le dépôt public (fait le 2026-12-20, avant les réponses des auteurs, par décision du mainteneur ; la description Nexus et les messages de permission le citent comme open source).
 - [ ] Vérifier que `docs/images/nexus-cover.png` est joignable par `raw.githubusercontent.com/LINDECKER-Charles/mod-skyshard-marker/main/docs/images/nexus-cover.png`.
 
 ## 2. Permissions

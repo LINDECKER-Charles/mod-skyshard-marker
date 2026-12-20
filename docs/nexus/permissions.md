@@ -1,6 +1,6 @@
 # Permissions and credits (proposal)
 
-**Review before use.** This is a draft for the author to check; it is not legal advice. Do not publish before both upstream authors have answered (see `outreach.md`).
+**Review before use.** This is a draft for the author to check; it is not legal advice. Do not upload anything to Nexus before both upstream authors have answered (see `outreach.md`). The GitHub repository is public since 2026-12-20 by the maintainer's decision, ESL build and cover art included: if an author declines, remove the files concerned from the repository before any Nexus upload.
 
 ## Context
 
@@ -8,7 +8,7 @@
 - Skyshards - Tweaks and ESLed (WhereDeadAngelsLie): modification and asset use need permission; mods using its assets may not earn Donation Points; credits Deadmano.
 - This patch contains overrides of their hold-quest records (including riddle text) and, for the ESL file, is built against the ESLed plugin. Hence the permission requests, and no Donation Points.
 - The page art uses Deadmano's work: the Nexus main image (`docs/images/nexus-cover.png`) and the README banner (`docs/images/banner.png`) are composed from the main image of the Skyshards Nexus page (his cover art, with his "Skyshards" lettering on the main image). That art comes from his Nexus page, not from his GPL repository, so the GPL does not cover it; the Skyshards permissions require his permission for asset use. The request to Deadmano covers it explicitly (see `outreach.md`). The mod archives contain none of it.
-- If Deadmano declines the cover art, replace `banner.png` and `nexus-cover.png` (`tools/visuals/compose.py`) before publication, and before the repository goes public if possible: the README shows the banner.
+- If Deadmano declines the cover art, replace `banner.png` and `nexus-cover.png` (`tools/visuals/compose.py`) before publication on Nexus, and in the repository: the README shows the banner.
 
 ## Proposed Nexus settings
 
