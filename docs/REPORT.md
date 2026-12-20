@@ -192,9 +192,10 @@ que là.
     format de `sha256sum`. Deux exécutions donnent les mêmes archives (même runtime .NET, dont le zlib
     produit les octets compressés). Une release absente de MO2 est signalée ; une variante jamais construite
     bloque. `package --from-dist` (CI, sans jeu) archive le `dist/<variante>/` commité dans `artifacts/` (ignoré par
-    git) avec `SHA256SUMS.txt`, sans revérification contre les masters : il contrôle par variante le jeu de fichiers
-    exact du layout, les octets contre la table « Fichiers » de `docs/<variante>/verification.md` commité et la
-    présence de la version courante dans la description du plugin.
+    git, effacé et reconstruit à chaque exécution) avec `SHA256SUMS.txt`, sans revérification contre les masters : il
+    contrôle par variante le jeu de fichiers exact du layout, les octets contre la table « Fichiers » de
+    `docs/<variante>/verification.md` commité, la présence de la version courante dans la description du plugin, HEDR
+    1.70, le flag ESL, les masters attendus et un résultat N/N sans section d'échecs dans `verification.md`.
 24. **LICENSE canonique.** Texte de `gnu.org/licenses/gpl-3.0.txt` à l'octet près (SHA-256
     `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`), livré sous le nom
     `SkyshardsQM_LICENSE.txt` pour ne pas écraser la licence d'un autre mod dans `Data`.
@@ -226,6 +227,13 @@ que là.
     être : `README.md` (page d'accueil du dépôt), `LICENSE` (détection de licence par GitHub ; le patcher
     le relit pour la licence livrée), `global.json`, `Directory.*.props` et la solution (découverte par le
     SDK .NET).
+31. **Visuels tirés de la couverture de Skyshards.** À la demande du mainteneur, la bannière et la couverture Nexus
+    (`banner.png`, `nexus-cover.png`) sont composées à partir de la couverture Nexus de Skyshards (Deadmano). Source :
+    URL Nexus déclarée dans `tools/visuals/compose.py`, SHA-256 épinglé, téléchargée dans `work/visuals-src/`, jamais
+    versionnée. Composition Pillow déterministe (`python -I tools/visuals/compose.py`). Les SVG de bannière et de
+    couverture sont supprimés ; `render.py` ne produit plus que les trois schémas. La permission de Deadmano est
+    demandée dans `docs/nexus/outreach.md` ; en cas de refus, les deux visuels sont à remplacer
+    (`docs/images/CREDITS.md`).
 
 ## Mapping objectifs ↔ Skyshards
 
