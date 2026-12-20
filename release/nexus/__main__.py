@@ -1,11 +1,12 @@
 """Checks, then adds the archive of a release to one of its Nexus Mods files.
 
-`check` reads the declaration (`release/nexus.json`) and the changes of a version, offline: CI runs it on every build,
+`check` reads the declaration (`release/nexus.json`), the text of the page (`docs/nexus/`) and the changes of a
+version, offline: CI runs it on every build,
 so a version that Nexus would refuse fails on its pull request. It checks every declared file, or the one named by
 `--file`. `publish` adds an archive to the declared file named by `--file`: one of the archives CI built from the
 committed `dist/` folders and added to the GitHub release, which the workflow `nexus.yml` downloads and sends, file
 after file. The API key only comes from the environment (`NEXUS_API_KEY`): never as an argument, never written, never
-printed."""
+printed. `preview` writes a standalone HTML page of the page text, to read it before pasting it into Nexus."""
 
 import argparse
 import os
@@ -16,6 +17,7 @@ from pathlib import Path
 from .api import NexusApi
 from .changelog import changes_of, read_changelog
 from .declaration import declared, read_declarations
+from .page import DEFAULT_PREVIEW, check_page, render_preview
 from .publisher import NexusPlan, publish
 from .transport import Session, Storage
 from .versions import release_version
@@ -31,6 +33,9 @@ def parse_arguments(argv):
     check = commands.add_parser("check", help="vérifie la fiche Nexus et les nouveautés d'une version, sans réseau")
     check.add_argument("--version", required=True, help=VERSION_HELP)
     check.add_argument("--file", help="fichier de release/nexus.json (défaut : tous)")
+    preview = commands.add_parser("preview", help="génère un aperçu HTML hors ligne du texte de la page Nexus")
+    preview.add_argument("--version", required=True, help=VERSION_HELP)
+    preview.add_argument("--out", type=Path, default=DEFAULT_PREVIEW, help=f"fichier produit (défaut : {DEFAULT_PREVIEW})")
     send = commands.add_parser("publish", help="ajoute l'archive d'une version à un fichier Nexus Mods")
     send.add_argument("--version", required=True, help=VERSION_HELP)
     send.add_argument("--file", required=True, help="fichier de release/nexus.json")
@@ -81,7 +86,12 @@ def connect_to_nexus(api_key):
 def main(argv=None, environ=os.environ, connect=connect_to_nexus, wait=time.sleep):
     options = parse_arguments(argv)
     try:
+        if options.command == "preview":
+            print(f"Aperçu de la page Nexus Mods : {render_preview(release_version(options.version), options.out)}")
+            return 0
         plans = plans_of(options)
+        if options.command == "check":
+            check_page()
         api = connect(environ.get(API_KEY_VARIABLE, "")) if options.command == "publish" else None
         for plan in plans:
             print(describe(plan))
