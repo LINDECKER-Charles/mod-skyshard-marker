@@ -242,6 +242,22 @@ que là.
     plugin ESLed) et les visuels tirés de la couverture de Skyshards. Les messages de `docs/nexus/outreach.md`
     renvoient vers ce dépôt public. Aucun envoi Nexus avant leurs réponses ; en cas de refus, les fichiers
     concernés sortent du dépôt et de la page.
+33. **Visuels rendus depuis les fichiers du jeu** (remplace la décision 31, caduque). À la demande du mainteneur,
+    les cinq images de `docs/images/` sont refaites à partir de Skyrim Special Edition installé, et la couverture de
+    Deadmano n'est plus utilisée ni téléchargée (`compose.py`, `rasterize.sh` et les SVG sont supprimés ; la demande
+    d'usage de sa couverture sort de `docs/nexus/outreach.md`, la décision 32 ne porte plus que sur la variante
+    `esl`). Une commande, `python -I tools/visuals/build.py` : l'outil C# `tools/visuals/GameAssets` (Mutagen,
+    dans la solution, compile sans le jeu) copie en lecture seule les fichiers listés de `Skyrim - *.bsa` et exporte
+    de `Skyrim.esm` le relief de Tamriel (VHGT, contrôle des arêtes communes entre cellules), les niveaux d'eau et
+    les marqueurs de carte, dans `work/game-assets/` (gitignoré) ; `render.py` compose en Pillow + numpy. Carte :
+    textures LOD du terrain, ombrage du relief, eau sous le niveau de chaque cellule ; marqueur de quête =
+    forme vectorielle `QuestTargetMarker` de `interface/map.swf` (lecteur SWF maison, `swf.py`), emblèmes des
+    capitales de la même source ; texte dans les polices du jeu (`fonts_en.swf`, rasterisées depuis leurs
+    contours, aucune police versionnée) ; liseré lumineux du HUD et parchemin des notes pour l'habillage.
+    Projection contrôlée à chaque rendu (cellule de chaque Skyshard, hauteur médiane au-dessus du terrain ≈ 160).
+    Aucun logo, aucun fichier du jeu versionné : seuls les PNG le sont. Rendu déterministe (deux exécutions,
+    mêmes octets). Les PNG montrent du contenu de Skyrim (ZeniMax / Bethesda) : ils ne sont pas sous GPL dans
+    leur ensemble (`docs/images/CREDITS.md`).
 
 ## Mapping objectifs ↔ Skyshards
 

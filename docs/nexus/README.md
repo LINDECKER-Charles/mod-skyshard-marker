@@ -34,9 +34,8 @@ sur Nexus. Le **premier** envoi se fait à la main, avec ces mêmes fichiers (ja
 1. **Dépôt GitHub public** et poussé : la description affiche son image par l'URL
    `raw.githubusercontent.com/LINDECKER-Charles/mod-skyshard-marker/main/docs/images/nexus-cover.png` et renvoie vers le
    dépôt.
-2. **Permissions** : réponses de Deadmano (Skyshards) et de WhereDeadAngelsLie (Tweaks and ESLed) reçues, dont l'accord
-   de Deadmano pour sa couverture (`banner.png` et `nexus-cover.png` en sont tirées, `docs/images/CREDITS.md`) ; s'il
-   refuse, remplacer ces deux visuels avant la publication Nexus. Renseigner les `{{PERMISSION_STATUS_*}}` de
+2. **Permissions** : réponses de Deadmano (Skyshards) et de WhereDeadAngelsLie (Tweaks and ESLed) reçues. Les visuels
+   sont rendus depuis les fichiers du jeu et ne contiennent aucun art de mod tiers (`docs/images/CREDITS.md`). Renseigner les `{{PERMISSION_STATUS_*}}` de
    `permissions.md`. Aucun fichier n'est envoyé avant.
 3. **Release GitHub** : `PatchSettings.Version` arrivée sur `main`, sans tag existant, avec sa section **datée** dans
    `.github/CHANGELOG.md` (pas `Unreleased`) → la CI publie `v<version>` avec

@@ -1,128 +1,329 @@
 #!/usr/bin/env python3
-"""Generate the repository SVG diagrams from mapping.csv.
+"""Compose the five images of docs/images/ from the game files extracted by build.py.
 
-Usage (from anywhere):
-    python tools/visuals/render.py
+Usage: python -I tools/visuals/build.py (extraction, then this module). This module alone:
+    python -I tools/visuals/render.py [ASSETS_DIR]      (default: work/game-assets)
 
-Reads docs/original/mapping.csv (the Skyshard positions and riddles are the
-same in both variants) and writes the skyshards-map, how-it-works and pipeline
-SVGs into docs/images/. Standard library only; output is deterministic (no
-timestamps, fixed ordering). The banner and the Nexus cover are composed from
-the Skyshards cover art by compose.py, which imports this palette.
+Inputs: docs/original/mapping.csv (positions and riddles of the 108 Skyshards, identical in both variants) and the
+game files of work/game-assets/ (see game.py). Output: banner, nexus-cover, skyshards-map, how-it-works and pipeline
+PNGs. Deterministic: same game files, same Pillow/numpy, same PNG bytes.
 """
-import csv
+import hashlib
+import math
+import sys
 from pathlib import Path
-from xml.sax.saxutils import escape
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import swf  # noqa: E402
+from game import CELL, Game, load_mapping  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MAPPING = ROOT / "docs" / "original" / "mapping.csv"
 OUT = ROOT / "docs" / "images"
 
-# Night-blue palette of the Skyshards cover art; gold is kept for the quest marker and the patch.
-BG, BG2 = "#0b1022", "#161e3c"
-TEXT, DIM = "#eef1fa", "#9ba7c6"
-GOLD, CYAN = "#d8b26a", "#86b0ff"
-FILL_BASE, FILL_PATCH, FILL_RESULT = "#141b33", "#272216", "#142046"
-SANS = "'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif"
-SERIF = "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif"
-MONO = "Consolas, 'Cascadia Mono', 'Courier New', monospace"
+UI, LIGHT, BOOK, HAND = "Futura Condensed", "Futura CondensedLight", "SkyrimBooks_Gaelic", "SkyrimBooks_Handwritten_Bold"
 
-# Okabe-Ito derived, readable on dark backgrounds.
-HOLDS = [  # (name, color) in legend order
-    ("Eastmarch", "#E69F00"), ("Falkreath", "#2FBF71"), ("Haafingar", "#F0E442"),
-    ("Hjaalmarch", "#CC79A7"), ("The Pale", "#E0E0E0"), ("The Reach", "#E8603C"),
-    ("The Rift", "#A98BFF"), ("Whiterun", "#56B4E9"), ("Winterhold", "#8FA3C4"),
+# Interface: the HUD's white text on dark; parchment: the inks of the game's notes and books.
+WHITE, GREY, DARK = (236, 236, 232), (172, 174, 176), (8, 10, 12)
+INK, INK_DIM, RED_INK, BLUE_INK = (40, 30, 22), (92, 76, 58), (128, 32, 20), (28, 62, 92)
+
+# Okabe-Ito derived, readable on the terrain.
+HOLDS = [  # (name, colour) in legend order
+    ("Eastmarch", (230, 159, 0)), ("Falkreath", (47, 191, 113)), ("Haafingar", (240, 228, 66)),
+    ("Hjaalmarch", (204, 121, 167)), ("The Pale", (224, 224, 224)), ("The Reach", (232, 96, 60)),
+    ("The Rift", (169, 139, 255)), ("Whiterun", (86, 180, 233)), ("Winterhold", (143, 163, 196)),
 ]
+HOLD_COLOUR = dict(HOLDS)
 
 
-def f(v):
-    return f"{v:.1f}"
+# ---------------------------------------------------------------- drawing primitives
+class Painter:
+    """Text and glyphs of the game drawn on an RGBA image; `ss` scales every size (supersampled drawings)."""
+
+    def __init__(self, game, img, ss=1):
+        self.game, self.img, self.ss = game, img, ss
+
+    def text(self, xy, s, size, fill, font=UI, anchor="ls", tracking=0.0, halo=None, upper=False):
+        """Draw one line; anchor: l/m/r + s (baseline) / m (middle of capitals). Returns its width in px."""
+        s = s.upper() if upper else s
+        f = self.game.fonts[font]
+        mask, base = swf.text_mask(f, s, size * self.ss, tracking)
+        bbox = mask.getbbox()
+        if bbox is None:
+            return 0
+        ink_w = bbox[2] - bbox[0]
+        x, y = xy[0] * self.ss, xy[1] * self.ss
+        x -= bbox[0] + {"l": 0, "m": ink_w / 2, "r": ink_w}[anchor[0]]
+        y -= base if anchor[1] == "s" else base - f.ascent * size * self.ss / f.em * 0.36
+        pos = (round(x), round(y))
+        if halo:
+            colour, radius = halo
+            r = radius * self.ss
+            spread = mask.filter(ImageFilter.MaxFilter(2 * math.ceil(r / 2) + 1)).filter(ImageFilter.GaussianBlur(r / 2))
+            self._fill(spread, colour, pos)
+        self._fill(mask, fill, pos)
+        return ink_w / self.ss
+
+    def _fill(self, mask, colour, pos):
+        layer = Image.new("RGBA", mask.size, colour[:3] + (255,))
+        alpha = mask if len(colour) == 3 else mask.point(lambda v: v * colour[3] // 255)
+        layer.putalpha(alpha)
+        self.img.alpha_composite(layer, (max(pos[0], 0), max(pos[1], 0)),
+                                 (max(-pos[0], 0), max(-pos[1], 0)))
+
+    def glyph(self, im, origin, xy):
+        """Paste a rendered glyph so that its origin lands on xy."""
+        self.img.alpha_composite(im, (round(xy[0] * self.ss - origin[0]), round(xy[1] * self.ss - origin[1])))
+
+    def glow_rule(self, cx, y, width, height=26, alpha=1.0):
+        """The HUD's notification glow line, stretched; centered on cx."""
+        line = self.game.glow_line.resize((round(width * self.ss), round(height * self.ss)), Image.Resampling.BICUBIC)
+        if alpha < 1:
+            line.putalpha(line.getchannel("A").point(lambda v: round(v * alpha)))
+        self.img.alpha_composite(line, (round((cx - width / 2) * self.ss), round((y - height / 2) * self.ss)))
 
 
-def load():
-    with open(MAPPING, encoding="utf-8", newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    for r in rows:
-        r["x"], r["y"] = float(r["x"]), float(r["y"])
-    return rows
+def darken(img, mask, colour=DARK):
+    img.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", img.size, colour).split(), mask)))
 
 
-class Projection:
-    """Aspect-preserving fit of game coordinates into a box, centered."""
-
-    def __init__(self, rows, bx, by, bw, bh):
-        xs, ys = [r["x"] for r in rows], [r["y"] for r in rows]
-        self.x0, self.y1 = min(xs), max(ys)
-        w, h = max(xs) - self.x0, self.y1 - min(ys)
-        self.s = min(bw / w, bh / h)
-        self.ox = bx + (bw - w * self.s) / 2
-        self.oy = by + (bh - h * self.s) / 2
-
-    def __call__(self, x, y):
-        return self.ox + (x - self.x0) * self.s, self.oy + (self.y1 - y) * self.s
+def ramp(size, stops, horizontal):
+    """L mask interpolating (position 0..1, alpha 0..255) stops along one axis."""
+    w, h = size
+    n = w if horizontal else h
+    t = np.linspace(0, 1, n)
+    v = np.interp(t, [p for p, _ in stops], [a for _, a in stops]).round().astype(np.uint8)
+    a = np.broadcast_to(v[None, :], (h, w)) if horizontal else np.broadcast_to(v[:, None], (h, w))
+    return Image.fromarray(np.ascontiguousarray(a), "L")
 
 
-def svg(w, h, body, title, desc):
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-        f'role="img" aria-labelledby="t d">\n<title id="t">{escape(title)}</title>\n'
-        f'<desc id="d">{escape(desc)}</desc>\n'
-        f'<defs><radialGradient id="bg" cx="50%" cy="45%" r="75%">'
-        f'<stop offset="0" stop-color="{BG2}"/><stop offset="1" stop-color="{BG}"/></radialGradient></defs>\n'
-        f'<rect width="{w}" height="{h}" fill="url(#bg)"/>\n{body}</svg>\n'
-    )
+def vignette(size, strength=200, inner=0.55):
+    w, h = size
+    ys, xs = np.mgrid[0:h, 0:w]
+    d = np.hypot((xs - w / 2) / (w / 2), (ys - h / 2) / (h / 2)) / math.sqrt(2)
+    a = np.clip((d - inner * 0.75) / (1 - inner * 0.75), 0, 1) ** 1.6 * strength
+    return Image.fromarray(a.round().astype(np.uint8), "L")
 
 
-def text(x, y, s, size, fill=TEXT, family=SANS, weight=400, anchor="start", extra=""):
-    return (f'<text x="{f(x)}" y="{f(y)}" font-family="{family}" font-size="{size}" '
-            f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" {extra}>{escape(s)}</text>\n')
+def panel(img, box, alpha=170, radius=10):
+    """Translucent black panel with a thin light border, as the menus of the game."""
+    mask = Image.new("L", img.size)
+    ImageDraw.Draw(mask).rounded_rectangle(box, radius, fill=alpha)
+    darken(img, mask.filter(ImageFilter.GaussianBlur(1)))
+    ImageDraw.Draw(img).rounded_rectangle(box, radius, outline=(200, 200, 196, 90), width=1)
 
 
-def lines(x, y, ls, size, lh, **kw):
-    return "".join(text(x, y + i * lh, s, size, **kw) for i, s in enumerate(ls))
+def check_clear(name, points, half, top, bottom, avoid=()):
+    """Markers (half-height `half`) must stay between the title and the footer and out of the panels."""
+    for x, y in points:
+        if y - half < top or y + half > bottom:
+            raise SystemExit(f"{name}: a marker at ({x:.0f}, {y:.0f}) overlaps the title or the footer")
+        for x0, y0, x1, y1 in avoid:
+            if x0 - half < x < x1 + half and y0 - half < y < y1 + half:
+                raise SystemExit(f"{name}: a marker at ({x:.0f}, {y:.0f}) is under a panel")
 
 
-def arrow(x0, y0, x1, y1, color, w=3):
-    """Straight arrow with an explicit head (no markers: renders identically everywhere)."""
-    s = f'<line x1="{f(x0)}" y1="{f(y0)}" x2="{f(x1 - 8)}" y2="{f(y1)}" stroke="{color}" stroke-width="{w}"/>\n'
-    s += f'<path d="M{f(x1)},{f(y1)} L{f(x1 - 14)},{f(y1 - 8)} L{f(x1 - 14)},{f(y1 + 8)} z" fill="{color}"/>\n'
-    return s
+def shard_markers(p, game, rows, proj, height, tint_by_hold, glow=None):
+    """Quest marker of the world map on every Skyshard, north first so that southern ones overlap."""
+    cache = {}
+    for r in sorted(rows, key=lambda r: (-r["y"], r["x"])):
+        tint = HOLD_COLOUR[r["hold"]] if tint_by_hold else None
+        if tint not in cache:
+            im, origin = game.marker(height * p.ss, tint)
+            if glow:
+                pad = round(glow[1] * 2 * p.ss)
+                halo = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), glow[0][:3] + (0,))
+                alpha = Image.new("L", halo.size)
+                alpha.paste(im.getchannel("A"), (pad, pad))
+                alpha = alpha.filter(ImageFilter.GaussianBlur(glow[1] * p.ss)).point(lambda v: min(255, v * glow[0][3] // 128))
+                halo.putalpha(alpha)
+                halo.alpha_composite(im, (pad, pad))
+                im, origin = halo, (origin[0] + pad, origin[1] + pad)
+            cache[tint] = (im, origin)
+        im, origin = cache[tint]
+        p.glyph(im, origin, proj(r["x"], r["y"]))
 
 
-def hull(pts):
-    pts = sorted(set(pts))
-    if len(pts) < 3:
-        return pts
+# ---------------------------------------------------------------- map
+def holdmap(game, rows):
+    w, h = 1600, 1200
+    x0, x1, north = -57, 62, 47.5
+    k = w / (x1 - x0)
+    terrain, proj = game.terrain(x0, x1, north - h / k, north, w)
+    img = terrain.convert("RGBA")
+    darken(img, Image.new("L", img.size, 40))
+    darken(img, vignette(img.size, 190))
+    darken(img, ramp(img.size, [(0, 215), (.13, 120), (.22, 0), (.9, 0), (1, 150)], horizontal=False))
+    p = Painter(game, img)
 
-    def cross(o, a, b):
-        return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
-    lo, up = [], []
-    for p in pts:
-        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
-            lo.pop()
-        lo.append(p)
-    for p in reversed(pts):
-        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
-            up.pop()
-        up.append(p)
-    return lo[:-1] + up[:-1]
+    capitals = [(cap, *proj(x, y)) for cap, x, y in game.capitals().values()]
+    for cap, px, py in capitals:
+        em = game.emblem(cap, 30)
+        p.glyph(em, (em.width / 2, em.height / 2), (px, py))
+    shard_markers(p, game, rows, proj, 36, True)
+    for cap, px, py in capitals:
+        p.text((px, py + 31), cap, 15, WHITE, UI, "ms", 0.06, (DARK + (230,), 3), upper=True)
+    for hold, col in HOLDS:
+        pts = [proj(r["x"], r["y"]) for r in rows if r["hold"] == hold]
+        cx = sum(x for x, _ in pts) / len(pts)
+        cy = sum(y for _, y in pts) / len(pts)
+        p.text((cx, cy - 22), hold, 25, col, UI, "ms", 0.1, (DARK + (245,), 5), upper=True)
+
+    p.text((w / 2, 74), "108 Skyshards across the 9 holds", 56, WHITE, UI, "ms", 0.08, (DARK + (200,), 8), upper=True)
+    p.glow_rule(w / 2, 98, 760, 30)
+    p.text((w / 2, 140), "Every Skyshard placed by Skyshards, with the quest marker this patch gives it, colored by hold",
+           25, GREY, LIGHT, "ms", 0.02, (DARK + (220,), 5))
+
+    lx0, ly0, lx1 = 1400, 300, 1582
+    ly1 = ly0 + 78 + 9 * 46 + 70
+    check_clear("skyshards-map", [proj(r["x"], r["y"]) for r in rows], 18, 150, 1150, [(lx0, ly0, lx1, ly1)])
+    panel(img, (lx0, ly0, lx1, ly1))
+    p.text(((lx0 + lx1) / 2, ly0 + 44), "Holds", 26, WHITE, UI, "ms", 0.12, upper=True)
+    p.glow_rule((lx0 + lx1) / 2, ly0 + 60, 150, 18, 0.8)
+    counts = {hold: sum(r["hold"] == hold for r in rows) for hold, _ in HOLDS}
+    for i, (hold, col) in enumerate(HOLDS):
+        y = ly0 + 104 + i * 46
+        im, origin = game.marker(30, col)
+        p.glyph(im, (im.width / 2, im.height / 2), (lx0 + 24, y - 9))
+        p.text((lx0 + 44, y), hold, 22, WHITE, LIGHT, "ls", 0.02)
+        p.text((lx1 - 16, y), str(counts[hold]), 22, col, UI, "rs")
+    yt = ly0 + 104 + 9 * 46 + 6
+    ImageDraw.Draw(img).line((lx0 + 16, yt - 30, lx1 - 16, yt - 30), fill=(200, 200, 196, 110), width=1)
+    p.text((lx0 + 44, yt), "Total", 22, WHITE, UI, "ls", 0.06, upper=True)
+    p.text((lx1 - 16, yt), str(len(rows)), 22, WHITE, UI, "rs")
+
+    p.text((w / 2, 1176), "Tamriel worldspace, drawn from the game files: landscape heights, terrain LOD textures, "
+           "world-map glyphs", 19, GREY, LIGHT, "ms", 0.02, (DARK + (220,), 4))
+    return img.convert("RGB")
 
 
-def centroid(poly):
-    a = cx = cy = 0.0
-    for i, (x0, y0) in enumerate(poly):
-        x1, y1 = poly[(i+1) % len(poly)]
-        c = x0*y1 - x1*y0
-        a += c
-        cx += (x0+x1)*c
-        cy += (y0+y1)*c
-    if abs(a) < 1e-9:
-        return sum(p[0] for p in poly)/len(poly), sum(p[1] for p in poly)/len(poly)
-    return cx/(3*a), cy/(3*a)
+# ---------------------------------------------------------------- banner and cover
+def banner(game, rows):
+    w, h = 1280, 400
+    x0, x1, cy = -24.0, 26.0, -3.0
+    k = w / (x1 - x0)
+    terrain, proj = game.terrain(x0, x1, cy - h / k / 2, cy + h / k / 2, w)
+    img = terrain.convert("RGBA")
+    darken(img, Image.new("L", img.size, 70))
+    right = [r for r in rows if proj(r["x"], r["y"])[0] > w * 0.52]  # none under the title
+    shard_markers(Painter(game, img), game, right, proj, 44, False, ((255, 236, 190, 150), 7))
+    darken(img, ramp(img.size, [(0, 245), (.36, 225), (.56, 60), (.7, 0), (1, 40)], horizontal=True))
+    darken(img, ramp(img.size, [(0, 120), (.2, 0), (.8, 0), (1, 140)], horizontal=False))
+    p = Painter(game, img)
+    x = 64
+    p.text((x, 104), "Skyshards", 34, GREY, UI, "ls", 0.34, (DARK + (200,), 5), upper=True)
+    p.text((x, 182), "Quest Markers", 84, WHITE, UI, "ls", 0.06, (DARK + (220,), 8), upper=True)
+    p.glow_rule(x + 230, 208, 500, 26)
+    p.text((x, 258), "Quest markers for every Skyshard — map & compass", 30, WHITE, LIGHT, "ls", 0.02,
+           (DARK + (220,), 5))
+    p.text((x, 300), "A patch for Skyshards by Deadmano  ·  108 Skyshards  ·  9 holds", 21, GREY, LIGHT, "ls", 0.03,
+           (DARK + (220,), 4))
+    return img.convert("RGB")
 
 
-def by_hold(rows):
-    return {n: [r for r in rows if r["hold"] == n] for n, _ in HOLDS}
+def cover(game, rows):
+    w, h = 1920, 1080
+    south, north = -43.0, 57.0
+    k = h / (north - south)
+    x0, x1 = -57, 62
+    terrain, proj = game.terrain(x0, x1, south, north, round((x1 - x0) * k))
+    img = Image.new("RGBA", (w, h), DARK + (255,))
+    ox = (w - terrain.width) // 2
+    img.alpha_composite(terrain.convert("RGBA"), (ox, 0))
+    darken(img, Image.new("L", img.size, 75))
+    p = Painter(game, img)
+    at = lambda x, y: (proj(x, y)[0] + ox, proj(x, y)[1])  # noqa: E731
+    check_clear("nexus-cover", [at(r["x"], r["y"]) for r in rows], 18, 240, 972)
+    shard_markers(p, game, rows, at, 36, False, ((255, 228, 170, 170), 7))
+    side = ramp((w, h), [(0, 255), (ox / w, 255), (ox / w + .1, 0), (1 - ox / w - .1, 0), (1 - ox / w, 255), (1, 255)],
+                horizontal=True)
+    darken(img, side)
+    darken(img, ramp(img.size, [(0, 235), (.16, 170), (.27, 0), (.8, 0), (.9, 190), (1, 240)], horizontal=False))
+    darken(img, vignette(img.size, 120, 0.7))
+    p.text((w / 2, 84), "Skyshards", 40, GREY, UI, "ms", 0.4, (DARK + (200,), 6), upper=True)
+    p.text((w / 2, 188), "Quest Markers", 112, WHITE, UI, "ms", 0.07, (DARK + (220,), 12), upper=True)
+    p.glow_rule(w / 2, 218, 900, 34)
+    p.text((w / 2, 1008), "Quest markers for every Skyshard — map & compass", 46, WHITE, LIGHT, "ms", 0.02,
+           (DARK + (230,), 6))
+    p.text((w / 2, 1056), "A patch for Skyshards by Deadmano  ·  108 markers  ·  Original & ESL builds", 27, GREY,
+           LIGHT, "ms", 0.03, (DARK + (230,), 4))
+    return img.convert("RGB")
+
+
+# ---------------------------------------------------------------- parchment diagrams
+SS = 2  # diagrams are drawn at twice their size, then downsampled
+KINDS = {  # stroke, fill (RGBA), title ink
+    "base": (INK_DIM, (60, 40, 20, 18), INK),
+    "patch": (RED_INK, (140, 40, 20, 24), RED_INK),
+    "result": (BLUE_INK, (30, 70, 110, 30), BLUE_INK),
+}
+
+
+def parchment(game, w, h):
+    tex = game.parchment.resize((w * SS, h * SS), Image.Resampling.LANCZOS).convert("RGBA")
+    darken(tex, vignette(tex.size, 110, 0.6), (60, 40, 20))
+    return tex
+
+
+class Sheet(Painter):
+    """Parchment drawing at SS scale: boxes, arrows and text in ink."""
+
+    def __init__(self, game, w, h):
+        super().__init__(game, parchment(game, w, h), SS)
+        self.draw = ImageDraw.Draw(self.img)
+        self.size = (w, h)
+
+    def s(self, *v):
+        return [round(x * SS) for x in v]
+
+    def box(self, x, y, w, h, kind, dashed=False):
+        stroke, fill, _ = KINDS[kind]
+        layer = Image.new("RGBA", self.img.size)
+        d = ImageDraw.Draw(layer)
+        d.rounded_rectangle(self.s(x, y, x + w, y + h), 12 * SS, fill=fill)
+        if dashed:
+            for x0, y0, x1, y1 in dashes(x, y, w, h, 12, 8):
+                d.line(self.s(x0, y0, x1, y1), fill=stroke + (255,), width=3 * SS)
+        else:
+            d.rounded_rectangle(self.s(x, y, x + w, y + h), 12 * SS, outline=stroke + (255,), width=3 * SS)
+        self.img.alpha_composite(layer)
+
+    def titled_box(self, x, y, w, h, title, body, kind, tsize=26, bsize=22, lh=28, body_font=LIGHT):
+        self.box(x, y, w, h, kind)
+        tcol = KINDS[kind][2]
+        cx = x + w / 2
+        if body:
+            self.text((cx, y + 46), title, tsize, tcol, UI, "ms", 0.02)
+            for i, (ln, font) in enumerate(b for b in body if b[0]):
+                size = bsize - 1 if font == HAND else bsize
+                self.text((cx, y + 84 + i * lh), ln, size, INK, font or body_font, "ms", 0.01)
+        else:
+            self.text((cx, y + h / 2 + tsize * 0.36), title, tsize, tcol, UI, "ms", 0.02)
+
+    def arrow(self, x0, y, x1, colour):
+        self.draw.line(self.s(x0, y, x1 - 12, y), fill=colour + (255,), width=3 * SS)
+        self.draw.polygon([tuple(self.s(x1, y)), tuple(self.s(x1 - 16, y - 9)), tuple(self.s(x1 - 16, y + 9))],
+                          fill=colour + (255,))
+
+    def finish(self):
+        return self.img.resize(self.size, Image.Resampling.LANCZOS).convert("RGB")
+
+
+def dashes(x, y, w, h, dash, gap):
+    out = []
+    for (ax, ay), (bx, by) in (((x, y), (x + w, y)), ((x + w, y), (x + w, y + h)), ((x + w, y + h), (x, y + h)),
+                               ((x, y + h), (x, y))):
+        length = math.hypot(bx - ax, by - ay)
+        t = 0.0
+        while t < length:
+            e = min(t + dash, length)
+            out.append((ax + (bx - ax) * t / length, ay + (by - ay) * t / length,
+                        ax + (bx - ax) * e / length, ay + (by - ay) * e / length))
+            t += dash + gap
+    return out
 
 
 def wrap(s, width):
@@ -136,126 +337,69 @@ def wrap(s, width):
     return out + [cur]
 
 
-# ---------------------------------------------------------------- map
-def holdmap(rows):
-    w, h = 1600, 1200
-    p = Projection(rows, 50, 170, 1190, 930)
-    groups = by_hold(rows)
-    b = text(w/2, 82, "108 Skyshards across the 9 holds", 52, GOLD, SERIF, 700, "middle")
-    b += text(w/2, 126, "Positions of every Skyshard placed by Skyshards, colored by hold", 24, DIM, anchor="middle")
-    hulls, dots, labels = "", "", ""
-    halo = f'stroke="{BG}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"'
-    for name, col in HOLDS:
-        pts = [p(r["x"], r["y"]) for r in groups[name]]
-        poly = hull(pts)
-        d = "M" + " L".join(f"{f(x)},{f(y)}" for x, y in poly) + " z"
-        hulls += (f'<path d="{d}" fill="{col}" fill-opacity=".10" stroke="{col}" stroke-opacity=".08" '
-                  f'stroke-width="34" stroke-linejoin="round"/>\n'
-                  f'<path d="{d}" fill="none" stroke="{col}" stroke-opacity=".55" stroke-width="2" '
-                  f'stroke-linejoin="round" stroke-dasharray="7 6"/>\n')
-        for x, y in pts:
-            dots += (f'<circle cx="{f(x)}" cy="{f(y)}" r="15" fill="{col}" opacity=".18"/>'
-                     f'<circle cx="{f(x)}" cy="{f(y)}" r="7" fill="{col}" stroke="{BG}" stroke-width="2"/>\n')
-        cx, cy = centroid(poly)
-        labels += text(cx, cy - 2, name, 22, col, SANS, 700, "middle", halo)
-        labels += text(cx, cy + 22, f"{len(pts)} Skyshards", 18, TEXT, SANS, 500, "middle", halo)
-    b += hulls + dots + labels
-    lx, ly = 1290, 200
-    b += text(lx, ly, "Holds", 26, GOLD, SERIF, 700)
-    for i, (name, col) in enumerate(HOLDS):
-        y = ly + 50 + i * 52
-        b += f'<circle cx="{lx+10}" cy="{y-8}" r="9" fill="{col}" stroke="{BG}" stroke-width="2"/>\n'
-        b += text(lx + 34, y, name, 24, TEXT)
-        b += text(lx + 270, y, str(len(groups[name])), 24, col, SANS, 700, "end")
-    yl = ly + 50 + 9 * 52
-    b += f'<line x1="{lx}" y1="{yl-22}" x2="{lx+270}" y2="{yl-22}" stroke="{DIM}" stroke-opacity=".5"/>\n'
-    b += text(lx + 34, yl + 10, "Total", 24, GOLD, SANS, 700)
-    b += text(lx + 270, yl + 10, str(len(rows)), 24, GOLD, SANS, 700, "end")
-    nx, ny = 1430, 940
-    b += (f'<path d="M{nx},{ny-60} L{nx+16},{ny+10} L{nx},{ny} L{nx-16},{ny+10} z" fill="{GOLD}"/>\n'
-          f'<path d="M{nx},{ny-60} L{nx+16},{ny+10} L{nx},{ny} z" fill="#a98749"/>\n')
-    b += text(nx, ny - 76, "N", 28, GOLD, SERIF, 700, "middle")
-    b += text(w/2, 1170, "Game coordinates (Tamriel worldspace), aspect ratio preserved", 20, DIM, anchor="middle")
-    return svg(w, h, b, "108 Skyshards across the 9 holds",
-               "Scatter map of the 108 Skyshard positions colored by hold, with convex hull areas.")
-
-
-# ---------------------------------------------------------------- how it works
-KINDS = {"base": (DIM, FILL_BASE, TEXT), "patch": (GOLD, FILL_PATCH, GOLD), "result": (CYAN, FILL_RESULT, CYAN)}
-
-
-def box(x, y, w, h, title, body, kind, tsize=24, bsize=20, lh=27):
-    stroke, fill, tcol = KINDS[kind]
-    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{fill}" stroke="{stroke}" stroke-width="2.5"/>\n'
-    cx = x + w / 2
-    if body:
-        s += text(cx, y + 46, title, tsize, tcol, SANS, 700, "middle")
-        for i, ln in enumerate(body):
-            it = 'font-style="italic"' if ln.startswith("“") or ln.endswith("”") else ""
-            s += text(cx, y + 86 + i * lh, ln, bsize, TEXT, SANS, 400, "middle", it)
-    else:
-        s += text(cx, y + h / 2 + 8, title, tsize, tcol, SANS, 700, "middle")
-    return s
-
-
-def howitworks(rows):
+def howitworks(game, rows):
     w, h = 1600, 900
+    sh = Sheet(game, w, h)
     ex = next(r for r in rows if r["hold"] == "Whiterun" and r["objective_index"] == "50")["objective_text"]
-    riddle = wrap(ex, 19)
-    riddle[0] = "“" + riddle[0]
-    riddle[-1] += "”"
-    b = text(w/2, 76, "How the markers work", 46, GOLD, SERIF, 700, "middle")
-    for x, fill, st, label, col in ((55, FILL_PATCH, GOLD, "Added by this patch", GOLD),
-                                    (330, FILL_BASE, DIM, "Already done by Skyshards", TEXT),
-                                    (660, FILL_RESULT, CYAN, "What you see in game", CYAN)):
-        b += f'<rect x="{x}" y="112" width="26" height="18" rx="4" fill="{fill}" stroke="{st}" stroke-width="2.5"/>\n'
-        b += text(x + 37, 128, label, 20, col, SANS, 600)
-    spaced = 'letter-spacing="3"'
-    bw, gap, x0, y0, bh = 220, 34, 55, 200, 160
-    b += text(55, 180, "SETUP", 18, DIM, SANS, 700, extra=spaced)
+    riddle = wrap(ex, 20)
+    riddle[0] = "\"" + riddle[0]
+    riddle[-1] += "\""
+    sh.text((w / 2, 78), "How the markers work", 52, INK, BOOK, "ms")
+    lx = 55
+    for kind, label in (("patch", "Added by this patch"), ("base", "Already done by Skyshards"),
+                        ("result", "What you see in game")):
+        sh.box(lx, 110, 30, 20, kind)
+        lx += 42 + sh.text((lx + 42, 128), label, 22, KINDS[kind][2], UI, "ls", 0.02) + 40
+    bw, gap, x0, y0, bh = 220, 34, 55, 200, 178
+    sh.text((55, 182), "Setup", 21, INK, UI, "ls", 0.18, upper=True)
     items = [
-        ("Hold quest", ["Skyshards in", "Skyrim: Whiterun"], "base", DIM),
-        ("Riddle objective", riddle, "base", DIM),
-        ("Target", ["added by the patch,", "on the objective"], "patch", GOLD),
-        ("Reference Alias", ["forced – added by", "the patch"], "patch", GOLD),
-        ("Skyshard", ["placed reference", "in the world"], "base", GOLD),
-        ("Quest marker", ["on the map and", "on the compass"], "result", CYAN),
+        ("Hold quest", [("Skyshards in", None), ("Skyrim: Whiterun", None)], "base"),
+        ("Riddle objective", [(ln, HAND) for ln in riddle], "base"),
+        ("Target", [("added by the patch,", None), ("on the objective", None)], "patch"),
+        ("Reference Alias", [("forced – added by", None), ("the patch", None)], "patch"),
+        ("Skyshard", [("placed reference", None), ("in the world", None)], "base"),
+        ("Quest marker", [("", None)], "result"),
     ]
-    for i, (t, bd, k, link) in enumerate(items):
+    for i, (t, body, kind) in enumerate(items):
         x = x0 + i * (bw + gap)
-        b += box(x, y0, bw, bh, t, bd, k)
+        sh.titled_box(x, y0, bw, bh, t, body, kind)
         if i:
-            b += arrow(x - gap + 4, y0 + bh / 2, x - 3, y0 + bh / 2, link if i != 1 else DIM)
-    y2 = 460
-    b += text(55, y2 - 20, "WHEN YOU PLAY", 18, DIM, SANS, 700, extra=spaced)
-    r2 = [("Absorb the Skyshard", "base"), ("Skyshards completes the objective", "base"), ("Marker disappears", "result")]
+            sh.arrow(x - gap + 4, y0 + bh / 2, x - 3, KINDS[kind if kind != "base" else items[i - 1][2]][0])
+    qx = x0 + 5 * (bw + gap)
+    im, origin = game.marker(44 * SS)
+    sh.glyph(im, (im.width / 2, im.height / 2), (qx + bw / 2, y0 + 86))
+    sh.text((qx + bw / 2, y0 + 138), "on the map and", 22, INK, LIGHT, "ms", 0.01)
+    sh.text((qx + bw / 2, y0 + 164), "on the compass", 22, INK, LIGHT, "ms", 0.01)
+
+    y2 = 482
+    sh.text((55, y2 - 16), "When you play", 21, INK, UI, "ls", 0.18, upper=True)
     bw2, gap2 = 400, 70
-    for i, (t, k) in enumerate(r2):
+    for i, (t, kind) in enumerate((("Absorb the Skyshard", "base"), ("Skyshards completes the objective", "base"),
+                                   ("Marker disappears", "result"))):
         x = x0 + i * (bw2 + gap2)
-        b += box(x, y2, bw2, 100, t, [], k, tsize=23)
+        sh.titled_box(x, y2, bw2, 100, t, [], kind)
         if i:
-            b += arrow(x - gap2 + 4, y2 + 50, x - 3, y2 + 50, DIM if k == "base" else CYAN)
-    b += text(x0, y2 + 140, "A hold quest starts when the first Skyshard of that hold is absorbed; "
-              "from then on, the remaining Skyshards of the hold are marked.", 20, DIM)
-    y3 = 710
-    b += text(55, y3 - 20, "EXISTING SAVE", 18, DIM, SANS, 700, extra=spaced)
-    b += (f'<rect x="55" y="{y3}" width="1490" height="120" rx="14" fill="{FILL_PATCH}" stroke="{GOLD}" '
-          f'stroke-width="2.5" stroke-dasharray="10 7"/>\n')
-    b += text(95, y3 + 52, "Existing save? Missing markers are added automatically on load", 30, TEXT, SANS, 600)
-    b += (f'<text x="95" y="{y3 + 92}" font-family="{SANS}" font-size="24" fill="{DIM}">'
-          f'— or from the MCM: <tspan fill="{GOLD}" font-weight="700">Refresh quest markers</tspan>. '
-          f'Riddle texts are never changed.</text>\n')
-    return svg(w, h, b, "How the markers work",
-               "Diagram: hold quest, riddle objective, target and forced alias added by the patch, Skyshard, marker; "
-               "then absorb, complete, marker disappears.")
+            sh.arrow(x - gap2 + 4, y2 + 50, x - 3, KINDS[kind][0])
+    sh.text((x0, y2 + 142), "A hold quest starts when the first Skyshard of that hold is absorbed; "
+            "from then on, the remaining Skyshards of the hold are marked.", 23, INK, LIGHT, "ls", 0.01)
+
+    y3 = 716
+    sh.text((55, y3 - 14), "Existing save", 21, INK, UI, "ls", 0.18, upper=True)
+    sh.box(55, y3, 1490, 124, "patch", dashed=True)
+    sh.text((95, y3 + 54), "Existing save? Missing markers are added automatically on load", 32, INK, UI, "ls", 0.01)
+    x = 95
+    for part, colour, font in (("— or from the MCM: ", INK, LIGHT), ("Refresh quest markers", RED_INK, UI),
+                               (". Riddle texts are never changed.", INK, LIGHT)):
+        x += sh.text((x, y3 + 96), part, 26, colour, font, "ls", 0.01) + (7 if part.endswith(" ") else 1)
+    return sh.finish()
 
 
-# ---------------------------------------------------------------- pipeline
-def pipeline(rows):
+def pipeline(game, rows):
     w, h = 1600, 500
-    b = text(w/2, 76, "The patcher pipeline", 46, GOLD, SERIF, 700, "middle")
-    b += text(w/2, 118, "C# / .NET 10 + Mutagen console app — rerun it and the plugin is regenerated",
-              22, DIM, anchor="middle")
+    sh = Sheet(game, w, h)
+    sh.text((w / 2, 74), "The patcher pipeline", 50, INK, BOOK, "ms")
+    sh.text((w / 2, 124), "C# / .NET 10 + Mutagen console app — rerun it and the plugin is regenerated", 24, INK,
+            LIGHT, "ms", 0.01)
     steps = [("env", ["detect MO2 + game,", "stage Skyshards.esp"]),
              ("dump", ["quests, aliases and", "Skyshard references"]),
              ("map", ["objective ↔ Skyshard,", "cross-checked"]),
@@ -265,38 +409,58 @@ def pipeline(rows):
     mid = y0 + bh / 2
     for i, (name, cap) in enumerate(steps):
         x = x0 + i * (bw + gap)
-        gate = name == "verify"
-        b += (f'<rect x="{x}" y="{y0}" width="{bw}" height="{bh}" rx="14" fill="{FILL_PATCH if gate else FILL_BASE}" '
-              f'stroke="{GOLD if gate else DIM}" stroke-width="2.5"/>\n')
-        b += text(x + 18, y0 + 34, str(i + 1), 18, DIM, SANS, 700)
-        b += text(x + bw/2, y0 + 80, name, 38, GOLD if gate else TEXT, MONO, 700, "middle")
-        b += lines(x + bw/2, y0 + 120, cap, 19, 26, anchor="middle")
+        kind = "patch" if name == "verify" else "base"
+        sh.box(x, y0, bw, bh, kind)
+        sh.text((x + 18, y0 + 34), str(i + 1), 20, INK_DIM, UI)
+        sh.text((x + bw / 2, y0 + 82), name, 42, KINDS[kind][2], UI, "ms", 0.04)
+        for j, ln in enumerate(cap):
+            sh.text((x + bw / 2, y0 + 122 + j * 27), ln, 21, INK, LIGHT, "ms", 0.01)
         if i:
-            b += arrow(x - gap + 3, mid, x - 3, mid, GOLD)
+            sh.arrow(x - gap + 3, mid, x - 3, RED_INK)
     fx = x0 + 5 * (bw + gap) + 20
     fw = 1550 - fx
     jx = fx - 24
     for j, (name, cap) in enumerate((("deploy", "MO2 mod folder"), ("package", "Nexus archives"))):
         y = y0 + j * 100
-        b += (f'<rect x="{fx}" y="{y}" width="{fw}" height="80" rx="14" fill="{FILL_RESULT}" '
-              f'stroke="{CYAN}" stroke-width="2.5"/>\n')
-        b += text(fx + fw/2, y + 33, name, 28, CYAN, MONO, 700, "middle")
-        b += text(fx + fw/2, y + 62, cap, 19, TEXT, anchor="middle")
-        b += (f'<path d="M{jx},{y + 40} L{fx - 14},{y + 40}" stroke="{GOLD}" stroke-width="3"/>\n'
-              f'<path d="M{fx - 2},{y + 40} L{fx - 16},{y + 32} L{fx - 16},{y + 48} z" fill="{GOLD}"/>\n')
-    b += f'<path d="M{x0 + 4 * (bw + gap) + bw + 3},{mid} L{jx},{mid} M{jx},{y0 + 40} L{jx},{y0 + 140}" stroke="{GOLD}" stroke-width="3" fill="none"/>\n'
-    b += text(w/2, 440, "Nothing is published to dist/ unless every verify check passes.", 24, TEXT, SANS, 600, "middle")
-    return svg(w, h, b, "The patcher pipeline", "Pipeline: env, dump, map, build, verify, then deploy or package.")
+        sh.box(fx, y, fw, 80, "result")
+        sh.text((fx + fw / 2, y + 36), name, 30, BLUE_INK, UI, "ms", 0.04)
+        sh.text((fx + fw / 2, y + 64), cap, 21, INK, LIGHT, "ms", 0.01)
+        sh.arrow(jx, y + 40, fx - 2, RED_INK)
+    sh.draw.line(sh.s(x0 + 4 * (bw + gap) + bw + 3, mid, jx, mid), fill=RED_INK + (255,), width=3 * SS)
+    sh.draw.line(sh.s(jx, y0 + 40, jx, y0 + 140), fill=RED_INK + (255,), width=3 * SS)
+    sh.text((w / 2, 442), "Nothing is published to dist/ unless every verify check passes.", 26, INK, UI, "ms", 0.01)
+    return sh.finish()
 
 
-def main():
-    rows = load()
-    assert len(rows) == 108, len(rows)
+# ---------------------------------------------------------------- checks and entry point
+def check_positions(game, rows):
+    """The terrain under each Skyshard must match its z: a flipped axis or a shifted cell shows up at once."""
+    residuals = sorted(r["z"] - game.height_at(r["x"], r["y"]) for r in rows)
+    median = residuals[len(residuals) // 2]
+    if not -200 < median < 600:
+        raise SystemExit(f"Skyshards do not sit on the heightmap (median z - ground = {median:.0f}): projection error")
+    for r in rows:
+        cell = r["cell_or_worldspace"]
+        expected = f"Tamriel ({math.floor(r['x'] / CELL)},{math.floor(r['y'] / CELL)})"
+        if cell != expected:
+            raise SystemExit(f"{r['ref_formkey']}: {cell} is not {expected}: not plottable in Tamriel coordinates")
+    return median
+
+
+def main(assets=ROOT / "work" / "game-assets"):
+    game = Game(assets)
+    rows = load_mapping(MAPPING)
+    if len(rows) != 108:
+        raise SystemExit(f"{MAPPING}: {len(rows)} Skyshards, expected 108")
+    median = check_positions(game, rows)
+    print(f"positions: 108 Skyshards in Tamriel, median height above the terrain {median:.0f} units")
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("skyshards-map", holdmap), ("how-it-works", howitworks), ("pipeline", pipeline)):
-        (OUT / f"{name}.svg").write_text(fn(rows), encoding="utf-8", newline="\n")
-        print("wrote", OUT / f"{name}.svg")
+    for name, fn in (("skyshards-map", holdmap), ("banner", banner), ("nexus-cover", cover),
+                     ("how-it-works", howitworks), ("pipeline", pipeline)):
+        path = OUT / f"{name}.png"
+        fn(game, rows).save(path, optimize=True)
+        print("wrote", path, hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":
-    main()
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "work" / "game-assets")

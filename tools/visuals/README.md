@@ -1,46 +1,60 @@
 # Visuals
 
-Two generators, both deterministic:
+One command renders the five images of `docs/images/` from the installed Skyrim Special Edition:
 
-| Script | Produces | Needs |
+    python -I tools/visuals/build.py                  # game folder from work/environment.json (game.path)
+    python -I tools/visuals/build.py --game "F:\SteamLibrary\steamapps\common\Skyrim Special Edition"
+    python -I tools/visuals/build.py --skip-extract   # reuse work/game-assets/
+
+`-I` because the scripts parse files read from the game.
+
+Needs: the game (read-only), the .NET SDK of `global.json`, Python 3.13 with Pillow and numpy. No network.
+
+| Image | Size | Used by |
 |---|---|---|
-| `render.py` | `skyshards-map.svg`, `how-it-works.svg`, `pipeline.svg` from `docs/original/mapping.csv` | Python standard library |
-| `compose.py` | `banner.png`, `nexus-cover.png` from the cover art of Skyshards | Python 3.13 + Pillow, Windows system fonts, network on first run |
+| `banner` | 1280x400 | README header |
+| `nexus-cover` | 1920x1080 | Nexus main image |
+| `skyshards-map` | 1600x1200 | README, Nexus gallery |
+| `how-it-works` | 1600x900 | README, Nexus gallery |
+| `pipeline` | 1600x500 | README |
 
-    python tools/visuals/render.py
-    python -I tools/visuals/compose.py      # -I: the script parses a downloaded image
+## Steps
 
-`rasterize.sh` (Git Bash) turns the three SVGs into PNGs with headless Edge (Chrome as a fallback):
+1. **`GameAssets/`** (C# + Mutagen, built with the solution, never needs the game to compile) reads the game,
+   read-only, into the gitignored `work/game-assets/`:
+   - `extract`: copies the vanilla archive files (`Skyrim - *.bsa`) matching the pinned patterns of
+     `game.ARCHIVE_PATTERNS`, keeping their archive paths;
+   - `world`: from `Skyrim.esm`, the Tamriel landscape heights (`heights.f32`, float32, 32 samples per cell, north
+     row first) and `world.json` (grid bounds, water level of each cell, named map markers of Tamriel and the
+     walled-city worldspaces). It checks that neighbouring cells share their edge heights.
+   - `list [REGEX]`: archive and path of the matching files, to explore.
+2. **`render.py`** composes the images; `game.py` turns the extracted files into images (terrain map, glyphs,
+   parchment, fonts); `swf.py` reads the Scaleform interface movies (shapes, sprites, fonts) and rasterizes their
+   vector shapes. Run alone: `python -I tools/visuals/render.py [ASSETS_DIR]`.
 
-    bash tools/visuals/rasterize.sh                 # every SVG
-    bash tools/visuals/rasterize.sh how-it-works    # only the listed ones
+## What comes from the game
 
-| Image | Size | Made by | Used by |
-|---|---|---|---|
-| `banner` | 1280x400 | `compose.py` | README header |
-| `nexus-cover` | 1920x1080 | `compose.py` | Nexus main image |
-| `skyshards-map` | 1600x1200 | `render.py` + `rasterize.sh` | README, Nexus gallery |
-| `how-it-works` | 1600x900 | `render.py` + `rasterize.sh` | README, Nexus gallery |
-| `pipeline` | 1600x500 | `render.py` + `rasterize.sh` | README |
+- **Map**: colour from the terrain LOD textures (`tamriel.16.*` for the province, `tamriel.8.*` for the banner's zoom),
+  relief shaded from the `Skyrim.esm` heightmap, water wherever the ground lies below its cell's water level.
+- **Quest marker**: the `QuestTargetMarker` vector shape of `interface/map.swf`, as the world map draws it; tinted by
+  hold on the map (the black outline is kept). Hold capitals: the `<Capital>CapitolMarker` emblems of the same movie,
+  at the positions of the game's map markers.
+- **Text**: the interface and book typefaces of `interface/fonts_en.swf` (Futura Condensed, Futura Condensed Light,
+  SkyrimBooks_Gaelic, SkyrimBooks_Handwritten_Bold), rasterized from their glyph outlines. A character missing from a
+  font is an error; the arrows `→` and `↔` are drawn shapes added to the Futura faces.
+- **Trim**: the HUD's quest-notification glow line (`interface/exported/hudmenu_i2e2.dds`) and the note parchment
+  (`textures/clutter/books/largenote01.dds`).
 
-## Source image of `compose.py`
+No logo (Skyrim, The Elder Scrolls, Bethesda) is extracted or drawn: `startmenu.swf` and `titles.swf` are not read.
+Credits and licensing: [`docs/images/CREDITS.md`](../../docs/images/CREDITS.md).
 
-The cover art of Skyshards (Deadmano) is **not** in the repository. `compose.py` declares its URL and pins its SHA-256:
+## Checks
 
-- `https://staticdelivery.nexusmods.com/mods/1704/images/60748/82660-0-1489160674.jpg` (1920x987, served as WEBP)
-- SHA-256 `25807840345c1573241f001cc2b2bdb11775f49b91317d87d68eaba4bd518740`
-
-On first run it downloads the file into `work/visuals-src/nexus-cover/` (gitignored), with a generic User-Agent and
-`Accept: */*`. It then checks the hash on every run. On a mismatch it stops and composes nothing: the CDN may have
-re-encoded the image. Check the new file by eye, then update the pin. `--src-dir DIR` uses another cache folder.
-
-Only the composed PNGs are versioned. The five images share one palette: the night blue of the Skyshards cover, gold
-for the quest marker and for what the patch adds. `compose.py` imports the gold and text colors from `render.py`; its
-other colors (veil navy, glow blue) only exist on the raster images.
+`render.py` stops before drawing if the projection is wrong: every Skyshard's `cell_or_worldspace` must be the Tamriel
+cell of its coordinates, and the Skyshards must stand on the heightmap (median of `z` minus the ground height between
+-200 and 600 units; it is about 160).
 
 ## Reproducibility
 
-- `compose.py` is byte-reproducible for a given source, Pillow version (last run: Pillow 13.0.0, Python 3.13) and set
-  of font files (Palatino Linotype and Segoe UI from `C:/Windows/Fonts`). Two runs produce identical PNGs.
-- `render.py` writes byte-identical SVGs.
-- Browsers do not produce byte-identical PNGs from one run to the next: rasterize only the SVGs that changed.
+Byte-deterministic: two runs on the same game files with the same Pillow and numpy produce identical PNGs (last run:
+Python 3.13, Pillow 13.0.0, numpy 2.5.5, Skyrim SE 1.7.104). `render.py` prints the SHA-256 of each PNG.

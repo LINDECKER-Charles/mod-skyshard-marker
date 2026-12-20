@@ -11,7 +11,6 @@ Détail des champs et de l'envoi : `README.md`.
 
 - [ ] Envoyer le message à Deadmano (`outreach.md`).
 - [ ] Envoyer le message à WhereDeadAngelsLie (`outreach.md`).
-- [ ] Obtenir l'accord de Deadmano pour l'usage de sa couverture (bannière et image Nexus, `docs/images/CREDITS.md`) ; s'il refuse, remplacer `banner.png` et `nexus-cover.png` avant la publication Nexus.
 - [ ] Attendre les réponses. Aucun fichier n'est envoyé sur Nexus sans la réponse de Deadmano, ni le fichier ESL sans celle de WhereDeadAngelsLie.
 - [ ] Renseigner les `{{PERMISSION_STATUS_*}}` de `permissions.md` et `{{AUTHOR_NEXUS_NAME}}` de `outreach.md` ; relire ces fichiers.
 
@@ -28,6 +27,7 @@ Détail des champs et de l'envoi : `README.md`.
 ## 4. Captures
 
 - [ ] Prendre les captures en jeu (`screenshots.md`).
+- [ ] Si `docs/original/mapping.csv` ou les visuels ont changé : `python -I tools/visuals/build.py` (jeu installé requis, `tools/visuals/README.md`), puis relire les cinq PNG.
 
 ## 5. Build local et release GitHub
 
