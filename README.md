@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/banner.png" alt="Skyshards Quest Markers: quest markers for every Skyshard, on the map and the compass" width="100%"></p>
 
-# Skyshards Quest Markers
+# <img src="docs/images/logo.png" alt="" width="48" align="top"> Skyshards Quest Markers
 
 **English** | [Français](README.fr.md)
 
@@ -22,7 +22,7 @@ Download the build that matches your Skyshards from the
 - A marker disappears as soon as its Skyshard is absorbed.
 - Riddle texts and Skyshards' own logic untouched.
 - Works on a save in progress: the hold quests already running get their markers a few seconds after loading.
-- Optional SkyUI menu page: manual refresh and the status of each hold.
+- Optional SkyUI menu page: a switch to show or hide the markers, a manual refresh and the status of each hold.
 - No SKSE needed (SkyUI needs it, for the optional menu page only).
 - ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97 and 1.6.x / AE.
 
@@ -49,7 +49,9 @@ playing.
 
 ## Installation
 
-1. Install the archive with your mod manager (MO2, Vortex) or extract it into `Data`.
+1. Install the archive with your mod manager (MO2, Vortex) or extract it into `Data`. MO2 and Vortex open a small
+   installer with the mod banner and a single *Thanks* option, ticked and locked: there is nothing to choose, just
+   confirm. Nothing from its `fomod/` folder ends up in the mod folder.
 2. Enable `SkyshardsQuestMarkers.esp` and load it **after** `Skyshards.esp`, its master. LOOT sorts it that way.
 
 ## When do markers appear?
@@ -71,7 +73,8 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
 
 | Entry | Content |
 |---|---|
-| Refresh quest markers | Restores the missing markers now. Its value reads *Up to date*, *N missing* or *Wrong file*. |
+| Show quest markers | On by default. Off: the markers leave the started hold quests at once, and a hold quest that starts later loses its markers within about 2 seconds. On: the markers of the Skyshards still to find come back at once, no reload needed. Saved with your game. Without SkyUI the markers are always on. |
+| Refresh quest markers | Restores the missing markers now. Its value reads *Up to date*, *N missing* or *Wrong file*; greyed out (*Off*) while the markers are turned off, and loading a save then restores no marker. |
 | Quest system | *Full* or *Lite*, read from Skyshards. |
 | Built for, Version | The Skyshards file this build targets, and the version of the patch. |
 | Hold quests | Each hold: *Not started*, *N to find*, *Completed*, or *Not tracked* (stopped by the Lite system). |
@@ -102,11 +105,14 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
 If a hold shows no marker, check in order:
 
 1. The hold's quest is tracked in the Journal.
-2. A Skyshard of that hold has been absorbed (otherwise its quest has not started).
-3. Skyshards uses its Full quest system (Configurator book, or the menu page).
-4. The installed build matches your `Skyshards.esp`: a wrong build shows a notification on load.
-5. `SkyshardsQuestMarkers.esp` is enabled and loaded after `Skyshards.esp`.
-6. In the console, `sqv DMN_SkyshardsSkyrim<Hold>`, with `<Hold>` among `Eastmarch`, `Falkreath`, `Haafingar`,
+2. *Show quest markers* is on in the menu page. Removed SkyUI after turning the markers off? Open the console and
+   type `setpqv SkyshardsQM_SyncQuest MarkersHidden 0`: the markers come back within a few seconds, or at the next
+   save load.
+3. A Skyshard of that hold has been absorbed (otherwise its quest has not started).
+4. Skyshards uses its Full quest system (Configurator book, or the menu page).
+5. The installed build matches your `Skyshards.esp`: a wrong build shows a notification on load.
+6. `SkyshardsQuestMarkers.esp` is enabled and loaded after `Skyshards.esp`.
+7. In the console, `sqv DMN_SkyshardsSkyrim<Hold>`, with `<Hold>` among `Eastmarch`, `Falkreath`, `Haafingar`,
    `Hjaalmarch`, `ThePale`, `TheReach`, `TheRift`, `Whiterun` and `Winterhold`: the aliases named after the
    Skyshards (`DMN_SkyshardWhiterun01`...) are filled for every Skyshard left.
 
@@ -178,7 +184,7 @@ Every verb and option is described in [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 | `data/riddle-review.csv` | manual review of the riddles, an input of the mapping |
 | `docs/<variant>/` | mapping, mapping checks and verification report of each build |
 | `dist/<variant>/` | the verified mod folder of each build |
-| `docs/images/`, `tools/visuals/` | visuals and their generator, `build.py`, which renders them from the installed game ([credits](docs/images/CREDITS.md)) |
+| `docs/images/`, `tools/visuals/` | visuals and their generator, `build.py`, which renders them from the installed game and the Skyshard model of Skyshards ([credits](docs/images/CREDITS.md)) |
 | `docs/nexus/` | Nexus page, files, permissions and publication checklist |
 | `docs/TECHNICAL.md` | how the patch works, for contributors ([français](docs/TECHNICAL.fr.md)) |
 | `docs/REPORT.md` | production report: environment, decisions, verification results (in French) |

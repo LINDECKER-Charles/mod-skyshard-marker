@@ -36,7 +36,7 @@ sur Nexus. Le **premier** envoi se fait à la main, avec ces mêmes fichiers (ja
    dépôt.
 2. **Permissions** : publication sans demande préalable aux auteurs, sur la base de la GPL de Skyshards
    (`permissions.md`, décision du 2026-12-20). Les visuels sont rendus depuis les fichiers du jeu et ne contiennent
-   aucun art de mod tiers (`docs/images/CREDITS.md`).
+   aucun art de mod tiers hormis le Skyshard, rendu depuis le modèle GPL de Skyshards (`docs/images/CREDITS.md`).
 3. **Release GitHub** : `PatchSettings.Version` arrivée sur `main`, sans tag existant, avec sa section **datée** dans
    `.github/CHANGELOG.md` (pas `Unreleased`) → la CI publie `v<version>` avec
    `SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` et
@@ -94,7 +94,8 @@ de plus de 255 caractères. La version proposée par défaut est `1` : toujours 
 
 Contenu de chaque archive : `SkyshardsQuestMarkers.esp`, `Scripts/SkyshardsQM_Sync.pex`,
 `Scripts/SkyshardsQM_PlayerAlias.pex`, `Scripts/SkyshardsQM_Config.pex`, `Source/Scripts/*.psc`,
-`Source/Scripts/SkyshardsQM_LICENSE.txt`.
+`Source/Scripts/SkyshardsQM_LICENSE.txt`, et l'installeur FOMOD `fomod/info.xml`, `fomod/ModuleConfig.xml`,
+`fomod/images/banner.png`. MO2 et Vortex l'affichent à l'installation et ne le copient pas dans le dossier du mod.
 
 Puis reporter dans `release/nexus.json` : `page` (URL de la page), `modId` et, pour `esl` et `original`, le `fileId`.
 `modId` (*Unique Mod ID*) et `fileId` (*File ID*) sont les identifiants de l'onglet *Advanced* du fichier

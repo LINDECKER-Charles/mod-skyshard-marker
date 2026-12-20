@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-"""Compose the five visuals of docs/images/ (illustrations: illustrations.py) from the game files extracted by build.py.
+"""Compose the logo and the five visuals of docs/images/ (illustrations: illustrations.py) from the game files
+extracted by build.py and the Skyshard model (skyshard.py).
 
 Usage: python -I tools/visuals/build.py (extraction, then this module). This module alone:
     python -I tools/visuals/render.py [ASSETS_DIR]      (default: work/game-assets)
 
-Inputs: docs/original/mapping.csv (positions and riddles of the 108 Skyshards, identical in both variants) and the
-game files of work/game-assets/ (see game.py). Output: banner, nexus-cover, skyshards-map, how-it-works and pipeline
-PNGs. Deterministic: same game files, same Pillow/numpy, same PNG bytes.
+Inputs: docs/original/mapping.csv (positions and riddles of the 108 Skyshards, identical in both variants), the game
+files of work/game-assets/ (see game.py) and the Skyshard mesh and textures of work/skyrim-se-skyshards (see
+skyshard.py). Output: logo, banner, nexus-cover, skyshards-map, how-it-works and pipeline PNGs. Deterministic: same
+inputs, same Pillow/numpy, same PNG bytes.
 """
 import hashlib
 import math
 import sys
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import skyshard  # noqa: E402
 import swf  # noqa: E402
 from game import CELL, Game, load_mapping  # noqa: E402
 
@@ -108,6 +112,14 @@ def vignette(size, strength=200, inner=0.55):
     return Image.fromarray(a.round().astype(np.uint8), "L")
 
 
+def spot(size, centre, radius, strength):
+    """L mask: a soft disc of shade (strength at the centre, none past `radius`) to set off what stands on it."""
+    w, h = size
+    ys, xs = np.mgrid[0:h, 0:w]
+    d = np.hypot(xs + 0.5 - centre[0], ys + 0.5 - centre[1]) / radius
+    return Image.fromarray(np.round(np.clip(1 - d, 0, 1) ** 1.5 * strength).astype(np.uint8), "L")
+
+
 def panel(img, box, alpha=170, radius=10):
     """Translucent black panel with a thin light border, as the menus of the game."""
     mask = Image.new("L", img.size)
@@ -147,8 +159,118 @@ def shard_markers(p, game, rows, proj, height, tint_by_hold, glow=None):
         p.glyph(im, origin, proj(r["x"], r["y"]))
 
 
+# ---------------------------------------------------------------- the Skyshard
+class Crystal:
+    """The Skyshard of Skyshards, rendered once from its mesh (skyshard.py) and reduced for every image.
+
+    `hero` draws the emblem of the mod: the crystal with the world map's quest marker hovering over its tip, as the
+    patch marks it in game."""
+    CAMERA = skyshard.Camera(yaw=0, pitch=12)  # front view: the three crystals open like a fan
+    FRAME = 900  # px: size of the one render
+    MARKER = (240, 240, 236)  # marker body, a little lighter than the map's grey
+
+    def __init__(self, game):
+        self.game = game
+
+    @cached_property
+    def shot(self):
+        return skyshard.Renderer(skyshard.Model()).render((self.FRAME, self.FRAME), self.CAMERA)
+
+    @cached_property
+    def bbox(self):
+        """Box of the crystal (alpha > 1/2) on the canvas of `shot`."""
+        a = self.shot.body[..., 3] > 0.5
+        ys, xs = np.nonzero(a)
+        return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+    def at(self, height):
+        """The shot reduced so that the crystal is `height` px tall; returns (shot, box of the crystal on it)."""
+        k = height / (self.bbox[3] - self.bbox[1])
+        return self.shot.resized(k), tuple(v * k for v in self.bbox)
+
+    def _layout(self, cx, bottom, height, marker, gap, glow):
+        """Reduced shot and its centre, and the haloed marker and its top-left corner, for `hero`."""
+        shot, (x0, y0, x1, y1) = self.at(height)
+        w, h = shot.size
+        centre = (cx - (x0 + x1) / 2 + w / 2, bottom - y1 + h / 2)
+        if not marker:
+            return shot, centre, None, None
+        mh = height * marker
+        im, _ = self.game.marker(mh, self.MARKER)
+        box = im.getbbox()
+        pad = round(mh * 0.12)
+        halo = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), glow[:3] + (0,))
+        alpha = Image.new("L", halo.size)
+        alpha.paste(im.getchannel("A"), (pad, pad))
+        halo.putalpha(alpha.filter(ImageFilter.GaussianBlur(pad / 2.5)).point(lambda v: min(255, v * glow[3] // 128)))
+        halo.alpha_composite(im, (pad, pad))
+        tip = bottom - height * (1 + gap)
+        corner = (round(cx - (box[0] + box[2]) / 2 - pad), round(tip - box[3] - pad))
+        return shot, centre, halo, corner
+
+    def hero(self, img, cx, bottom, height, marker=0.5, gap=0.04, gain=1.0, glow=(255, 236, 200, 200), haze=False):
+        """Crystal `height` px tall standing on `bottom`, centred on cx, its quest marker (`marker` x height) above
+        (none if `marker` is 0).
+
+        The light is screened onto the image (Shot.paste); with `haze`, for a transparent image, it becomes a
+        straight-alpha haze (Shot.straight) composited over it."""
+        shot, centre, halo, corner = self._layout(cx, bottom, height, marker, gap, glow)
+        if not haze:
+            shot.paste(img, centre, gain)
+        else:
+            w, h = shot.size
+            img.alpha_composite(shot.straight(gain), (round(centre[0] - w / 2), round(centre[1] - h / 2)))
+        if halo:
+            img.alpha_composite(halo, corner)
+
+    def footprint(self, size, cx, bottom, height, marker=0.5, gap=0.04, glow=(255, 236, 200, 200)):
+        """L mask of what `hero` covers with the same arguments (crystal and marker, not their light)."""
+        shot, centre, halo, corner = self._layout(cx, bottom, height, marker, gap, glow)
+        w, h = shot.size
+        mask = Image.new("L", size)
+        body = Image.fromarray(np.round(shot.body[..., 3] * 255).astype(np.uint8), "L")
+        mask.paste(body, (round(centre[0] - w / 2), round(centre[1] - h / 2)), body)
+        if halo:
+            mask.paste(halo.getchannel("A"), corner, halo.getchannel("A"))
+        return mask
+
+    def clearance(self, size, hero, margin=20):
+        """Predicate: is a point at least `margin` px away from what `hero(**hero)` covers? (Map markers there would
+        crowd the emblem: they are left out of the images that carry it.)"""
+        mask = self.footprint(size, **hero).filter(ImageFilter.MaxFilter(2 * margin + 1))
+
+        def clear(xy):
+            x, y = round(xy[0]), round(xy[1])
+            return not (0 <= x < size[0] and 0 <= y < size[1]) or not mask.getpixel((x, y))
+        return clear
+
+
+def logo(game, crystal):
+    """The mod's logo: the Skyshard and its quest marker on a dark round badge, transparent around it.
+
+    The badge keeps the crystal's light readable on light pages (GitHub's light theme) and at 64 px."""
+    s, ss = 1024, 4
+    ys, xs = np.mgrid[0:s, 0:s]
+    d = np.hypot(xs + 0.5 - s / 2, ys + 0.5 - s / 2) / (s / 2)
+    centre, edge = np.array([30, 40, 64]), np.array(DARK)
+    t = np.clip(d, 0, 1)[..., None] ** 1.3
+    face = np.round(centre * (1 - t) + edge * t).astype(np.uint8)
+    img = Image.fromarray(np.concatenate([face, np.full((s, s, 1), 255, np.uint8)], -1), "RGBA")
+    crystal.hero(img, s / 2, 938, 540, marker=0.58, gap=0.03, gain=1.0)
+    big = Image.new("L", (s * ss, s * ss))
+    draw = ImageDraw.Draw(big)
+    draw.ellipse((2 * ss, 2 * ss, (s - 2) * ss, (s - 2) * ss), fill=255)
+    img.putalpha(big.resize((s, s), Image.Resampling.BOX))
+    ring = Image.new("L", (s * ss, s * ss))
+    ImageDraw.Draw(ring).ellipse((14 * ss, 14 * ss, (s - 14) * ss, (s - 14) * ss), outline=255, width=5 * ss)
+    rim = Image.new("RGBA", (s, s), (200, 200, 196, 0))
+    rim.putalpha(ring.resize((s, s), Image.Resampling.BOX).point(lambda v: v * 150 // 255))
+    img.alpha_composite(rim)
+    return img
+
+
 # ---------------------------------------------------------------- map
-def holdmap(game, rows):
+def holdmap(game, rows, crystal):
     w, h = 1600, 1200
     x0, x1, north = -57, 62, 47.5
     k = w / (x1 - x0)
@@ -177,10 +299,14 @@ def holdmap(game, rows):
     p.text((w / 2, 140), "Every Skyshard placed by Skyshards, with the quest marker this patch gives it, colored by hold",
            25, GREY, LIGHT, "ms", 0.02, (DARK + (220,), 5))
 
-    lx0, ly0, lx1 = 1400, 300, 1582
+    lx0, top, lx1 = 1400, 150, 1582
+    ly0 = top + 168  # the Skyshard and its marker head the legend
     ly1 = ly0 + 78 + 9 * 46 + 70
-    check_clear("skyshards-map", [proj(r["x"], r["y"]) for r in rows], 18, 150, 1150, [(lx0, ly0, lx1, ly1)])
-    panel(img, (lx0, ly0, lx1, ly1))
+    check_clear("skyshards-map", [proj(r["x"], r["y"]) for r in rows], 18, 150, 1150, [(lx0, top, lx1, ly1)])
+    panel(img, (lx0, top, lx1, ly1))
+    crystal.hero(img, (lx0 + lx1) / 2, top + 128, 76, marker=0.45, gap=0.03, gain=1.4)
+    p.text(((lx0 + lx1) / 2, top + 156), "Skyshard & its marker", 19, GREY, LIGHT, "ms", 0.02)
+    ImageDraw.Draw(img).line((lx0 + 16, ly0, lx1 - 16, ly0), fill=(200, 200, 196, 110), width=1)
     p.text(((lx0 + lx1) / 2, ly0 + 44), "Holds", 26, WHITE, UI, "ms", 0.12, upper=True)
     p.glow_rule((lx0 + lx1) / 2, ly0 + 60, 150, 18, 0.8)
     counts = {hold: sum(r["hold"] == hold for r in rows) for hold, _ in HOLDS}
@@ -201,15 +327,20 @@ def holdmap(game, rows):
 
 
 # ---------------------------------------------------------------- banner and cover
-def banner(game, rows):
+def banner(game, rows, crystal):
     w, h = 1280, 400
     x0, x1, cy = -24.0, 26.0, -3.0
     k = w / (x1 - x0)
     terrain, proj = game.terrain(x0, x1, cy - h / k / 2, cy + h / k / 2, w)
     img = terrain.convert("RGBA")
     darken(img, Image.new("L", img.size, 70))
-    right = [r for r in rows if proj(r["x"], r["y"])[0] > w * 0.52]  # none under the title
+    hero = dict(cx=1010, bottom=382, height=244, marker=0.42, gap=0.03)
+    clear = crystal.clearance(img.size, hero)
+    right = [r for r in rows if proj(r["x"], r["y"])[0] > w * 0.52 and clear(proj(r["x"], r["y"]))]  # none under
+    # the title, nor under the crystal
     shard_markers(Painter(game, img), game, right, proj, 44, False, ((255, 236, 190, 150), 7))
+    darken(img, spot(img.size, (hero["cx"], 250), 260, 200))
+    crystal.hero(img, **hero, gain=1.8)
     darken(img, ramp(img.size, [(0, 245), (.36, 225), (.56, 60), (.7, 0), (1, 40)], horizontal=True))
     darken(img, ramp(img.size, [(0, 120), (.2, 0), (.8, 0), (1, 140)], horizontal=False))
     p = Painter(game, img)
@@ -224,7 +355,7 @@ def banner(game, rows):
     return img.convert("RGB")
 
 
-def cover(game, rows):
+def cover(game, rows, crystal):
     w, h = 1920, 1080
     south, north = -43.0, 57.0
     k = h / (north - south)
@@ -237,12 +368,16 @@ def cover(game, rows):
     p = Painter(game, img)
     at = lambda x, y: (proj(x, y)[0] + ox, proj(x, y)[1])  # noqa: E731
     check_clear("nexus-cover", [at(r["x"], r["y"]) for r in rows], 18, 240, 972)
-    shard_markers(p, game, rows, at, 36, False, ((255, 228, 170, 170), 7))
+    hero = dict(cx=w / 2, bottom=905, height=430, marker=0.5, gap=0.03)
+    clear = crystal.clearance(img.size, hero)
+    shard_markers(p, game, [r for r in rows if clear(at(r["x"], r["y"]))], at, 36, False, ((255, 228, 170, 170), 7))
     side = ramp((w, h), [(0, 255), (ox / w, 255), (ox / w + .1, 0), (1 - ox / w - .1, 0), (1 - ox / w, 255), (1, 255)],
                 horizontal=True)
     darken(img, side)
     darken(img, ramp(img.size, [(0, 235), (.16, 170), (.27, 0), (.8, 0), (.9, 190), (1, 240)], horizontal=False))
     darken(img, vignette(img.size, 120, 0.7))
+    darken(img, spot(img.size, (w / 2, 650), 420, 225))
+    crystal.hero(img, **hero, gain=1.8)
     p.text((w / 2, 84), "Skyshards", 40, GREY, UI, "ms", 0.4, (DARK + (200,), 6), upper=True)
     p.text((w / 2, 188), "Quest Markers", 112, WHITE, UI, "ms", 0.07, (DARK + (220,), 12), upper=True)
     p.glow_rule(w / 2, 218, 900, 34)
@@ -337,7 +472,7 @@ def wrap(s, width):
     return out + [cur]
 
 
-def howitworks(game, rows):
+def howitworks(game, rows, crystal):
     w, h = 1600, 900
     sh = Sheet(game, w, h)
     ex = next(r for r in rows if r["hold"] == "Whiterun" and r["objective_index"] == "50")["objective_text"]
@@ -357,7 +492,7 @@ def howitworks(game, rows):
         ("Riddle objective", [(ln, HAND) for ln in riddle], "base"),
         ("Target", [("added by the patch,", None), ("on the objective", None)], "patch"),
         ("Reference Alias", [("forced – added by", None), ("the patch", None)], "patch"),
-        ("Skyshard", [("placed reference", None), ("in the world", None)], "base"),
+        ("Skyshard", [("", None)], "base"),
         ("Quest marker", [("", None)], "result"),
     ]
     for i, (t, body, kind) in enumerate(items):
@@ -365,6 +500,10 @@ def howitworks(game, rows):
         sh.titled_box(x, y0, bw, bh, t, body, kind)
         if i:
             sh.arrow(x - gap + 4, y0 + bh / 2, x - 3, KINDS[kind if kind != "base" else items[i - 1][2]][0])
+    kx = x0 + 4 * (bw + gap) + bw / 2
+    crystal.hero(sh.img, kx * SS, (y0 + 112) * SS, 58 * SS, marker=0, gain=0.7)
+    sh.text((kx, y0 + 138), "placed reference", 22, INK, LIGHT, "ms", 0.01)
+    sh.text((kx, y0 + 164), "in the world", 22, INK, LIGHT, "ms", 0.01)
     qx = x0 + 5 * (bw + gap)
     im, origin = game.marker(44 * SS)
     sh.glyph(im, (im.width / 2, im.height / 2), (qx + bw / 2, y0 + 86))
@@ -394,7 +533,7 @@ def howitworks(game, rows):
     return sh.finish()
 
 
-def pipeline(game, rows):
+def pipeline(game, rows, crystal):
     w, h = 1600, 500
     sh = Sheet(game, w, h)
     sh.text((w / 2, 74), "The patcher pipeline", 50, INK, BOOK, "ms")
@@ -455,10 +594,14 @@ def main(assets=ROOT / "work" / "game-assets"):
     median = check_positions(game, rows)
     print(f"positions: 108 Skyshards in Tamriel, median height above the terrain {median:.0f} units")
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("skyshards-map", holdmap), ("banner", banner), ("nexus-cover", cover),
-                     ("how-it-works", howitworks), ("pipeline", pipeline)):
+    crystal = Crystal(game)
+    images = [("logo", lambda: logo(game, crystal))]
+    images += [(name, lambda fn=fn: fn(game, rows, crystal)) for name, fn in (
+        ("skyshards-map", holdmap), ("banner", banner), ("nexus-cover", cover), ("how-it-works", howitworks),
+        ("pipeline", pipeline))]
+    for name, make in images:
         path = OUT / f"{name}.png"
-        fn(game, rows).save(path, optimize=True)
+        make().save(path, optimize=True)
         print("wrote", path, hashlib.sha256(path.read_bytes()).hexdigest())
 
 

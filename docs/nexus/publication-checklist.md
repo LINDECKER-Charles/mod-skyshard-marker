@@ -25,7 +25,7 @@ Détail des champs et de l'envoi : `README.md`.
 ## 4. Captures
 
 - [ ] Prendre les captures en jeu (`screenshots.md`). Les `illustration-*.png` ne valent ni capture ni test : elles tiennent la galerie en attendant, et chaque capture prise remplace l'illustration du même sujet.
-- [ ] Si `docs/original/mapping.csv`, les scripts Papyrus, `dist/original/` ou les visuels ont changé : `python -I tools/visuals/build.py` (jeu installé requis, `tools/visuals/README.md`), puis relire les dix PNG (cinq visuels, cinq illustrations).
+- [ ] Si `docs/original/mapping.csv`, les scripts Papyrus, `dist/original/` ou les visuels ont changé : `python -I tools/visuals/build.py` (jeu installé requis, `tools/visuals/README.md`), puis relire les onze PNG (logo, cinq visuels, cinq illustrations).
 
 ## 5. Build local et release GitHub
 

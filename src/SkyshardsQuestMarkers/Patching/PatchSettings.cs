@@ -14,7 +14,7 @@ namespace SkyshardsQuestMarkers.Patching;
 internal sealed record PatchSettings(ModKey PatchKey, float HeaderVersion, IReadOnlyList<ModKey> Masters, string Description, SkyshardsVariant Variant)
 {
     public const string ModName = "Skyshards Quest Markers";
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
 
     /// <summary>
     /// Start of the plugin description: the version is baked into the plugin, so a release can check that the

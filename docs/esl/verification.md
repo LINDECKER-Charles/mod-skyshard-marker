@@ -9,7 +9,7 @@ publié dans `dist/` que si tous les contrôles passent.
 | | |
 |---|---|
 | Dossier | `dist/esl`, 8 fichiers (liste en fin de rapport) |
-| Plugin | `SkyshardsQuestMarkers.esp`, 33809 octets, SHA-256 `867826EAC281667682385B0396B478BACD0C8C35B2BBDA63BA9FE8E157B232EC` |
+| Plugin | `SkyshardsQuestMarkers.esp`, 33788 octets, SHA-256 `160FF2D0D82E8C15E529BCC4C9F4C92D4A33387FF1F54449A19FCCBDEB57C419` |
 | Base | `Skyshards.esp` de « Skyshards - Tweaks and ESLed » (Nexus 115820), SHA-256 `0616B20B9DE2F110D2F9641AF79A4DD2D1F356E3EF07B0AF7CBE29BE39FBB671`, fichier de la release |
 | Header | 1.70 (`--header 1.70`) |
 | Masters | Skyrim.esm, Skyshards.esp |
@@ -33,7 +33,7 @@ publié dans `dist/` que si tous les contrôles passent.
 | ANAM | OK | ANAM > max AliasID dans les 9 quêtes, jamais inférieur à l'original |
 | Targets | OK | 108 targets (Eastmarch 12, Falkreath 10, Haafingar 8, Hjaalmarch 12, The Pale 10, The Reach 15, The Rift 15, Whiterun 18, Winterhold 8) : une par objectif mappé, vers l'alias forcé sur sa ref, sans flag ni condition ; aucune sur les autres objectifs |
 | Quêtes ajoutées | OK | SkyshardsQM_SyncQuest et SkyshardsQM_ConfigQuest : Start Game Enabled sans Run Once, ni nom, ni objectif, ni stage, alias Player forcé sur le joueur, scripts SkyshardsQM_Sync/SkyshardsQM_PlayerAlias et SkyshardsQM_Config/SKI_PlayerLoadGameAlias ; tableaux du script de synchro conformes au mapping (108 Skyshards), AliasIds = alias forcés relus dans les quêtes de hold |
-| Scripts | OK | 8 fichiers exactement ; 3 PEX normalisés (date, utilisateur, machine), objet et parent de leur source ; sources identiques à src/Papyrus (CRLF, ASCII), propriétés Auto identiques à celles des PEX ; VMAD : propriétés = propriétés Auto, valeurs de type compatible ; licence identique à LICENSE |
+| Scripts | OK | 8 fichiers exactement ; 3 PEX normalisés (date, utilisateur, machine), objet et parent de leur source ; sources identiques à src/Papyrus (CRLF, ASCII), propriétés Auto identiques à celles des PEX, SkyshardsQM_Sync.Version() = PatchSettings.Version ; VMAD : propriétés = propriétés Auto hors Hidden, valeurs de type compatible ; licence identique à LICENSE |
 
 ## Quêtes overridées
 
@@ -54,11 +54,11 @@ publié dans `dist/` que si tous les contrôles passent.
 
 | Fichier | Octets | SHA-256 |
 |---|---:|---|
-| `SkyshardsQuestMarkers.esp` | 33809 | `867826EAC281667682385B0396B478BACD0C8C35B2BBDA63BA9FE8E157B232EC` |
-| `Scripts/SkyshardsQM_Sync.pex` | 5512 | `7DD6A792E6A7F97E4A3203B06AE52547AF3E7FE7F401D3D26182A2E6C620989B` |
+| `SkyshardsQuestMarkers.esp` | 33788 | `160FF2D0D82E8C15E529BCC4C9F4C92D4A33387FF1F54449A19FCCBDEB57C419` |
+| `Scripts/SkyshardsQM_Sync.pex` | 8226 | `4DE25EEF36412F49AABAE2C1239018C43F6032C0C412A910CCC2C887B65077B5` |
 | `Scripts/SkyshardsQM_PlayerAlias.pex` | 706 | `63F717EB42F63957C96712BC97458339C8D14E45E606631A0064D837D8A0CF03` |
-| `Scripts/SkyshardsQM_Config.pex` | 3602 | `752F55EF3F43985B3EEBED8E975F316CBB043B0B9FA2DD776DD61F45C56FCAA5` |
-| `Source/Scripts/SkyshardsQM_Sync.psc` | 6237 | `1A32EFFB5B8E3F6843EB0D361D4C7151331E42CA75616EFA51035C94F0294E3B` |
+| `Scripts/SkyshardsQM_Config.pex` | 4684 | `54203541482B7E15C97310E14383D3CFC4732ACF7D9C0EA1B3F357D3AB3E4452` |
+| `Source/Scripts/SkyshardsQM_Sync.psc` | 11588 | `E511E623B9E9F1888D38D88AFD4A2F0F114518F08BB037A5233EEEFED390EEDE` |
 | `Source/Scripts/SkyshardsQM_PlayerAlias.psc` | 822 | `6ECDC53DDA3D590CC4A42F5AEE204ECEB61BE6A1B3E3F4C9F9F5B38D7DABEAA3` |
-| `Source/Scripts/SkyshardsQM_Config.psc` | 3296 | `9F5BBDA1D152D15CB61DA8AFCB44BBAA997CB0EFB8F1E31C8F5596C2ECA3B728` |
+| `Source/Scripts/SkyshardsQM_Config.psc` | 4435 | `920470362D8BDC4895787F3A7273D79D5A889FFBDB2A995F595ACAAC079312FF` |
 | `Source/Scripts/SkyshardsQM_LICENSE.txt` | 35823 | `230184F60BAE2FEAF244F10A8BAC053C8FF33A183BCC365B4D8B876D2B7F4809` |

@@ -336,6 +336,28 @@ public sealed class PatchVerifierTests : IDisposable
     }
 
     [Fact]
+    public void HiddenPropertySetByTheVmadFailsScriptCheck()
+    {
+        _skyshards.WritePatch(patch => SyntheticSkyshards.Script(patch, PatchQuests.SyncQuestEditorId).Properties.Add(
+            new ScriptBoolProperty { Name = PatchScripts.SyncProperties.MarkersHidden, Data = true, Flags = PatchQuests.PropertyFlags }));
+
+        AssertFailing(_skyshards.Verify(), Scripts);
+    }
+
+    [Fact]
+    public void CompiledScriptWithoutTheHiddenFlagFailsScriptCheck()
+    {
+        _skyshards.WritePatch();
+        var source = SyntheticSkyshards.Source(_skyshards.Sources, PatchScripts.Sync);
+
+        _skyshards.WriteFile(
+            ModLayout.CompiledScript(PatchScripts.Sync),
+            PexBuilder.Build(source.Name, PatchScripts.Sync.Parent, [.. source.AutoProperties.Select(p => p with { Hidden = false })]));
+
+        AssertFailing(_skyshards.Verify(), Scripts);
+    }
+
+    [Fact]
     public void CompiledScriptMissingAPropertyFailsScriptCheck()
     {
         _skyshards.WritePatch();
@@ -343,7 +365,7 @@ public sealed class PatchVerifierTests : IDisposable
 
         _skyshards.WriteFile(
             ModLayout.CompiledScript(PatchScripts.Sync),
-            PexBuilder.Build(source.Name, PatchScripts.Sync.Parent, [.. source.AutoProperties.Where(p => p.Name != PatchScripts.SyncProperties.ModVersion)]));
+            PexBuilder.Build(source.Name, PatchScripts.Sync.Parent, [.. source.AutoProperties.Where(p => p.Name != PatchScripts.SyncProperties.BuiltFor)]));
 
         AssertFailing(_skyshards.Verify(), Scripts);
     }

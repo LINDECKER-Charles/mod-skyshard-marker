@@ -201,7 +201,6 @@ internal static class AddedQuestChecks
         properties.Compare<IScriptObjectPropertyGetter>(
             PatchScripts.SyncProperties.QuestSystem, p => Format(p.Object.FormKey), Format(SkyshardsConventions.QuestSystem(original).FormKey));
         properties.Compare<IScriptStringPropertyGetter>(PatchScripts.SyncProperties.BuiltFor, p => p.Data, input.Settings.Variant.BaseModName);
-        properties.Compare<IScriptStringPropertyGetter>(PatchScripts.SyncProperties.ModVersion, p => p.Data, PatchSettings.Version);
         return failures;
     }
 

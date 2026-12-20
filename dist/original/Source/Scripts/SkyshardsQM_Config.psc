@@ -8,17 +8,19 @@
 ; GNU General Public License for more details: <https://www.gnu.org/licenses/>.
 
 Scriptname SkyshardsQM_Config extends SKI_ConfigBase
-{SkyUI configuration menu: restores the markers of the hold quests started before the install and shows their state.}
+{SkyUI configuration menu: turns the markers on or off, restores those of the hold quests started before the install and shows their state.}
 
-; Optional: without SkyUI this script does not bind and SkyshardsQM_Sync still restores the markers on each load.
-; OnInit is left to SKI_ConfigBase, which registers the menu.
+; Optional: without SkyUI this script does not bind, the markers stay on and SkyshardsQM_Sync still restores them on
+; each load. OnInit is left to SKI_ConfigBase, which registers the menu. The on/off choice lives in SkyshardsQM_Sync,
+; on by default: no menu version update is needed for saves made with version 1 of this page.
 
 SkyshardsQM_Sync Property Sync Auto
 
+Int showOption
 Int refreshOption
 
 Int Function GetVersion()
-	Return 1
+	Return 2
 EndFunction
 
 Event OnConfigInit()
@@ -28,12 +30,18 @@ EndEvent
 Event OnPageReset(String a_page)
 	SetCursorFillMode(TOP_TO_BOTTOM)
 	AddHeaderOption("Quest markers")
-	refreshOption = AddTextOption("Refresh quest markers", MarkersStateLabel())
+	Bool shown = Sync.MarkersShown()
+	showOption = AddToggleOption("Show quest markers", shown)
+	If shown || !Sync.IsBuiltForInstalledSkyshards()
+		refreshOption = AddTextOption("Refresh quest markers", MarkersStateLabel())
+	Else
+		refreshOption = AddTextOption("Refresh quest markers", "Off", OPTION_FLAG_DISABLED)
+	EndIf
 	AddEmptyOption()
 	AddHeaderOption("Installation")
 	AddTextOption("Quest system", Sync.QuestSystemName(), OPTION_FLAG_DISABLED)
 	AddTextOption("Built for", Sync.BuiltFor, OPTION_FLAG_DISABLED)
-	AddTextOption("Version", Sync.ModVersion, OPTION_FLAG_DISABLED)
+	AddTextOption("Version", Sync.Version(), OPTION_FLAG_DISABLED)
 
 	SetCursorPosition(1)
 	AddHeaderOption("Hold quests")
@@ -45,13 +53,29 @@ Event OnPageReset(String a_page)
 EndEvent
 
 Event OnOptionHighlight(Int a_option)
-	If a_option == refreshOption
+	If a_option == showOption
+		SetInfoText("Shows a map and compass marker on each Skyshard still to find in the started hold quests. Turn it off to search with the riddles alone. Saved with your game.")
+	ElseIf a_option == refreshOption
 		SetInfoText("Adds the missing markers to the hold quests already started in this save, for example after installing Skyshards Quest Markers mid-playthrough. This also runs on its own a few seconds after a save is loaded.")
 	EndIf
 EndEvent
 
+Event OnOptionDefault(Int a_option)
+	If a_option == showOption && !Sync.MarkersShown()
+		OnOptionSelect(showOption)
+	EndIf
+EndEvent
+
 Event OnOptionSelect(Int a_option)
-	If a_option == refreshOption
+	If a_option == showOption
+		Bool show = !Sync.MarkersShown()
+		SetToggleOptionValue(showOption, show)
+		SetTextOptionValue(refreshOption, "Working...")
+		If Sync.ShowMarkers(show) < 0
+			ShowMessage(WrongFileMessage(), False, "OK")
+		EndIf
+		ForcePageReset()
+	ElseIf a_option == refreshOption
 		SetTextOptionValue(refreshOption, "Working...")
 		ShowMessage(RestoreMarkers(), False, "OK")
 		ForcePageReset()
@@ -73,7 +97,7 @@ EndFunction
 String Function RestoreMarkers()
 	Int restored = Sync.Refresh(False)
 	If restored < 0
-		Return "This file was built for " + Sync.BuiltFor + ". Install the Skyshards Quest Markers file that matches your Skyshards.esp."
+		Return WrongFileMessage()
 	ElseIf !Sync.IsFullQuestSystem()
 		Return "Skyshards uses its Lite quest system: hold quests and their markers only exist in Full mode. Switch to Full mode with the Skyshards configuration book."
 	ElseIf restored > 0
@@ -82,4 +106,8 @@ String Function RestoreMarkers()
 		Return "No hold quest has started yet. A hold quest and its markers appear when you absorb the first Skyshard of that hold."
 	EndIf
 	Return "All quest markers are already in place."
+EndFunction
+
+String Function WrongFileMessage()
+	Return "This file was built for " + Sync.BuiltFor + ". Install the Skyshards Quest Markers file that matches your Skyshards.esp."
 EndFunction

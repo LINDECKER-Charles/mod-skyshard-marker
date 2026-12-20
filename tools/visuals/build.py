@@ -7,9 +7,10 @@ Usage (from anywhere; -I because the script parses files read from the game):
 1. GameAssets (tools/visuals/GameAssets, C# + Mutagen) reads the game, read-only: it copies the archive files listed in
    game.ARCHIVE_PATTERNS and exports the Tamriel heightmap, water levels and map markers of Skyrim.esm into
    work/game-assets/ (gitignored). Without --game, the game folder comes from work/environment.json.
-2. render.py composes the five PNGs from those files and docs/original/mapping.csv.
+2. render.py composes the logo and the five visuals from those files, docs/original/mapping.csv and the Skyshard model
+   of Deadmano's repository (skyshard.py: a clone in work/skyrim-se-skyshards, files pinned by SHA-256).
 3. illustrations.py renders the illustration-*.png (interface of the game showing the patch, stamped as illustrations).
-Nothing read from the game is written to the repository: only the rendered PNGs are.
+Nothing read from the game or from the Skyshards repository is written to this one: only the rendered PNGs are.
 """
 import argparse
 import os
