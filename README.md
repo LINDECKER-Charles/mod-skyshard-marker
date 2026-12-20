@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/banner.png" alt="Skyshards Quest Markers: quest markers for every Skyshard, on the map and the compass" width="100%"></p>
 
-# Skyshards Quest Markers
+# <img src="docs/images/logo.png" alt="" width="48" align="top"> Skyshards Quest Markers
 
 **English** | [Français](README.fr.md)
 
@@ -181,7 +181,7 @@ Every verb and option is described in [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 | `data/riddle-review.csv` | manual review of the riddles, an input of the mapping |
 | `docs/<variant>/` | mapping, mapping checks and verification report of each build |
 | `dist/<variant>/` | the verified mod folder of each build |
-| `docs/images/`, `tools/visuals/` | visuals and their generator, `build.py`, which renders them from the installed game ([credits](docs/images/CREDITS.md)) |
+| `docs/images/`, `tools/visuals/` | visuals and their generator, `build.py`, which renders them from the installed game and the Skyshard model of Skyshards ([credits](docs/images/CREDITS.md)) |
 | `docs/nexus/` | Nexus page, files, permissions and publication checklist |
 | `docs/TECHNICAL.md` | how the patch works, for contributors ([français](docs/TECHNICAL.fr.md)) |
 | `docs/REPORT.md` | production report: environment, decisions, verification results (in French) |
