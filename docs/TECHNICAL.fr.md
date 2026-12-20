@@ -169,7 +169,7 @@ par variante : exactement les fichiers de `ModLayout`, des octets égaux à la t
 le flag ESL, les masters exactement `Skyrim.esm`, `Skyshards.esp` dans cet ordre, un `verification.md` de la bonne
 variante qui affiche un résultat N/N sans section d'échecs, avec la base « fichier de la release » et le SHA-256 de la
 release Nexus de Skyshards de cette variante, et le mapping : les marqueurs du plugin commité (target de chaque
-objectif, alias forcé, ref) doivent être exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`. Les deux écrivent des zips reproductibles (horodatage fixe).
+objectif, alias forcé, ref) doivent être exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`. Les deux écrivent des zips reproductibles (horodatage fixe), terminés par un installeur FOMOD généré par `FomodInstaller` (`fomod/info.xml`, `fomod/ModuleConfig.xml`, `fomod/images/banner.png` copié de `docs/images/banner.png`) : une étape, une option « Thanks » dans un groupe `SelectAll` (plugin de type `Required`, cochée et verrouillée), et `requiredInstallFiles` qui installe exactement les fichiers de `ModLayout` ; `fomod/` lui-même n'est jamais installé. Version et variante viennent du code.
 Conséquence pour une nouvelle version : changer `PatchSettings.Version`, relancer `build` (et `verify`) en local,
 recommiter `dist/` **et** `docs/<variante>/` (rapport de vérification **et** `mapping.csv`), puis ajouter ou dater la section de `.github/CHANGELOG.md` ; sinon la
 pull request échoue.
