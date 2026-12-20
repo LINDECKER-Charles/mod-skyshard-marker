@@ -11,8 +11,8 @@ internal sealed record PapyrusContractReport(string? Revision, IReadOnlyList<str
 }
 
 /// <summary>
-/// Checks, in the cloned Papyrus sources, the rules <see cref="SkyshardsConventions"/> relies on, so a change of
-/// the mod's scripts cannot silently invalidate the mapping. Matching is done on comment-free, whitespace-free,
+/// Checks, in the cloned Papyrus sources, the rules <see cref="SkyshardsConventions"/> and the shipped scripts rely
+/// on, so a change of the mod's scripts cannot silently invalidate the mapping or the MCM hold statuses. Matching is done on comment-free, whitespace-free,
 /// lower-cased code (Papyrus is case-insensitive, <c>\</c> continues a line).
 /// </summary>
 internal static partial class PapyrusContract
@@ -23,12 +23,22 @@ internal static partial class PapyrusContract
     /// <summary>setQuestObjectiveDisplayed and setQuestObjectiveCompleted both map helper alias enum1 to objective 10 * (1 + enum1).</summary>
     private const string ObjectiveRule = "enum2=10*(1+enum1)";
 
-    /// <summary>The manager walks the helper aliases (index l) and drives the hold quest of the same hold index.</summary>
+    /// <summary>
+    /// setQuestStage sets stage 10 * enum: with the manager passing the number of Skyshards found (k), each Skyshard
+    /// absorbed changes the stage of its hold quest, which SkyshardsQM_Sync.HoldStatuses uses to recompute a status.
+    /// </summary>
+    private static readonly string[] StageRules = ["enum=10*enum", "qst.setstage(enum)"];
+
+    /// <summary>
+    /// The manager walks the helper aliases (index l) and drives the hold quest of the same hold index, setting its
+    /// stage from the number of Skyshards found.
+    /// </summary>
     private static readonly string[] ManagerCalls =
     [
         "getquestalias(holdquesthelper[holdindex],l)",
         "setquestobjectivedisplayed(ref,holdquest[holdindex],l,",
         "setquestobjectivecompleted(ref,holdquest[holdindex],l,",
+        "setqueststage(holdquest[holdindex],k,",
     ];
 
     public static PapyrusContractReport Verify(PapyrusSources? sources)
@@ -43,6 +53,11 @@ internal static partial class PapyrusContract
         if (functions is not null && CountOccurrences(functions, ObjectiveRule) < 2)
         {
             violations.Add($"{FunctionsScript} : règle « {ObjectiveRule} » absente de setQuestObjectiveDisplayed/Completed.");
+        }
+
+        if (functions is not null)
+        {
+            violations.AddRange(StageRules.Where(rule => !functions.Contains(rule, StringComparison.Ordinal)).Select(rule => $"{FunctionsScript} : règle « {rule} » absente de setQuestStage."));
         }
 
         var manager = Load(sources, ManagerScript, violations);
