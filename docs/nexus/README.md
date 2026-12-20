@@ -36,7 +36,7 @@ sur Nexus. Le **premier** envoi se fait à la main, avec ces mêmes fichiers (ja
    dépôt.
 2. **Permissions** : publication sans demande préalable aux auteurs, sur la base de la GPL de Skyshards
    (`permissions.md`, décision du 2026-12-20). Les visuels sont rendus depuis les fichiers du jeu et ne contiennent
-   aucun art de mod tiers (`docs/images/CREDITS.md`).
+   aucun art de mod tiers hormis le Skyshard, rendu depuis le modèle GPL de Skyshards (`docs/images/CREDITS.md`).
 3. **Release GitHub** : `PatchSettings.Version` arrivée sur `main`, sans tag existant, avec sa section **datée** dans
    `.github/CHANGELOG.md` (pas `Unreleased`) → la CI publie `v<version>` avec
    `SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` et
