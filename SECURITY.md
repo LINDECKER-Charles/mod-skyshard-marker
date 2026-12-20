@@ -57,8 +57,8 @@ carry no attestation.
 
 - **Dependencies**: Dependabot weekly updates for NuGet packages and GitHub Actions (`.github/dependabot.yml`).
 - **Code**: CodeQL analyses the C# code, the Nexus publisher (Python) and the workflows, weekly and on changes.
-- **Pipeline**: release tags (`v*`) are immutable and `main` takes no force-push. The Nexus Mods API key is a secret of
-  the `nexus-mods` environment, used only by the Nexus workflow, which stays off unless the `NEXUS_PUBLISH` variable is
-  `true`; the tool needs no secret and the repository holds none.
+- **Pipeline**: release tags (`v*`) are immutable (repository ruleset) and `main` takes no force-push and cannot be deleted
+  (ruleset). The Nexus Mods API key is a secret of the `nexus-mods` environment (restricted to `main`), used only by the
+  Nexus workflow, which stays off unless the `NEXUS_PUBLISH` repository variable is `true`; the tool needs no secret and the repository holds none.
 - **Reproducible archives**: the archives are built from the committed `dist/` with fixed timestamps, so the same
   files give the same archive.

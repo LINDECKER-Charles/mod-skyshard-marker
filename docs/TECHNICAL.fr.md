@@ -163,9 +163,11 @@ et `version` ([CONTRIBUTING](../.github/CONTRIBUTING.md#pipeline)). Le patcher n
 
 **Deux façons d'archiver.** `package` (local) revérifie chaque release Nexus trouvée dans MO2 contre son
 `Skyshards.esp` et écrit `work/release/`. `package --from-dist` (CI, sans jeu) archive le `dist/<variante>/` commité
-dans `artifacts/` (ignoré par git) avec `SHA256SUMS.txt`, après avoir contrôlé par variante : exactement les fichiers de
-`ModLayout`, des octets égaux à la table « Fichiers » de `docs/<variante>/verification.md` commité, et une description
-de plugin portant `PatchSettings.VersionStamp`. Les deux écrivent des zips reproductibles (horodatage fixe).
+dans `artifacts/` (ignoré par git, effacé et reconstruit à chaque exécution) avec `SHA256SUMS.txt`, après avoir contrôlé
+par variante : exactement les fichiers de `ModLayout`, des octets égaux à la table « Fichiers » de
+`docs/<variante>/verification.md` commité, une description de plugin portant `PatchSettings.VersionStamp`, HEDR 1.70, le
+flag ESL, les masters attendus du plugin commité, et un `verification.md` qui affiche un résultat N/N sans section
+d'échecs. Les deux écrivent des zips reproductibles (horodatage fixe).
 Conséquence pour une nouvelle version : changer `PatchSettings.Version`, relancer `build` (et `verify`) en local,
 recommiter `dist/` **et** `docs/<variante>/`, puis ajouter ou dater la section de `.github/CHANGELOG.md` ; sinon la
 pull request échoue.
@@ -190,15 +192,21 @@ il ne manipule que les archives produites et testées par le job de build) publi
 `Unreleased`). Il contrôle `SHA256SUMS.txt`, atteste la provenance (SLSA) et crée la release avec
 `SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` et les notes
 ([SECURITY](../SECURITY.md#verify-a-release)). Un suffixe SemVer (`-beta.1`) en fait une pré-release. Les tags `v*` sont
-immuables et `main` n'accepte pas de force-push.
+immuables et `main` n'accepte pas de force-push. Quand le tag existe déjà, le job échoue si le contenu des archives
+diffère de la release existante (« `dist/` a changé sans nouvelle version »).
 
 **Nexus.** Le job `nexus` de `ci.yml` ne tourne sur `main` que si la section est datée, et appelle
 `.github/workflows/nexus.yml` (environnement `nexus-mods`, secret `NEXUS_API_KEY`), qui ne s'exécute que si la variable
 de dépôt `NEXUS_PUBLISH` vaut `true`. Il télécharge les assets de la release, les contrôle contre `SHA256SUMS.txt` et
 envoie chaque archive vers son fichier Nexus déclaré dans `release/nexus.json` (`python -m release.nexus publish
---version <v> --file <esl|original> --archive <zip>`) ; une version déjà présente sur un fichier n'est pas renvoyée.
-Ne poser `NEXUS_PUBLISH` qu'une fois la page créée et tous les `fileId` renseignés : avant, chaque push d'une version
-publiée échoue. Le premier envoi est manuel : voir [`nexus/`](nexus/publication-checklist.md).
+--version <v> --file <esl|original> --archive <zip>`) ; une version déjà présente sur un fichier n'est pas renvoyée, et
+le publieur refuse de faire redescendre la version d'un fichier Nexus. Aucune pré-release SemVer n'est envoyée sur Nexus
+(pré-release GitHub seulement). La re-tentative automatique ne vaut que tant que `PatchSettings.Version` reste la
+version concernée ; sinon, lancer `nexus.yml` à la main (`workflow_dispatch`). `NEXUS_PUBLISH` est une **variable de
+dépôt**, pas d'environnement. Ne la poser qu'une fois la page créée et tous les `fileId` renseignés (avant, chaque push
+d'une version publiée échoue), et seulement après avoir créé l'environnement `nexus-mods` restreint à `main` : sinon
+GitHub le crée sans restriction au premier run. Le premier envoi est manuel : voir
+[`nexus/`](nexus/publication-checklist.md).
 
 **Outils de sécurité.** CodeQL (C#, Python, Actions) et Dependabot (NuGet, Actions) tournent chaque semaine.
 
