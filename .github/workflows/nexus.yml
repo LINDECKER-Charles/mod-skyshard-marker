@@ -1,0 +1,85 @@
+name: Nexus Mods
+
+# Adds the archives of a GitHub release to the Nexus Mods files of release/nexus.json, byte for byte: one file per build
+# of Skyshards.esp (esl, original). CI calls it after every push to main whose version is released, so that a version
+# that did not make it is sent again; a version already on a Nexus file is never sent twice. The publisher (Python
+# standard library only) runs with the Nexus key alone: no write token, no third-party code.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version of PatchSettings.Version, published as the GitHub release v<version>
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of PatchSettings.Version, published as the GitHub release v<version>
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  nexus:
+    name: Nexus Mods
+    if: github.ref == 'refs/heads/main' && vars.NEXUS_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read # read the release
+    # Reserved to main, without required reviewers: a pending approval would hold the publication.
+    environment: nexus-mods
+    concurrency:
+      group: nexus
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: release/.python-version
+
+      # The assets of the release, never a local build: Nexus gets the very bytes of GitHub, checked against the
+      # SHA256SUMS.txt published beside them.
+      - name: Download the release
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Version attendue sous la forme X.Y.Z : $VERSION."
+            exit 1
+          fi
+          if ! gh release view "v$VERSION" --json tagName > /dev/null; then
+            echo "::error::La release v$VERSION n'existe pas : CI la publie une fois sa section de CHANGELOG.md datée."
+            exit 1
+          fi
+          folder="$RUNNER_TEMP/release"
+          gh release download "v$VERSION" --pattern SHA256SUMS.txt --pattern 'SkyshardsQuestMarkers-*.zip' --dir "$folder"
+          (cd "$folder" && sha256sum --check --strict SHA256SUMS.txt)
+          echo "RELEASE_DIR=$folder" >> "$GITHUB_ENV"
+
+      # File after file: a rerun after a partial failure skips the files that already carry the version. The changelog
+      # belongs to the mod, so only the first file sent adds it.
+      - name: Publish
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+        run: |
+          files="$RUNNER_TEMP/nexus-files.txt"
+          python - > "$files" <<'PY'
+          import os
+          from release.nexus.declaration import read_declarations
+          for key, declaration in read_declarations().items():
+              print(key, declaration.archive_name_of(os.environ["VERSION"]))
+          PY
+          while read -r key name <&3; do
+            if ! awk -v name="$name" '$2 == name { found = 1 } END { exit !found }' "$RELEASE_DIR/SHA256SUMS.txt"; then
+              echo "::error::La release v$VERSION ne porte pas $name (fichier Nexus $key)."
+              exit 1
+            fi
+            python -m release.nexus publish --version "$VERSION" --file "$key" --archive "$RELEASE_DIR/$name"
+          done 3< "$files"
