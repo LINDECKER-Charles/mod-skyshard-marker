@@ -13,7 +13,7 @@ Track a hold's quest, open the map, and see where the remaining Skyshards of tha
 [*]A marker disappears when you absorb its Skyshard.
 [*]Riddle texts untouched.
 [*]Safe to add mid-playthrough: running hold quests are fixed automatically after loading a save.
-[*]Optional SkyUI menu page with a manual refresh and a status per hold.
+[*]Optional SkyUI menu page: show or hide the markers at any time, manual refresh, status per hold.
 [*]No SKSE needed: only SkyUI, for the optional menu page, requires it.
 [*]ESL-flagged plugin, works on Skyrim SE 1.5.97 and on 1.6.x / AE.
 [/list]
@@ -37,7 +37,7 @@ If you are unsure: ESL Patch installed means the ESL file, anything else means t
 
 [size=5][b]Installation[/b][/size]
 [list=1]
-[*]Install the matching file with your mod manager (MO2 or Vortex).
+[*]Install the matching file with your mod manager (MO2 or Vortex). A small installer shows the banner and a locked "Thanks" option: just click Install.
 [*]Enable [b]SkyshardsQuestMarkers.esp[/b] and load it [b]after[/b] Skyshards.esp. LOOT sorts it correctly.
 [/list]
 Uninstalling mid-playthrough is not recommended, as with any mod that has scripts: no known damage, but script data stays in your save.
@@ -48,7 +48,8 @@ The patch works on a save in progress. About 5 seconds after a save loads, the m
 [size=5][b]MCM (optional)[/b][/size]
 With SkyUI, the page "Skyshards Quest Markers" offers:
 [list]
-[*][b]Refresh quest markers[/b]: runs the sync now and reports how many markers were restored.
+[*][b]Show quest markers[/b] (on by default): turn this mod's markers off and on. Off, they leave the started hold quests right away, and a hold quest that starts later loses its markers within about 2 seconds. On, the markers of the Skyshards still to find come back right away, no reload needed. Saved with your game. Without SkyUI the markers are always on.
+[*][b]Refresh quest markers[/b]: runs the sync now and reports how many markers were restored. Greyed out ("Off") while the markers are turned off.
 [*][b]Quest system[/b]: Full or Lite, read from Skyshards.
 [*][b]Built for[/b]: the Skyshards file this build targets, and the mod version.
 [*][b]Hold quests[/b]: each hold with its status: "Not started", "N to find", "Completed", or "Not tracked" (Lite mode).

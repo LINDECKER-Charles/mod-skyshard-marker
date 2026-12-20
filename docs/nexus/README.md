@@ -94,7 +94,8 @@ de plus de 255 caractères. La version proposée par défaut est `1` : toujours 
 
 Contenu de chaque archive : `SkyshardsQuestMarkers.esp`, `Scripts/SkyshardsQM_Sync.pex`,
 `Scripts/SkyshardsQM_PlayerAlias.pex`, `Scripts/SkyshardsQM_Config.pex`, `Source/Scripts/*.psc`,
-`Source/Scripts/SkyshardsQM_LICENSE.txt`.
+`Source/Scripts/SkyshardsQM_LICENSE.txt`, et l'installeur FOMOD `fomod/info.xml`, `fomod/ModuleConfig.xml`,
+`fomod/images/banner.png`. MO2 et Vortex l'affichent à l'installation et ne le copient pas dans le dossier du mod.
 
 Puis reporter dans `release/nexus.json` : `page` (URL de la page), `modId` et, pour `esl` et `original`, le `fileId`.
 `modId` (*Unique Mod ID*) et `fileId` (*File ID*) sont les identifiants de l'onglet *Advanced* du fichier
