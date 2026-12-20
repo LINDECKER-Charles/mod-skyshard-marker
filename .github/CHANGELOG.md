@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- MCM option "Show quest markers", on by default, to turn the markers of this mod off and on. The choice is saved with the game. Off: the markers leave the running hold quests at once, and the hold quests that start later within about 2 seconds. On: the markers of the Skyshards still to find come back at once, without reloading. Without SkyUI, the markers stay on as in 1.0.0.
+
+### Changed
+
+- While the markers are off, "Refresh quest markers" is disabled and reads "Off", and loading a save restores no marker.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added
@@ -16,4 +26,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warning on load, markers left off, when the installed build does not match the `Skyshards.esp` of the load order.
 - ESL-flagged plugin with header 1.70 (works on 1.5.97 and 1.6+).
 
+[1.1.0]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.1.0
 [1.0.0]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.0.0

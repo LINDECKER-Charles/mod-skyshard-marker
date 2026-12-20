@@ -107,10 +107,34 @@ The plugin adds two script-only, start-game-enabled quests (`Patching/PatchQuest
   starts and 5 s after every save load (`OnPlayerLoadGame` in `SkyshardsQM_PlayerAlias` calls it), then, for each
   running hold quest, fills the empty marker alias of every Skyshard whose objective is not completed. It also
   checks that it belongs to the installed `Skyshards.esp`; otherwise it does nothing and shows the notification.
-- **`SkyshardsQM_Config`**. The SkyUI menu page: a manual refresh, the quest system (read from the global
-  `DMN_SkyshardsQuestSystem`, 1 = Full), the build and version, and a status per hold (*Not started*, *N to find*,
-  *Completed*, *Not tracked* when Skyshards stopped the quest with its Lite system, stage 500). Without SkyUI the
-  script does not bind and the sync still works.
+  It also holds the on/off choice of the MCM (a script variable, kept in the save, on by default; see below).
+- **`SkyshardsQM_Config`**. The SkyUI menu page: the *Show quest markers* toggle, a manual refresh, the quest system
+  (read from the global `DMN_SkyshardsQuestSystem`, 1 = Full), the build and version, and a status per hold (*Not
+  started*, *N to find*, *Completed*, *Not tracked* when Skyshards stopped the quest with its Lite system, stage 500).
+  Without SkyUI the script does not bind, the markers stay on and the sync still works.
+
+### Turning the markers off
+
+*Show quest markers* off empties (`Clear()`) every marker alias added by the patch in the running hold quests, absorbed
+Skyshards included; the original Skyshards aliases are never touched. On again, the sync fills at once the aliases of the
+Skyshards still to find, as the manual refresh does. While the markers are off, *Refresh quest markers* is disabled
+(value *Off*), a save load restores nothing and shows no "restored" notification, and the wrong-file warning is kept.
+
+The engine fills every forced alias again whenever a hold quest (re)starts: first Skyshard absorbed in a hold, or
+Skyshards switched back from Lite to Full. No Papyrus event reports a quest start to another quest, and a script on an
+alias of the hold quests would change their VMAD, outside the alias/target/`ANAM` diff the verification allows. So, only
+while the markers are off, a single update polls the hold quests every 2 s (and 5 s after a save load): for each
+running one it reads the alias of its first existing Skyshard. A quest start fills all of them, disabled Skyshards
+included, and the clear empties all of them, so that one alias tells whether the quest restarted; if it is filled,
+every marker alias of the quest is emptied. Cost per poll: one `IsRunning` per hold and one alias read per running
+hold. Consequence: a hold quest that starts while the markers are off shows its markers for up to about 2 s. The first
+pass after each save load empties every marker alias of the running hold quests, whatever its sentinel says: an alias a
+pass missed (toggle switched during a pass, toggle turned off while the wrong file was installed, sentinel that the
+engine could not fill) is caught at the next load at the latest.
+
+The flag is read again before each `Clear()` and `ForceRefTo()`, because native calls yield and the player may switch
+in between. The MCM state needs no `OnVersionUpdate`: the menu version went from 1 to 2, the choice lives in the sync
+script and defaults to on.
 
 The Papyrus compiler is not deterministic, so `build` reuses the `.pex` already in `dist/` while the shipped `.psc` are
 identical to `src/Papyrus/`, and normalizes compiled scripts (no date, user or machine name). Compiling needs the

@@ -113,11 +113,38 @@ pas pour faire tourner le mod.
   d'objectif). Il s'exécute 5 s après le démarrage de la quête et 5 s après chaque chargement de sauvegarde
   (`OnPlayerLoadGame` dans `SkyshardsQM_PlayerAlias` l'appelle), puis, pour chaque quête de hold en cours, remplit
   l'alias de marqueur vide de chaque Skyshard dont l'objectif n'est pas complété. Il vérifie aussi qu'il correspond au
-  `Skyshards.esp` installé ; sinon il ne fait rien et affiche la notification.
-- **`SkyshardsQM_Config`**. La page de menu SkyUI : un rafraîchissement manuel, le système de quêtes (lu dans le global
-  `DMN_SkyshardsQuestSystem`, 1 = Full), la version construite et celle du patch, et un état par hold (*Not started*,
-  *N to find*, *Completed*, *Not tracked* quand Skyshards a arrêté la quête avec son système Lite, stage 500). Sans
-  SkyUI le script ne se lie pas, et la synchro fonctionne quand même.
+  `Skyshards.esp` installé ; sinon il ne fait rien et affiche la notification. Il porte aussi le choix
+  marche/arrêt du MCM (variable de script, gardée dans la sauvegarde, activée par défaut ; voir plus bas).
+- **`SkyshardsQM_Config`**. La page de menu SkyUI : l'interrupteur *Show quest markers*, un rafraîchissement manuel, le
+  système de quêtes (lu dans le global `DMN_SkyshardsQuestSystem`, 1 = Full), la version construite et celle du patch,
+  et un état par hold (*Not started*, *N to find*, *Completed*, *Not tracked* quand Skyshards a arrêté la quête avec son
+  système Lite, stage 500). Sans SkyUI le script ne se lie pas, les marqueurs restent actifs et la synchro fonctionne
+  quand même.
+
+### Désactiver les marqueurs
+
+*Show quest markers* décoché vide (`Clear()`) tous les alias de marqueur ajoutés par le patch dans les quêtes de hold
+en cours, Skyshards absorbés compris ; les alias d'origine de Skyshards ne sont jamais touchés. Recoché, la synchro
+remplit aussitôt les alias des Skyshards encore à trouver, comme le rafraîchissement manuel. Tant que les marqueurs sont
+désactivés, *Refresh quest markers* est grisé (valeur *Off*), un chargement de sauvegarde ne restaure rien et n'affiche
+pas la notification de restauration ; l'avertissement de mauvais fichier reste.
+
+Le moteur remplit à nouveau tous les alias forcés à chaque (re)démarrage d'une quête de hold : premier Skyshard absorbé
+dans une hold, ou retour de Skyshards de Lite à Full. Aucun événement Papyrus ne signale le démarrage d'une quête à une
+autre quête, et un script sur un alias des quêtes de hold modifierait leur VMAD, hors du diff alias/targets/`ANAM` que
+la vérification autorise. Donc, seulement tant que les marqueurs sont désactivés, une mise à jour unique interroge les
+quêtes de hold toutes les 2 s (et 5 s après un chargement) : pour chaque quête en cours, elle lit l'alias de son premier
+Skyshard existant. Un démarrage les remplit tous, Skyshards désactivés compris, et le vidage les vide tous : cet alias
+suffit à dire si la quête a redémarré ; s'il est rempli, tous les alias de marqueur de la quête sont vidés. Coût par
+passage : un `IsRunning` par hold et une lecture d'alias par hold en cours. Conséquence : une quête de hold qui démarre
+marqueurs désactivés montre ses marqueurs jusqu'à 2 s environ. Le premier passage après chaque chargement vide tous les
+alias de marqueur des quêtes en cours, quoi qu'indique l'alias témoin : un alias manqué par un passage (interrupteur
+basculé pendant un passage, désactivé alors que le mauvais fichier était installé, alias témoin que le moteur n'a pas pu
+remplir) est rattrapé au plus tard au chargement suivant.
+
+L'état est relu avant chaque `Clear()` et `ForceRefTo()`, car les appels natifs rendent la main et le joueur peut
+basculer entre-temps. L'état du MCM ne demande pas d'`OnVersionUpdate` : la version du menu passe de 1 à 2, le choix vit
+dans le script de synchro et vaut « activé » par défaut.
 
 Le compilateur Papyrus n'est pas déterministe : `build` réutilise donc les `.pex` déjà présents dans `dist/` tant que les
 `.psc` livrés sont identiques à `src/Papyrus/`, et normalise les scripts compilés (ni date, ni utilisateur, ni nom de
