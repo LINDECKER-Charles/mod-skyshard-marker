@@ -7,7 +7,7 @@ namespace SkyshardsQuestMarkers.Packaging;
 
 /// <summary>
 /// Release archives of the verified mod folders, ready for Nexus and mod managers: the files at the archive root, in
-/// layout order, exactly the verified bytes. Entries carry a fixed timestamp instead of the build time, so the same
+/// layout order, exactly the verified bytes, then the <c>fomod/</c> installer. Entries carry a fixed timestamp instead of the build time, so the same
 /// files give the same archive with a given .NET runtime (its zlib produces the compressed bytes).
 /// </summary>
 internal static class ReleasePackager
@@ -20,14 +20,23 @@ internal static class ReleasePackager
     public static string ArchiveFileName(SkyshardsVariant variant) => $"SkyshardsQuestMarkers-{PatchSettings.Version}-{variant.Id}.zip";
 
     /// <summary>
-    /// Archives <paramref name="verifiedFiles"/> of <paramref name="modDirectory"/>, reads the archive back, then
-    /// replaces <paramref name="archivePath"/> with it.
+    /// Archives <paramref name="verifiedFiles"/> of <paramref name="modDirectory"/> followed by the FOMOD installer of
+    /// <paramref name="variant"/> (see <see cref="FomodInstaller"/>), reads the archive back, then replaces
+    /// <paramref name="archivePath"/> with it.
     /// </summary>
+    /// <param name="bannerPath">PNG shown by the installer.</param>
     /// <returns>Upper-case SHA-256 of the archive.</returns>
-    public static string Write(string modDirectory, IReadOnlyList<ShippedFile> verifiedFiles, string archivePath)
+    public static string Write(string modDirectory, IReadOnlyList<ShippedFile> verifiedFiles, SkyshardsVariant variant, string bannerPath, string archivePath)
     {
-        var archive = Zip([.. verifiedFiles.Select(f => (f.RelativePath, f.ReadVerified(modDirectory)))]);
-        var problems = Check(archive, verifiedFiles);
+        if (!File.Exists(bannerPath))
+        {
+            throw new PatcherException($"{bannerPath} absent : bannière de l'installeur FOMOD.");
+        }
+
+        var entries = new List<(string RelativePath, byte[] Content)>(verifiedFiles.Select(f => (f.RelativePath, f.ReadVerified(modDirectory))));
+        entries.AddRange(FomodInstaller.Entries(variant, File.ReadAllBytes(bannerPath)));
+        var archive = Zip(entries);
+        var problems = Check(archive, entries);
         if (problems.Count > 0)
         {
             throw PatcherException.WithDetails($"{Path.GetFileName(archivePath)} ne restitue pas les fichiers vérifiés :", problems);
@@ -142,23 +151,23 @@ internal static class ReleasePackager
         return buffer.ToArray();
     }
 
-    /// <summary>Extracts the archive in memory and compares every entry with the verified files.</summary>
-    private static List<string> Check(byte[] archive, IReadOnlyList<ShippedFile> verifiedFiles)
+    /// <summary>Extracts the archive in memory and compares every entry with the files it was built from.</summary>
+    private static List<string> Check(byte[] archive, IReadOnlyList<(string RelativePath, byte[] Content)> expected)
     {
         using var zip = new ZipArchive(new MemoryStream(archive), ZipArchiveMode.Read);
         var problems = new List<string>();
         var entries = zip.Entries.Select(e => e.FullName).ToList();
-        if (!entries.SequenceEqual(verifiedFiles.Select(f => f.RelativePath), StringComparer.Ordinal))
+        if (!entries.SequenceEqual(expected.Select(f => f.RelativePath), StringComparer.Ordinal))
         {
-            problems.Add($"entrées {string.Join(", ", entries)} au lieu de {string.Join(", ", verifiedFiles.Select(f => f.RelativePath))}");
+            problems.Add($"entrées {string.Join(", ", entries)} au lieu de {string.Join(", ", expected.Select(f => f.RelativePath))}");
         }
 
-        foreach (var (entry, file) in zip.Entries.Zip(verifiedFiles))
+        foreach (var (entry, file) in zip.Entries.Zip(expected))
         {
             using var content = entry.Open();
-            if (FileHash.Sha256(content) != file.Sha256)
+            if (FileHash.Sha256(content) != FileHash.Sha256(file.Content))
             {
-                problems.Add($"{entry.FullName} : contenu différent du fichier vérifié");
+                problems.Add($"{entry.FullName} : contenu différent du fichier d'origine");
             }
         }
 
