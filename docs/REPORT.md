@@ -47,7 +47,7 @@ que là.
 
 | Outil | Version / état |
 |---|---|
-| SDK .NET | 10.0.403 (9.0.320 aussi installé) ; cible `net10.0`, épinglée par `global.json` |
+| SDK .NET | cible `net10.0`, SDK 10.0.x épinglé par `global.json` (`rollForward: latestFeature`). Au 2026-12-20, le poste n'a plus que 9.0.321 et 11.0.101 : installer un SDK 10.0.x pour `build`/`verify` en local ; la CI l'installe depuis `global.json` |
 | Mutagen | `Mutagen.Bethesda.Skyrim` 0.54.4 |
 | git | 2.56.0 |
 | 7-Zip | absent, inutile : Skyshards est installé, aucune archive à extraire |
@@ -237,6 +237,11 @@ que là.
     couverture sont supprimés ; `render.py` ne produit plus que les trois schémas. La permission de Deadmano est
     demandée dans `docs/nexus/outreach.md` ; en cas de refus, les deux visuels sont à remplacer
     (`docs/images/CREDITS.md`).
+32. **Dépôt public avant les accords des auteurs.** Décision du mainteneur (2026-12-20) : le dépôt passe public
+    avant les réponses de Deadmano et de WhereDeadAngelsLie, avec la variante `esl` (overrides des records du
+    plugin ESLed) et les visuels tirés de la couverture de Skyshards. Les messages de `docs/nexus/outreach.md`
+    renvoient vers ce dépôt public. Aucun envoi Nexus avant leurs réponses ; en cas de refus, les fichiers
+    concernés sortent du dépôt et de la page.
 
 ## Mapping objectifs ↔ Skyshards
 
