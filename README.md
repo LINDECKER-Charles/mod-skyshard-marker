@@ -13,8 +13,9 @@ Special Edition. It adds a quest marker, on the map and on the compass, to each 
 Skyshards hold quests: track a hold's quest and the Skyshards left in that hold show up. The riddles are unchanged,
 and Skyshards still drives the quests.
 
-Download the build that matches your Skyshards from the
-[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases).
+Download the build that matches your Skyshards from
+[Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204115) or the
+[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases): both carry the same archives.
 
 ## Features
 

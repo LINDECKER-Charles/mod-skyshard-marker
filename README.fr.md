@@ -13,8 +13,9 @@ Special Edition. Il ajoute un marqueur de quête, sur la carte et sur la boussol
 des quêtes de hold de Skyshards : suivez la quête d'une hold et les Skyshards qu'il lui reste à trouver s'affichent.
 Les énigmes ne changent pas, et c'est toujours Skyshards qui pilote les quêtes.
 
-Téléchargez la version qui correspond à votre Skyshards dans les
-[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases).
+Téléchargez la version qui correspond à votre Skyshards sur
+[Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204115) ou dans les
+[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases) : les archives sont les mêmes.
 
 ## Fonctionnalités
 

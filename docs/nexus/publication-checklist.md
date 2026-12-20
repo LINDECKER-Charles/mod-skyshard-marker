@@ -41,19 +41,19 @@ Détail des champs et de l'envoi : `README.md`.
 
 - [x] Créer la page (jeu Skyrim Special Edition, catégorie Patches, contenu adulte non) : champs dans `README.md`. Brouillon non publié, mod 204115.
 - [x] Résumé, description, requirements, permissions et crédits, changelog.
-- [ ] Déclaration « Generative AI usage » (champ obligatoire de l'onglet General) : à choisir par le mainteneur, elle l'engage.
+- [x] Déclaration « Generative AI usage » (champ obligatoire de l'onglet General) : choisie par le mainteneur, elle l'engage.
 - [ ] Vérifier que les Donation Points sont désactivés pour ce mod (réglages Donation Points du compte).
 - [x] Images : couverture en premier, ordre et légendes de `screenshots.md` (légendes des illustrations commençant par « Illustration: »).
 - [x] Envoyer à la main les deux fichiers de la release GitHub, pris dans `work/nexus-upload/` (`README.md`, section Fichiers), sans fichier principal unique.
 - [ ] Créer le post épinglé (`sticky-post.bbcode`).
-- [ ] Publier, puis relire la page en ligne : liens, spoilers, `{{` oubliés.
+- [x] Publier, puis relire la page en ligne : liens, spoilers, `{{` oubliés. Publié le 2026-12-20 en 1.1.1, par le mainteneur depuis un onglet Chrome ordinaire : un onglet piloté par une extension d'automatisation reçoit un défi Cloudflare (`403`, `cf-mitigated: challenge`) sur la publication.
 
 ## 7. Automatisation
 
 - [x] Reporter `page`, `modId` et les `fileId` de `esl` et `original` dans `release/nexus.json` ; `python -m release.nexus check --version 1.0.0`.
 - [x] Créer l'environnement `nexus-mods`, restreint à la branche `main`, et son secret `NEXUS_API_KEY`, **avant** `NEXUS_PUBLISH` (sinon GitHub crée l'environnement sans restriction au premier run).
-- [ ] Définir la variable de dépôt (pas d'environnement) `NEXUS_PUBLISH=true` (seulement une fois `modId` et les deux `fileId` renseignés : sinon chaque push d'une version publiée échoue).
-- [ ] Ajouter le lien de la page Nexus au README du dépôt.
+- [x] Définir la variable de dépôt (pas d'environnement) `NEXUS_PUBLISH=true` (seulement une fois `modId` et les deux `fileId` renseignés : sinon chaque push d'une version publiée échoue). Fait le 2026-12-20, après l'envoi manuel de la 1.1.1 : la version suivante part de la CI.
+- [x] Ajouter le lien de la page Nexus au README du dépôt.
 
 ## 8. Post-release
 

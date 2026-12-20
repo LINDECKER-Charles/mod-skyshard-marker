@@ -1,7 +1,7 @@
 # Publication sur Nexus Mods
 
-Page du mod : <https://www.nexusmods.com/skyrimspecialedition/mods/204115>, **brouillon non publié** créé le 2026-12-20
-(jeu **Skyrim Special Edition**, domaine `skyrimspecialedition`, catégorie *Patches*). Ce fichier
+Page du mod : <https://www.nexusmods.com/skyrimspecialedition/mods/204115>, créée le 2026-12-20 et **publiée** le
+même jour en 1.1.1 (jeu **Skyrim Special Edition**, domaine `skyrimspecialedition`, catégorie *Patches*). Ce fichier
 garde ce qui va dans chaque champ du formulaire, et dit comment les versions suivantes partent d'elles-mêmes. Tout le
 texte destiné aux joueurs est dans ce dossier. L'ordre des étapes est dans `publication-checklist.md`.
 
@@ -147,9 +147,13 @@ chaque push d'une version publiée échoue (`publish` refuse un `modId` ou un `f
 
 - Réponse aux auteurs de Skyshards et de Tweaks and ESLed s'ils demandent un changement ou un retrait.
 - Tests en jeu et captures.
-- Création de la page, **premier envoi** des deux fichiers, report des ids dans `release/nexus.json` : faits sur le
-  brouillon (mod 204115, fichiers `esl` 8650947 et `original` 8650950) ; reste la publication de la page.
-- Environnement `nexus-mods`, secret `NEXUS_API_KEY`, variable `NEXUS_PUBLISH=true`.
+- Création de la page, **premier envoi** des deux fichiers, report des ids dans `release/nexus.json`, publication :
+  faits (mod 204115, fichiers `esl` 8650947 et `original` 8650950). Les versions 1.0.0 à 1.1.1 ont été envoyées à la
+  main ; les suivantes partent de la CI.
+- Environnement `nexus-mods`, secret `NEXUS_API_KEY`, variable `NEXUS_PUBLISH=true` : en place depuis le 2026-12-20.
+- Publication et modifications de la page depuis un navigateur piloté par une extension d'automatisation : Cloudflare
+  y répond par un défi (`403`, en-tête `cf-mitigated: challenge`) sur les appels `api/flamework` du formulaire. Les
+  enregistrements passent en général au second essai, la publication non : la faire depuis un onglet ordinaire.
 - Description de la page, résumé, images, requirements, post épinglé : non gérés par la CI, seuls les fichiers et leur
   changelog suivent les versions. Les mettre à jour à la main quand ils changent.
 - Suivi des onglets *Bugs* et *Posts* après publication.
