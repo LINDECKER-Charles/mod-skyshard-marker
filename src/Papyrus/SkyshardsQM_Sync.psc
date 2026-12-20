@@ -45,6 +45,10 @@ Int installedSkyshards
 ; their markers.
 Bool markersHidden
 
+; The first pass after a load, markers off, empties every marker alias instead of only those of the restarted hold
+; quests: whatever a previous pass missed is caught at the next load.
+Bool clearAllPending
+
 Event OnInit()
 	RegisterForSingleUpdate(5.0)
 EndEvent
@@ -52,12 +56,15 @@ EndEvent
 ; Called by SkyshardsQM_PlayerAlias on every save load: the load order may differ from the one of the save.
 Function OnGameLoaded()
 	installedSkyshards = 0
+	clearAllPending = True
 	RegisterForSingleUpdate(5.0)
 EndFunction
 
 Event OnUpdate()
 	If markersHidden && IsBuiltForInstalledSkyshards()
-		ClearMarkers(True)
+		Bool restartedOnly = !clearAllPending
+		clearAllPending = False
+		ClearMarkers(restartedOnly)
 		RegisterForSingleUpdate(HiddenPollSeconds())
 	Else
 		Refresh(True)
@@ -74,15 +81,18 @@ Bool Function MarkersShown()
 EndFunction
 
 ; Turns the markers of the hold quests on or off (MCM). On: the markers of the Skyshards still to find come back at
-; once. Off: they are removed at once, and from the hold quests that start later within seconds. Returns the number
-; of markers restored, or -1 when this file was built for another Skyshards.esp: the choice is kept, nothing changes.
+; once, and the pending poll is dropped (the scan below does what it would do). Off: they are removed at once, and
+; from the hold quests that start later within seconds. Returns the number of markers restored, or -1 when this file
+; was built for another Skyshards.esp: the choice is kept, nothing changes.
 Int Function ShowMarkers(Bool abShow)
 	markersHidden = !abShow
 	If !IsBuiltForInstalledSkyshards()
 		Return -1
 	ElseIf abShow
+		UnregisterForUpdate()
 		Return Scan(True)
 	EndIf
+	clearAllPending = False
 	ClearMarkers(False)
 	RegisterForSingleUpdate(HiddenPollSeconds())
 	Return 0
