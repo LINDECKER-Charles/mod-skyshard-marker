@@ -40,7 +40,7 @@ sur Nexus. Le **premier** envoi se fait à la main, avec ces mêmes fichiers (ja
    `.github/CHANGELOG.md` (pas `Unreleased`) → la CI publie `v<version>` avec
    `SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` et
    l'attestation. Les fichiers de Nexus se prennent sur **cette release** :
-   `gh release download v<version> --dir artifacts`.
+   `gh release download v<version> --dir artifacts` (`artifacts/` est ignoré par git).
 4. **Vérifier le contenu** de chaque archive et le SHA-256 contre `SHA256SUMS.txt` (liste ci-dessous).
 
 ## Créer la page
@@ -110,14 +110,17 @@ Le workflow `Nexus Mods` (`.github/workflows/nexus.yml`) ne part que de `main` e
   `gh secret set -f <fichier> --env nexus-mods`, jamais en clair dans une commande ;
 - la variable de dépôt `NEXUS_PUBLISH` vaut `true` : la passer à autre chose coupe l'envoi sans toucher au code.
 
-À poser une fois la page publiée et `release/nexus.json` complété.
+Le job `nexus` de `ci.yml` appelle ce workflow à chaque push sur `main` dont la section de changelog est datée.
+À poser **seulement** une fois la page publiée et `release/nexus.json` complété (`modId` et les deux `fileId`) : avant,
+chaque push d'une version publiée échoue (`publish` refuse un `modId` ou un `fileId` nul).
 
 ## Versions suivantes
 
 1. Relever `PatchSettings.Version`, régénérer `dist/` (`dotnet run --project src/SkyshardsQuestMarkers -- build` puis
-   `verify`) et dater la section de la version dans `.github/CHANGELOG.md`. Pousser sur `main`.
-2. La CI vérifie hors ligne la déclaration et le changelog, construit les deux archives depuis `dist/`, publie la release
-   GitHub `v<version>` (zips, `SHA256SUMS.txt`, attestation).
+   `verify`), recommiter `dist/` **et** `docs/esl/`, `docs/original/` (rapports de vérification : la CI en contrôle les
+   octets) et dater la section de la version dans `.github/CHANGELOG.md`. Pousser sur `main`.
+2. La CI vérifie hors ligne la déclaration et le changelog, construit les deux archives depuis `dist/`
+   (`package --from-dist`), publie la release GitHub `v<version>` (zips, `SHA256SUMS.txt`, attestation).
 3. `nexus.yml` télécharge les archives de cette release, contrôle leur SHA-256 et les envoie aux deux fichiers Nexus
    (`esl`, `original`). Une version déjà présente sur Nexus ne repart pas. À la main, si besoin :
    `gh workflow run nexus.yml --ref main -f version=<version>`.

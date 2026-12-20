@@ -32,7 +32,7 @@ Détail des champs et de l'envoi : `README.md`.
 
 - [ ] `dotnet run --project src/SkyshardsQuestMarkers -- build`
 - [ ] `dotnet run --project src/SkyshardsQuestMarkers -- verify`
-- [ ] Commiter `dist/` s'il a changé.
+- [ ] Commiter `dist/` **et** `docs/esl/`, `docs/original/` (rapports de vérification) s'ils ont changé : la CI contrôle les octets de `dist/` contre ces rapports et la version du plugin.
 - [ ] Dater la section `1.0.0` de `.github/CHANGELOG.md` (pas `Unreleased`).
 - [ ] `python -m release.nexus check --version 1.0.0` passe.
 - [ ] Pousser sur `main` : la CI publie la release GitHub `v1.0.0` (deux zips, `SHA256SUMS.txt`, attestation).
@@ -51,7 +51,7 @@ Détail des champs et de l'envoi : `README.md`.
 
 - [ ] Reporter `page`, `modId` et les `fileId` de `esl` et `original` dans `release/nexus.json` ; `python -m release.nexus check --version 1.0.0`.
 - [ ] Créer l'environnement `nexus-mods` (branche `main`) et son secret `NEXUS_API_KEY`.
-- [ ] Définir la variable de dépôt `NEXUS_PUBLISH=true`.
+- [ ] Définir la variable de dépôt `NEXUS_PUBLISH=true` (seulement une fois `modId` et les deux `fileId` renseignés : sinon chaque push d'une version publiée échoue).
 - [ ] Ajouter le lien de la page Nexus au README du dépôt.
 
 ## 8. Post-release
