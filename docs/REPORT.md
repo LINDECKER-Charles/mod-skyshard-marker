@@ -537,4 +537,5 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 
 - **Historique git.** Réglé par la décision 29 : `main` ne contient que l'état final, recommité par sujet.
 - **Ouverture.** Faite : dépôt public, release `v1.0.0` publiée par la CI (deux archives, `SHA256SUMS.txt`,
-  attestation), page Nexus 204115 en brouillon. La suite est dans `docs/nexus/publication-checklist.md`.
+  attestation), page Nexus 204115 publiée le 2026-12-20 en 1.1.1 par le mainteneur. Envoi automatique des versions
+  suivantes activé (`NEXUS_PUBLISH=true`). La suite est dans `docs/nexus/publication-checklist.md`.
