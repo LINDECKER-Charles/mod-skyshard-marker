@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose the five images of docs/images/ from the game files extracted by build.py.
+"""Compose the five visuals of docs/images/ (illustrations: illustrations.py) from the game files extracted by build.py.
 
 Usage: python -I tools/visuals/build.py (extraction, then this module). This module alone:
     python -I tools/visuals/render.py [ASSETS_DIR]      (default: work/game-assets)

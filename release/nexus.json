@@ -1,15 +1,15 @@
 {
-  "page": null,
-  "modId": null,
+  "page": "https://www.nexusmods.com/skyrimspecialedition/mods/204115",
+  "modId": "7318624476499",
   "files": {
     "esl": {
-      "fileId": null,
+      "fileId": "8650947",
       "displayName": "Skyshards Quest Markers - Tweaks and ESLed",
       "archiveName": "SkyshardsQuestMarkers-{version}-esl.zip",
       "description": "docs/nexus/esl-description.txt"
     },
     "original": {
-      "fileId": null,
+      "fileId": "8650950",
       "displayName": "Skyshards Quest Markers - Original Skyshards",
       "archiveName": "SkyshardsQuestMarkers-{version}-original.zip",
       "description": "docs/nexus/original-description.txt"

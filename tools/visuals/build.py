@@ -8,6 +8,7 @@ Usage (from anywhere; -I because the script parses files read from the game):
    game.ARCHIVE_PATTERNS and exports the Tamriel heightmap, water levels and map markers of Skyrim.esm into
    work/game-assets/ (gitignored). Without --game, the game folder comes from work/environment.json.
 2. render.py composes the five PNGs from those files and docs/original/mapping.csv.
+3. illustrations.py renders the illustration-*.png (interface of the game showing the patch, stamped as illustrations).
 Nothing read from the game is written to the repository: only the rendered PNGs are.
 """
 import argparse
@@ -19,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import game  # noqa: E402
+import illustrations  # noqa: E402
 import render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,6 +47,7 @@ def main():
         game_assets("extract", "--out", str(ASSETS), *game.ARCHIVE_PATTERNS, game_dir=args.game)
         game_assets("world", "--out", str(ASSETS / "world"), game_dir=args.game)
     render.main(ASSETS)
+    illustrations.main(ASSETS)
 
 
 if __name__ == "__main__":

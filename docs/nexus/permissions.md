@@ -1,38 +1,43 @@
-# Permissions and credits (proposal)
+# Permissions and credits
 
-**Review before use.** This is a draft for the author to check; it is not legal advice. Do not upload anything to Nexus before both upstream authors have answered (see `outreach.md`). The GitHub repository is public since 2026-12-20 by the maintainer's decision, ESL build included: if an author declines, remove the files concerned from the repository before any Nexus upload.
+**Decision (2026-12-20):** the mod is published without asking the upstream authors first. Deadmano's Skyshards source, plugin and scripts included, is published under GPL-3.0-or-later, and this patch is distributed under the same license with credits and links to both mods. If Deadmano or WhereDeadAngelsLie asks for a change or a removal, the maintainer handles it then: in the worst case, the file built on their work is withdrawn from Nexus and from the repository.
+
+This is the maintainer's decision, not legal advice.
 
 ## Context
 
-- Skyshards (Deadmano): Nexus upload elsewhere not allowed; modification and asset use need his permission; Donation Points need permission. His GitHub repository, including the plugin and scripts, is GPL-3.0-or-later.
-- Skyshards - Tweaks and ESLed (WhereDeadAngelsLie): modification and asset use need permission; mods using its assets may not earn Donation Points; credits Deadmano.
-- This patch contains overrides of their hold-quest records (including riddle text) and, for the ESL file, is built against the ESLed plugin. Hence the permission requests, and no Donation Points.
-- The page art no longer uses Deadmano's cover art. The images of `docs/images/` (Nexus main image, banner, map, diagrams) are rendered by `tools/visuals/` from the user's own installation of Skyrim Special Edition: terrain heightmap and LOD textures, world-map and HUD glyphs, a note parchment texture and the interface typefaces, plus the Skyshard positions of `mapping.csv` (Deadmano's GPL data). They show Skyrim game content, as mod screenshots do; no Skyrim, The Elder Scrolls or Bethesda logo appears. Neither the repository nor the mod archives contain any game file: only the rendered PNGs are versioned (see `docs/images/CREDITS.md`).
+- Skyshards (Deadmano): his Nexus page asks for permission for modification and asset use, and for Donation Points. His GitHub repository, plugin and scripts included, is GPL-3.0-or-later.
+- Skyshards - Tweaks and ESLed (WhereDeadAngelsLie): modification and asset use on permission; mods using its assets may not earn Donation Points; credits Deadmano. No open license is known for its plugin: the ESL file is the most exposed.
+- What this patch carries of theirs: overrides of the 9 hold-quest records (riddle texts included) and, for the ESL file, the FormIDs of the ESLed plugin. No mesh, texture or script of theirs.
+- Page art: the images of `docs/images/` are rendered by `tools/visuals/` from the user's own installation of Skyrim Special Edition and the Skyshard positions of `mapping.csv` (Deadmano's GPL data). No Skyrim, The Elder Scrolls or Bethesda logo, no third-party mod art (`docs/images/CREDITS.md`).
 
-## Proposed Nexus settings
+## Nexus settings (as entered on the draft page)
 
-- Upload permission (others uploading my files): not allowed without permission.
-- Modification (others modifying my files): allowed. Conditions: the GPL-3.0-or-later license of this mod's own work applies, and the credits below must be kept.
-- Conversion to other games: not allowed without permission.
-- Asset use in other mods: allowed for this mod's own scripts and tooling under GPL-3.0-or-later; the Skyshards and Tweaks and ESLed records are not mine to license.
-- Asset use in mods that earn Donation Points: not allowed.
-- Donation Points: disabled (opted out).
-- Tools/resources and "mod uses assets from other authors": yes, declare Skyshards (records) and Skyshards - Tweaks and ESLed.
+- Third-party content: **to answer by the maintainer**. The form offers only "No (all content is mine)" and "Yes (I have permission)": the first is wrong (the plugin carries their records), the second is true for Deadmano through the GPL, not for WhereDeadAngelsLie.
+- Re-upload: not allowed.
+- Conversion (other games): not allowed.
+- Modification: allowed, credit required.
+- Asset use: allowed, credit required (this mod's own work; the additional instructions say their records stay theirs).
+- Earning donation points (using assets): not allowed.
+- Monetisation (third-party): not allowed.
+- AI modification & training: ask me.
+- Forks / parallel versions: allowed, credit required (the GPL allows them anyway).
+- Donation Points of this mod: to check in the Donation Points settings of the account once the page is published (the description says they are disabled).
 
-## Author notes (paste into the permissions notes field)
+## Credits (Credits field)
 
 ```
-Skyshards Quest Markers - (c) LINDECKER Charles, GPL-3.0-or-later for its own scripts and tooling. Source: https://github.com/LINDECKER-Charles/mod-skyshard-marker
+Deadmano: Skyshards (nexusmods.com/skyrimspecialedition/mods/60748), the mod this patch is built for. Its source, plugin and scripts, is published under GPL-3.0-or-later: github.com/Deadmano/skyrim-se-skyshards
+WhereDeadAngelsLie: Skyshards - Tweaks and ESLed (nexusmods.com/skyrimspecialedition/mods/115820), for which the ESL file is built.
+SkyUI team: the MCM API used by the optional menu page.
+```
 
-This patch overrides the hold quests of Skyshards by Deadmano (GPL-3.0-or-later source on GitHub) and, for the ESL file, is built against Skyshards - Tweaks and ESLed by WhereDeadAngelsLie. Their content remains theirs and is used with their permission ({{PERMISSION_STATUS_DEADMANO}}, {{PERMISSION_STATUS_WDAL}}). No assets, meshes or scripts of theirs are included in the files. The images of this page are rendered from Skyrim Special Edition's own files (terrain, map glyphs, fonts) and the Skyshard positions.
+## Additional instructions
 
-Donation Points are disabled for this mod.
+```
+This mod's own scripts and tooling are GPL-3.0-or-later: github.com/LINDECKER-Charles/mod-skyshard-marker
+
+The plugin overrides the 9 hold quests of Skyshards by Deadmano (riddle texts included), whose source is published under GPL-3.0-or-later, and the ESL file is built against Skyshards - Tweaks and ESLed by WhereDeadAngelsLie. Those records remain their work: the permissions above cover this mod's own work only. If either author wants this patch changed or removed, contact me.
 
 If you build on this work: keep the credits to Deadmano and WhereDeadAngelsLie, keep the license of the files you reuse, and do not upload this mod elsewhere without my permission.
 ```
-
-## Credits section
-
-- Deadmano: Skyshards
-- WhereDeadAngelsLie: Skyshards - Tweaks and ESLed
-- SkyUI team: MCM API
