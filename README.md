@@ -2,7 +2,10 @@
 
 # Skyshards Quest Markers
 
+**English** | [Français](README.fr.md)
+
 [![CI](https://github.com/LINDECKER-Charles/mod-skyshard-marker/actions/workflows/ci.yml/badge.svg)](https://github.com/LINDECKER-Charles/mod-skyshard-marker/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/LINDECKER-Charles/mod-skyshard-marker/actions/workflows/codeql.yml/badge.svg)](https://github.com/LINDECKER-Charles/mod-skyshard-marker/actions/workflows/codeql.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 A patch for [Skyshards](https://www.nexusmods.com/skyrimspecialedition/mods/60748) by Deadmano, for Skyrim
@@ -146,9 +149,16 @@ only after a change to `src/Papyrus`: see [CONTRIBUTING.md](.github/CONTRIBUTING
 dotnet run --project src/SkyshardsQuestMarkers -- build     # generate, verify and publish dist/<variant>/
 dotnet run --project src/SkyshardsQuestMarkers -- verify    # re-verify the published builds, write nothing
 dotnet run --project src/SkyshardsQuestMarkers -- deploy    # copy the verified build into its own MO2 mod folder
-dotnet run --project src/SkyshardsQuestMarkers -- package   # reproducible release zips in work/release/
+dotnet run --project src/SkyshardsQuestMarkers -- package   # reproducible release zips in work/release/ (re-verified)
 dotnet test SkyshardsQuestMarkers.slnx                      # unit tests, no game data needed
 ```
+
+Building needs the game and MO2, so it is a maintainer task done locally: `dist/` is committed, and CI builds and tests
+the code, then packages the committed `dist/` into the release archives (`package --from-dist`, checked against the
+committed `docs/<variant>/verification.md`). A release happens when a new version reaches
+`main` with a dated changelog section: see [Releases](.github/CONTRIBUTING.md#releases) and
+[`docs/TECHNICAL.md`](docs/TECHNICAL.md#build-and-release-chain). To check a download, see
+[SECURITY.md](SECURITY.md#verify-a-release).
 
 - `build --base <Skyshards.esp>` builds for another `Skyshards.esp`, a translation for instance. Unless that file
   is one of the Nexus releases, the outputs go to `work/custom/` and `dist/` is left alone.
@@ -168,9 +178,11 @@ Every verb and option is described in [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 | `data/riddle-review.csv` | manual review of the riddles, an input of the mapping |
 | `docs/<variant>/` | mapping, mapping checks and verification report of each build |
 | `dist/<variant>/` | the verified mod folder of each build |
-| `docs/images/`, `tools/visuals/` | visuals and the script that generates them |
+| `docs/images/`, `tools/visuals/` | visuals and their two generators, `render.py` (diagrams) and `compose.py` (banner and Nexus cover) ([credits](docs/images/CREDITS.md)) |
 | `docs/nexus/` | Nexus page, files, permissions and publication checklist |
+| `docs/TECHNICAL.md` | how the patch works, for contributors ([français](docs/TECHNICAL.fr.md)) |
 | `docs/REPORT.md` | production report: environment, decisions, verification results (in French) |
+| `release/` | Nexus publisher (Python, standard library only) |
 | `.github/` | CI, issue and pull request templates, [contributing guide](.github/CONTRIBUTING.md), [changelog](.github/CHANGELOG.md) |
 
 ## Credits and license
@@ -180,6 +192,8 @@ Every verb and option is described in [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 - **WhereDeadAngelsLie**: [Skyshards - Tweaks and ESLed](https://www.nexusmods.com/skyrimspecialedition/mods/115820),
   the ESL-flagged `Skyshards.esp` the `esl` build targets.
 - **SkyUI team**: the MCM API.
+
+Report a security issue privately: see [SECURITY.md](SECURITY.md).
 
 Skyshards Quest Markers is free software under the [GNU General Public License v3.0 or later](LICENSE). The plugin
 carries Skyshards' hold-quest records, riddles included, which remain Deadmano's work.

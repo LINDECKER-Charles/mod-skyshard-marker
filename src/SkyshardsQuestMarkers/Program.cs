@@ -1,5 +1,6 @@
 using System.CommandLine;
 using SkyshardsQuestMarkers.Cli;
+using SkyshardsQuestMarkers.Patching;
 
 var mo2Ini = new Option<string?>("--mo2-ini")
 {
@@ -27,6 +28,12 @@ var recompile = new Option<bool>("--recompile")
 {
     Description = "Recompile les scripts Papyrus même si dist/ contient déjà des scripts compilés depuis les sources actuelles "
         + "(le compilateur ne produit jamais deux fois les mêmes octets).",
+};
+
+var fromDist = new Option<bool>("--from-dist")
+{
+    Description = "Archive les dossiers dist/ commités dans artifacts/, sans MO2 ni le jeu (CI) : fichiers exacts du mod, "
+        + "octets du rapport de vérification commité, version courante ; pas de nouvelle vérification contre les masters.",
 };
 
 var root = new RootCommand("Génère SkyshardsQuestMarkers.esp : marqueurs de quête sur les objectifs des quêtes de hold de Skyshards.");
@@ -59,6 +66,14 @@ Verb(
     recompile);
 Verb("verify", "Étape 5 seule : revérifie les patchs publiés contre l'environnement courant, sans rien écrire.", (c, _) => c.Verify());
 Verb("deploy", "Étape 6 : revérifie le patch du Skyshards.esp chargé par MO2 puis le dépose dans le dossier de mod « Skyshards Quest Markers », sans l'activer.", (c, _) => c.Deploy());
-Verb("package", "Release : revérifie le patch de chaque release Nexus puis l'archive dans work/release/ (zip reproductible + SHA256SUMS.txt).", (c, _) => c.Package());
+Verb(
+    "package",
+    "Release : revérifie le patch de chaque release Nexus puis l'archive dans work/release/ (zip reproductible + SHA256SUMS.txt).",
+    (c, parse) => c.Package(parse.GetValue(fromDist)),
+    fromDist);
+
+var version = new Command("version", "Affiche la version du mod, source unique du nom des archives, du tag et de la version Nexus.");
+version.SetAction(_ => Console.WriteLine(PatchSettings.Version));
+root.Subcommands.Add(version);
 
 return root.Parse(args).Invoke();

@@ -1,0 +1,18 @@
+{
+  "page": null,
+  "modId": null,
+  "files": {
+    "esl": {
+      "fileId": null,
+      "displayName": "Skyshards Quest Markers - Tweaks and ESLed",
+      "archiveName": "SkyshardsQuestMarkers-{version}-esl.zip",
+      "description": "docs/nexus/esl-description.txt"
+    },
+    "original": {
+      "fileId": null,
+      "displayName": "Skyshards Quest Markers - Original Skyshards",
+      "archiveName": "SkyshardsQuestMarkers-{version}-original.zip",
+      "description": "docs/nexus/original-description.txt"
+    }
+  }
+}

@@ -1,34 +1,229 @@
 name: CI
 
+# Every push and pull request builds, tests and packages. On main, the version of PatchSettings.Version is published as
+# the GitHub release v<version>, with the archives this run built from the committed dist/ folders, once its section of
+# .github/CHANGELOG.md is dated and its tag does not exist yet; nexus.yml then sends both archives to Nexus Mods.
 on:
   push:
     branches: [main]
   pull_request:
 
-permissions:
-  contents: read
+permissions: {}
 
+# Superseded pull request runs are cancelled; an in-progress run on main never is: it may be between the tag and the
+# release.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # The Windows runner prints in cp1252 by default: a UnicodeEncodeError of the publisher would pass for a refusal.
+  PYTHONUTF8: 1
 
 jobs:
-  build-test:
+  # Read-only token: tests and packaging run third-party code (NuGet packages and their MSBuild targets).
+  build:
     runs-on: windows-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.notes.outputs.released }}
     steps:
       # Actions pinned by commit: a moved tag cannot change what runs here.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+
       - run: dotnet restore SkyshardsQuestMarkers.slnx
+
       # Unit tests use synthetic plugins, plus the published dist/ folders: no game data, no Creation Kit.
       - run: dotnet build SkyshardsQuestMarkers.slnx -c Release --no-restore
+
       - run: dotnet test SkyshardsQuestMarkers.slnx -c Release --no-build
+
+      # PatchSettings.Version, the only source of the version: archive names, tag and Nexus version.
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (dotnet run --project src/SkyshardsQuestMarkers -c Release --no-build -- version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$') {
+            throw "Version attendue sous la forme X.Y.Z : '$version'."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      # Archives of the committed dist/ folders, checked against their committed verification reports. CI has no
+      # Skyshards.esp: the verification against the masters ran on the maintainer's machine before dist/ was
+      # committed (`build`), and is not run again here.
+      - name: Package
+        run: dotnet run --project src/SkyshardsQuestMarkers -c Release --no-build -- package --from-dist
+
+      # A version without its CHANGELOG.md section fails here, on its pull request. Only a dated section is released.
+      - name: Release notes
+        id: notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $released = ./release/notes.ps1 -Version $env:VERSION -Path artifacts/release-notes.md
+          "released=$released" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: release/.python-version
+
+      - name: Test the Nexus Mods publisher
+        run: python -m unittest discover --start-directory release/tests --top-level-directory .
+
+      # Offline: a version that Nexus would refuse (declaration, names, changes) fails here, on its pull request.
+      - name: Check the Nexus Mods release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python -m release.nexus check --version $env:VERSION
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skyshards-quest-markers
+          path: |
+            artifacts/*.zip
+            artifacts/SHA256SUMS.txt
+            artifacts/release-notes.md
+          if-no-files-found: error
+
+  # Write token and signing identity, without running any of the repository's code: no checkout, only the archives the
+  # build job produced and tested.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the tag and the release
+      id-token: write # sign the provenance with Sigstore
+      attestations: write # store the provenance
+    # One publication at a time: a later run of the same version finds its tag and stops.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    outputs:
+      # true when the GitHub release of this version exists, just created or already there; false while Unreleased.
+      published: ${{ steps.tag.outputs.published }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: v${{ needs.build.outputs.version }}
+      RELEASED: ${{ needs.build.outputs.released }}
+    steps:
+      - name: New version?
+        id: tag
+        run: |
+          if [ "$RELEASED" != "true" ]; then
+            echo "::notice::La section [$VERSION] de CHANGELOG.md n'est pas datée (Unreleased) : rien à publier."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
+          count=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq "map(select(.ref == \"refs/tags/$TAG\")) | length")
+          if [ "$count" -gt 0 ]; then
+            echo "::notice::$TAG existe déjà : rien à publier, contenu de la release vérifié."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.tag.outputs.published == 'true'
+        with:
+          name: skyshards-quest-markers
+          path: release
+
+      - name: Check the archives
+        if: steps.tag.outputs.published == 'true'
+        working-directory: release
+        run: sha256sum --check --strict SHA256SUMS.txt
+
+      # The tag exists: dist/ must not have changed under the same version, or the archives of the release (and of
+      # Nexus Mods) would no longer be what main builds. Compared by content, entry after entry: the bytes of a zip
+      # depend on the .NET runtime of the runner.
+      - name: Same content as the release
+        if: steps.tag.outputs.published == 'true' && steps.tag.outputs.new != 'true'
+        run: |
+          existing="$RUNNER_TEMP/existing"
+          if ! gh release view "$TAG" --json tagName > /dev/null; then
+            echo "::error::$TAG existe sans release : la recréer ou supprimer le tag."
+            exit 1
+          fi
+          gh release download "$TAG" --pattern SHA256SUMS.txt --pattern 'SkyshardsQuestMarkers-*.zip' --dir "$existing"
+          (cd "$existing" && sha256sum --check --strict SHA256SUMS.txt)
+          python3 -I - release "$existing" <<'PY'
+          import hashlib
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          def contents(folder):
+              archives = {}
+              for path in sorted(Path(folder).glob("*.zip")):
+                  with zipfile.ZipFile(path) as archive:
+                      archives[path.name] = {entry.filename: hashlib.sha256(archive.read(entry)).hexdigest()
+                                             for entry in archive.infolist()}
+              return archives
+
+          built, released = contents(sys.argv[1]), contents(sys.argv[2])
+          differences = []
+          for name in sorted(built.keys() | released.keys()):
+              if name not in built or name not in released:
+                  differences.append(f"{name} : archive absente du build ou de la release")
+                  continue
+              for entry in sorted(built[name].keys() | released[name].keys()):
+                  if built[name].get(entry) != released[name].get(entry):
+                      differences.append(f"{name} : {entry}")
+          if differences:
+              print("::error::dist/ a changé sans nouvelle version : monter PatchSettings.Version.")
+              print("\n".join(differences))
+              sys.exit(1)
+          print("Le contenu des archives est celui de la release.")
+          PY
+
+      # SLSA build provenance of the archives, checked with `gh attestation verify`.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        if: steps.tag.outputs.new == 'true'
+        with:
+          subject-path: release/*.zip
+
+      # Creates the tag on the tested commit. A tag created with GITHUB_TOKEN starts no other workflow. A SemVer
+      # pre-release version (1.0.0-beta.1) is published as a GitHub pre-release, never marked latest.
+      - name: Publish
+        if: steps.tag.outputs.new == 'true'
+        run: |
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" release/*.zip release/SHA256SUMS.txt "${prerelease[@]}" \
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file release/release-notes.md
+
+  # Sends both archives of the release to their Nexus Mods files. While PatchSettings.Version stays the version
+  # concerned, every push to main retries a version that did not make it (otherwise: workflow_dispatch of nexus.yml);
+  # a version already on Nexus is never sent twice. Nothing while the version is Unreleased (no release yet) nor for
+  # a SemVer pre-release (it would replace the main version of the page).
+  nexus:
+    needs: [build, release]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.release.outputs.published == 'true'
+      && !contains(needs.build.outputs.version, '-')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/nexus.yml
+    with:
+      version: ${{ needs.build.outputs.version }}
+    # Without it, the called job does not see the secrets of its environment (nexus-mods): the repository has no other.
+    secrets: inherit

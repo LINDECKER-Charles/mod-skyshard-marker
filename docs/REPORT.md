@@ -154,7 +154,7 @@ que là.
 16. **Le patch activé n'est pas un override tiers.** Une fois actif, `SkyshardsQuestMarkers.esp` a
     `Skyshards.esp` en master et override les QUST de hold. Le garde-fou de la décision 2 l'ignore, sinon il
     bloquerait tout rebuild.
-17. **Scripts et quêtes ajoutées, à la demande de Charles** (dérogation au brief : « pas de script Papyrus,
+17. **Scripts et quêtes ajoutées, à la demande du mainteneur** (dérogation au brief : « pas de script Papyrus,
     pas de nouvel objet »).
     - Besoin : les alias forcés ne se remplissent qu'au démarrage d'une quête. Sans aide, une quête de hold
       déjà lancée à l'installation reste sans marqueur, sauf bascule Lite → Full dans le livre de config.
@@ -186,12 +186,19 @@ que là.
 22. **Limite de `verify` sur les scripts.** Le contrôle porte sur les déclarations : en-tête et objet des
     `.pex`, propriétés `Auto` identiques aux propriétés VMAD, valeurs de type compatible, sources identiques
     à `src/Papyrus`. Il ne prouve rien sur le code compilé : son comportement est à tester en jeu.
-23. **Archives de release (`package`).** Revérification de chaque variante, puis archive des seuls octets
+23. **Archives de release (`package`, `package --from-dist`).** `package` (local) : revérification de chaque variante, puis archive des seuls octets
     vérifiés, à la racine, dans l'ordre du layout, avec un horodatage fixe (2026-01-01) et une compression
     maximale. L'archive est relue en mémoire avant de remplacer l'ancienne, et `SHA256SUMS.txt` suit le
     format de `sha256sum`. Deux exécutions donnent les mêmes archives (même runtime .NET, dont le zlib
     produit les octets compressés). Une release absente de MO2 est signalée ; une variante jamais construite
-    bloque.
+    bloque. `package --from-dist` (CI, sans jeu) archive le `dist/<variante>/` commité dans `artifacts/` (ignoré par
+    git, effacé et reconstruit à chaque exécution) avec `SHA256SUMS.txt`, sans revérification contre les masters : il
+    contrôle par variante le jeu de fichiers exact du layout, les octets contre la table « Fichiers » de
+    `docs/<variante>/verification.md` commité, une description de plugin qui commence par `PatchSettings.VersionStamp`, HEDR
+    1.70, le flag ESL, les masters exactement `Skyrim.esm`, `Skyshards.esp` dans cet ordre, un `verification.md` de la
+    bonne variante (résultat N/N sans section d'échecs, base « fichier de la release » et SHA-256 de la release Nexus de
+    Skyshards) et le mapping : les marqueurs du plugin commité (target de chaque objectif, alias forcé, ref) doivent être
+    exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`.
 24. **LICENSE canonique.** Texte de `gnu.org/licenses/gpl-3.0.txt` à l'octet près (SHA-256
     `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`), livré sous le nom
     `SkyshardsQM_LICENSE.txt` pour ne pas écraser la licence d'un autre mod dans `Data`.
@@ -208,10 +215,12 @@ que là.
       joueur choisit la sienne.
     - Les affirmations sur d'autres mods se limitent à ce qui est vérifiable : les mentions de Nolvus,
       introuvables, ont été retirées.
-28. **CI GitHub.** `windows-latest`, build Release et tests unitaires sur chaque push sur `main` et chaque
-    pull request. Actions épinglées par commit (checkout v7.0.1, setup-dotnet v6.0.0), permissions en
-    lecture seule, `persist-credentials: false`. Les verbes du pipeline n'y tournent pas : ils exigent le
-    jeu, MO2 et les `Skyshards.esp` des releases.
+28. **CI GitHub.** `windows-latest`, build Release, tests unitaires, `package --from-dist`, notes de release et
+    contrôle hors ligne du publieur Nexus sur chaque push sur `main` et chaque pull request. Actions épinglées par
+    commit, permissions en lecture seule pour le build, `persist-credentials: false`. Les autres verbes du pipeline
+    n'y tournent pas : ils exigent le jeu, MO2 et les `Skyshards.esp` des releases. La publication (job `release`,
+    sans checkout) et l'envoi Nexus (`nexus.yml`, derrière `NEXUS_PUBLISH`) ne partent que sur `main` avec une section
+    de changelog datée : voir `docs/TECHNICAL.md`.
 29. **Fusion dans `main` en squash.** L'historique de la branche de travail contient le brief interne et,
     dans d'anciennes versions de ce rapport, des chemins locaux (nom d'utilisateur Windows, dossiers MO2 et
     Steam). `main` reçoit donc l'état final de la branche, recommité par sujet, et seul `main` est poussé.
@@ -221,6 +230,13 @@ que là.
     être : `README.md` (page d'accueil du dépôt), `LICENSE` (détection de licence par GitHub ; le patcher
     le relit pour la licence livrée), `global.json`, `Directory.*.props` et la solution (découverte par le
     SDK .NET).
+31. **Visuels tirés de la couverture de Skyshards.** À la demande du mainteneur, la bannière et la couverture Nexus
+    (`banner.png`, `nexus-cover.png`) sont composées à partir de la couverture Nexus de Skyshards (Deadmano). Source :
+    URL Nexus déclarée dans `tools/visuals/compose.py`, SHA-256 épinglé, téléchargée dans `work/visuals-src/`, jamais
+    versionnée. Composition Pillow déterministe (`python -I tools/visuals/compose.py`). Les SVG de bannière et de
+    couverture sont supprimés ; `render.py` ne produit plus que les trois schémas. La permission de Deadmano est
+    demandée dans `docs/nexus/outreach.md` ; en cas de refus, les deux visuels sont à remplacer
+    (`docs/images/CREDITS.md`).
 
 ## Mapping objectifs ↔ Skyshards
 
@@ -319,7 +335,7 @@ gagnant).
 
 ## Archives de release
 
-Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dans `work/release/` :
+Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dans `work/release/` (`package --from-dist`, sortie `artifacts/`, donne les mêmes archives depuis le `dist/` commité) :
 
 | Archive | SHA-256 |
 |---|---|
@@ -389,7 +405,7 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 
 ## Reste à tester en jeu
 
-À faire par Charles, avec la variante `esl` déjà déposée et activée dans le profil `Default`.
+À faire par le mainteneur, avec la variante `esl` déjà déposée et activée dans le profil `Default`.
 
 1. Nouvelle partie : absorber un premier Skyshard dans une hold, puis `sqv DMN_SkyshardsSkyrim<Hold>` :
    tous les alias `DMN_Skyshard<Hold>NN` sont remplis. Suivre la quête et ouvrir la carte : un marqueur par

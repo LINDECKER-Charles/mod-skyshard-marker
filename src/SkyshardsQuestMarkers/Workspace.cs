@@ -40,6 +40,9 @@ internal sealed record Workspace(string RepoRoot)
     /// <summary>Release archives, one per published variant.</summary>
     public string ReleaseDirectory => Path.Combine(WorkDirectory, "release");
 
+    /// <summary>Git-ignored release archives built from the committed <c>dist/</c> folders (CI), with the release notes.</summary>
+    public string ArtifactsDirectory => Path.Combine(RepoRoot, "artifacts");
+
     /// <summary>Paths of the patch built on the Nexus release of <paramref name="variant"/>.</summary>
     public VariantPaths For(SkyshardsVariant variant) => new(variant, RepoRoot, WorkDirectory);
 

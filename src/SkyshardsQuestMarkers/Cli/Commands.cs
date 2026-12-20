@@ -176,14 +176,23 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
 
     /// <summary>
     /// Release archives: re-verifies the mod folder of every Nexus release found among the MO2 providers, then zips
-    /// exactly the verified files into work/release/ with their SHA-256 in SHA256SUMS.txt. Nothing is written unless
-    /// every folder passes.
+    /// exactly the verified files into work/release/ with their SHA-256 in SHA256SUMS.txt. With
+    /// <paramref name="fromDist"/>, archives every committed dist/ folder into artifacts/ instead, without MO2 nor the
+    /// game (see <see cref="ReleasePackager.CommittedFiles"/>). Nothing is written unless every folder passes.
     /// </summary>
-    public int Package()
+    public int Package(bool fromDist)
     {
         if (arguments.BasePath is not null)
         {
             throw new PatcherException("--base ne s'applique pas à package : les archives ne contiennent que les patchs des releases Nexus.");
+        }
+
+        if (fromDist)
+        {
+            Log.Step("Dossiers dist/ commités (sans revérification contre les masters)");
+            var committed = SkyshardsVariant.All.Select(v => (v, CommittedFiles(workspace.For(v)))).ToList();
+            WriteArchives(workspace.ArtifactsDirectory, committed);
+            return 0;
         }
 
         var prepared = Prepare(verbose: false);
@@ -205,22 +214,35 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         }
 
         var inputs = LoadMappingInputs(prepared);
-        var verified = releases.Select(target => (target, Report: VerifyPublished(prepared, inputs, target))).ToList();
+        var verified = releases.Select(target => (target.Variant, VerifyPublished(prepared, inputs, target).Files)).ToList();
+        WriteArchives(workspace.ReleaseDirectory, verified);
+        return 0;
+    }
 
+    private IReadOnlyList<ShippedFile> CommittedFiles(VariantPaths paths)
+    {
+        var files = ReleasePackager.CommittedFiles(paths);
+        Log.Ok($"{Relative(paths.DistDirectory)} : {files.Count} fichiers, octets et résultat de {Relative(paths.VerificationReport)}, "
+            + $"version {PatchSettings.Version}, HEDR {HeaderVersionOption.Classic.ToString("0.00", CultureInfo.InvariantCulture)}, ESL, masters, marqueurs de {Relative(paths.MappingCsv)}");
+        return files;
+    }
+
+    /// <summary>Recreates <paramref name="releaseDirectory"/> with one archive per variant and SHA256SUMS.txt.</summary>
+    private void WriteArchives(string releaseDirectory, IReadOnlyList<(SkyshardsVariant Variant, IReadOnlyList<ShippedFile> Files)> folders)
+    {
         Log.Step("Archives de release");
-        Directories.Recreate(workspace.ReleaseDirectory);
+        Directories.Recreate(releaseDirectory);
         var archives = new List<(string FileName, string Sha256)>();
-        foreach (var (target, report) in verified)
+        foreach (var (variant, files) in folders)
         {
-            var fileName = ReleasePackager.ArchiveFileName(target.Variant);
-            var sha256 = ReleasePackager.Write(target.Paths.DistDirectory, report.Files, Path.Combine(workspace.ReleaseDirectory, fileName));
+            var fileName = ReleasePackager.ArchiveFileName(variant);
+            var sha256 = ReleasePackager.Write(workspace.For(variant).DistDirectory, files, Path.Combine(releaseDirectory, fileName));
             archives.Add((fileName, sha256));
-            Log.Ok($"{fileName} ({report.Files.Count} fichiers, SHA-256 {sha256})");
+            Log.Ok($"{fileName} ({files.Count} fichiers, SHA-256 {sha256})");
         }
 
-        var checksums = ReleasePackager.WriteChecksums(workspace.ReleaseDirectory, archives);
-        Log.Ok($"-> {Relative(workspace.ReleaseDirectory)} ({string.Join(", ", archives.Select(a => a.FileName))}, {Path.GetFileName(checksums)})");
-        return 0;
+        var checksums = ReleasePackager.WriteChecksums(releaseDirectory, archives);
+        Log.Ok($"-> {Relative(releaseDirectory)} ({string.Join(", ", archives.Select(a => a.FileName))}, {Path.GetFileName(checksums)})");
     }
 
     /// <summary>Provides the shipped scripts once per run: every base ships the same files.</summary>

@@ -1,0 +1,1 @@
+For Skyshards 1.6.0 without the ESL patch (the file from the Skyshards page). Never install with the Tweaks and ESLed file (same plugin name). Load after Skyshards.esp.

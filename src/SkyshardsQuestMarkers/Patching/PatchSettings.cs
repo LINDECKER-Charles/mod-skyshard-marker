@@ -16,12 +16,18 @@ internal sealed record PatchSettings(ModKey PatchKey, float HeaderVersion, IRead
     public const string ModName = "Skyshards Quest Markers";
     public const string Version = "1.0.0";
 
+    /// <summary>
+    /// Start of the plugin description: the version is baked into the plugin, so a release can check that the
+    /// committed plugin was built for the version it is named after.
+    /// </summary>
+    public const string VersionStamp = ModName + " " + Version + ":";
+
     public static PatchSettings For(ISkyrimModGetter skyshards, SkyshardsVariant variant, float headerVersion) =>
         new(
             ModKey.FromFileName(Workspace.PatchFileName),
             headerVersion,
             [.. skyshards.ModHeader.MasterReferences.Select(m => m.Master), skyshards.ModKey],
-            $"{ModName} {Version}: quest markers on the objectives of the Skyshards hold quests. "
+            $"{VersionStamp} quest markers on the objectives of the Skyshards hold quests. "
                 + $"Build for the Skyshards.esp of \"{variant.BaseModName}\" (Nexus {variant.NexusModId}). "
                 + "Skyshards by Deadmano (GPL-3.0-or-later).",
             variant);

@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Rasterize docs/images/*.svg to PNG with headless Edge (falls back to Chrome).
+# Rasterize the SVG diagrams of docs/images/ to PNG with headless Edge (falls back to Chrome).
+# banner.png and nexus-cover.png are not SVG renders: they come from compose.py.
 # Usage: rasterize.sh [name...]   (default: every image; e.g. rasterize.sh how-it-works)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 declare -A SIZES=(
-  [banner]=1280x400
-  [nexus-cover]=1920x1080
   [skyshards-map]=1600x1200
   [how-it-works]=1600x900
   [pipeline]=1600x500
@@ -18,7 +17,7 @@ BROWSER="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
 DIR="$(pwd -W)"
 names=("$@")
-[ ${#names[@]} -gt 0 ] || names=(banner nexus-cover skyshards-map how-it-works pipeline)
+[ ${#names[@]} -gt 0 ] || names=(skyshards-map how-it-works pipeline)
 for n in "${names[@]}"; do
   s="${SIZES[$n]:-}"
   [ -n "$s" ] || { echo "Unknown image: $n (known: ${!SIZES[*]})" >&2; exit 1; }
