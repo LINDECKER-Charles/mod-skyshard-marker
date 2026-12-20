@@ -22,7 +22,7 @@ Download the build that matches your Skyshards from the
 - A marker disappears as soon as its Skyshard is absorbed.
 - Riddle texts and Skyshards' own logic untouched.
 - Works on a save in progress: the hold quests already running get their markers a few seconds after loading.
-- Optional SkyUI menu page: manual refresh and the status of each hold.
+- Optional SkyUI menu page: a switch to show or hide the markers, a manual refresh and the status of each hold.
 - No SKSE needed (SkyUI needs it, for the optional menu page only).
 - ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97 and 1.6.x / AE.
 
@@ -49,7 +49,9 @@ playing.
 
 ## Installation
 
-1. Install the archive with your mod manager (MO2, Vortex) or extract it into `Data`.
+1. Install the archive with your mod manager (MO2, Vortex) or extract it into `Data`. MO2 and Vortex open a small
+   installer with the mod banner and a single *Thanks* option, ticked and locked: there is nothing to choose, just
+   confirm. Nothing from its `fomod/` folder ends up in the mod folder.
 2. Enable `SkyshardsQuestMarkers.esp` and load it **after** `Skyshards.esp`, its master. LOOT sorts it that way.
 
 ## When do markers appear?
@@ -71,7 +73,8 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
 
 | Entry | Content |
 |---|---|
-| Refresh quest markers | Restores the missing markers now. Its value reads *Up to date*, *N missing* or *Wrong file*. |
+| Show quest markers | On by default. Off: the markers leave the started hold quests at once, and a hold quest that starts later loses its markers within about 2 seconds. On: the markers of the Skyshards still to find come back at once, no reload needed. Saved with your game. Without SkyUI the markers are always on. |
+| Refresh quest markers | Restores the missing markers now. Its value reads *Up to date*, *N missing* or *Wrong file*; greyed out (*Off*) while the markers are turned off, and loading a save then restores no marker. |
 | Quest system | *Full* or *Lite*, read from Skyshards. |
 | Built for, Version | The Skyshards file this build targets, and the version of the patch. |
 | Hold quests | Each hold: *Not started*, *N to find*, *Completed*, or *Not tracked* (stopped by the Lite system). |
