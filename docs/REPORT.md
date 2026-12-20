@@ -291,6 +291,33 @@ que là.
     `v1.0.0`, prérequis, permissions et crédits (`docs/nexus/permissions.md`). Identifiants reportés dans
     `release/nexus.json`. Restent au mainteneur : la déclaration d'usage d'IA générative et la réponse « contenu
     tiers » du formulaire, qui l'engagent, puis la publication.
+36. **Interrupteur « Show quest markers » (1.1.0), à la demande du mainteneur.** L'état est une variable de script de
+    `SkyshardsQM_Sync` (`markersHidden`), gardée dans la sauvegarde ; sa valeur par défaut est « affiché », donc les
+    sauvegardes 1.0.0 et les jeux sans SkyUI sont inchangés. Ce n'est pas une propriété `Auto` : ni le VMAD ni le
+    générateur ne changent. Version du MCM 1 → 2, sans `OnVersionUpdate` (la page est reconstruite à chaque
+    `OnPageReset`).
+    - Décoché : `Clear()` de tous les alias ajoutés par le patch dans les quêtes de hold en cours ; les alias d'origine
+      ne sont jamais touchés.
+    - Recoché : remplissage immédiat des alias des Skyshards restants (le chemin de Refresh), la mise à jour en attente
+      est annulée, donc pas de notification de restauration.
+    - Le moteur remplit à nouveau les alias forcés à chaque (re)démarrage de quête. Tant que l'interrupteur est coupé,
+      une `RegisterForSingleUpdate` toutes les 2 s lit un alias témoin par quête en cours (celui du premier Skyshard
+      existant) ; s'il est rempli, toute la quête est vidée. Le premier passage après un chargement vide tout.
+    - Écartés : un script d'alias sur les quêtes de hold (il irait dans leur VMAD, hors du diff alias/targets/ANAM
+      vérifié) ; une condition `GetVMQuestVariable` sur les targets (réévaluation par le moteur invérifiable hors jeu) ;
+      la relecture des 108 alias à chaque passage (trop coûteuse).
+    - Limites : une quête qui démarre interrupteur coupé montre ses marqueurs jusqu'à 2 s environ ; la boucle tourne
+      tant que l'interrupteur est coupé (un `IsRunning` par hold et une lecture d'alias par quête en cours) ; une
+      bascule pendant un passage peut laisser un alias, rattrapé au chargement suivant.
+    - Interrupteur coupé : Refresh est grisé (« Off ») et ne restaure rien ; aucune notification de restauration au
+      chargement ; l'avertissement de mauvais fichier est gardé.
+37. **Installeur FOMOD dans les archives (1.1.0), à la demande du mainteneur.** Chaque archive porte `fomod/info.xml`,
+    `fomod/ModuleConfig.xml` et `fomod/images/banner.png` (copie de `docs/images/banner.png`) : une étape, un groupe
+    `SelectAll` et un plugin `Thanks` de type `Required`, donc coché et non décochable. Les fichiers du mod passent par
+    `requiredInstallFiles` (plugin, `Scripts/`, `Source/`) : `fomod/` n'est pas installé. Les XML sont générés par
+    `FomodInstaller` depuis la version, la variante et `ModLayout`, sérialisés de façon déterministe (UTF-8 sans BOM,
+    CRLF) : les zips restent reproductibles. Écarté : des XML figés dans le dépôt, qui pourraient diverger de la
+    version et de la variante. Non vérifié dans MO2 ni Vortex hors du test du mainteneur.
 
 ## Mapping objectifs ↔ Skyshards
 
