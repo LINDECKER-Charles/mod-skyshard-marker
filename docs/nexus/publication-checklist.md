@@ -43,7 +43,7 @@ Détail des champs et de l'envoi : `README.md`.
 - [x] Résumé, description, requirements, permissions et crédits, changelog.
 - [ ] Déclaration « Generative AI usage » (champ obligatoire de l'onglet General) : à choisir par le mainteneur, elle l'engage.
 - [ ] Vérifier que les Donation Points sont désactivés pour ce mod (réglages Donation Points du compte).
-- [ ] Images : couverture en premier, ordre et légendes de `screenshots.md` (légendes des illustrations commençant par « Illustration: »). Couverture, carte et schéma envoyés ; illustrations à ajouter.
+- [x] Images : couverture en premier, ordre et légendes de `screenshots.md` (légendes des illustrations commençant par « Illustration: »).
 - [x] Envoyer à la main les deux fichiers de la release GitHub, pris dans `work/nexus-upload/` (`README.md`, section Fichiers), sans fichier principal unique.
 - [ ] Créer le post épinglé (`sticky-post.bbcode`).
 - [ ] Publier, puis relire la page en ligne : liens, spoilers, `{{` oubliés.
