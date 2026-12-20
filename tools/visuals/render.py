@@ -208,13 +208,14 @@ class Crystal:
         corner = (round(cx - (box[0] + box[2]) / 2 - pad), round(tip - box[3] - pad))
         return shot, centre, halo, corner
 
-    def hero(self, img, cx, bottom, height, marker=0.5, gap=0.04, gain=1.0, glow=(255, 236, 200, 200)):
+    def hero(self, img, cx, bottom, height, marker=0.5, gap=0.04, gain=1.0, glow=(255, 236, 200, 200), haze=False):
         """Crystal `height` px tall standing on `bottom`, centred on cx, its quest marker (`marker` x height) above
         (none if `marker` is 0).
 
-        Opaque images get the light screened on (Shot.paste); transparent ones the straight-alpha haze."""
+        The light is screened onto the image (Shot.paste); with `haze`, for a transparent image, it becomes a
+        straight-alpha haze (Shot.straight) composited over it."""
         shot, centre, halo, corner = self._layout(cx, bottom, height, marker, gap, glow)
-        if img.getextrema()[3][0] == 255:
+        if not haze:
             shot.paste(img, centre, gain)
         else:
             w, h = shot.size
