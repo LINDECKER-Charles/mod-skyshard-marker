@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - MCM option "Show quest markers", on by default, to turn the markers of this mod off and on. The choice is saved with the game. Off: the markers leave the running hold quests at once, and the hold quests that start later within about 2 seconds. On: the markers of the Skyshards still to find come back at once, without reloading. Without SkyUI, the markers stay on as in 1.0.0.
+- FOMOD installer in both archives (MO2, Vortex): the mod banner and a single "Thanks" option, ticked and locked. The installed files are unchanged.
 
 ### Changed
 
