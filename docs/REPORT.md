@@ -258,6 +258,39 @@ que là.
     Aucun logo, aucun fichier du jeu versionné : seuls les PNG le sont. Rendu déterministe (deux exécutions,
     mêmes octets). Les PNG montrent du contenu de Skyrim (ZeniMax / Bethesda) : ils ne sont pas sous GPL dans
     leur ensemble (`docs/images/CREDITS.md`).
+34. **Illustrations en attendant les captures en jeu.** Le mainteneur ne peut pas encore capturer en jeu ; la galerie
+    Nexus reçoit cinq illustrations rendues depuis les fichiers du jeu par la même commande
+    (`tools/visuals/illustrations.py`, branché dans `build.py`) : carte de Whiterun, notification de restauration,
+    boussole, page Quêtes du journal, page MCM. **Ce ne sont pas des captures** : nommées `illustration-*.png`,
+    estampillées « Illustration rendered from the game files — not an in-game screenshot » par leur unique fonction
+    d'écriture, légendées « Illustration: » ; les tests et les vraies captures restent ouverts
+    (`publication-checklist.md`) et chaque capture remplacera l'illustration de son sujet. Pièces d'interface =
+    formes vectorielles de `hudmenu.swf`, `quest_journal.swf` et `map.swf`, placées comme les place le film (scène
+    1280x720 mise à l'échelle), champs de texte avec la police, la taille, la couleur et l'espacement du film ;
+    libellés de menu de `translate_english.txt` ; ce que le menu remplit à l'exécution (listes, cap et marqueurs de la
+    boussole) est mis en page ici. Chaînes uniquement depuis les sources : énigmes de `mapping.csv`, nom de quête et
+    entrée de journal lus dans `dist/original/SkyshardsQuestMarkers.esp` (`plugin.py`), textes du MCM et de la
+    notification contrôlés mot pour mot contre `src/Papyrus/*.psc`, noms de hold, version et « Built for » lus dans
+    les sources du patcher. Scénario unique, cohérence vérifiée à chaque rendu : Whiterun suivie, Skyshard de
+    l'objectif 160 (« Wishes to one day become a horse whisperer. ») absorbé → 17 marqueurs, « 17 to find » ;
+    Falkreath en cours non suivie (4/10, « 6 to find ») ; Haafingar « Completed » ; les autres « Not started » ;
+    23 marqueurs restaurés au chargement (« Up to date » ensuite). **Non simulé, volontairement** : aucune scène 3D
+    (pas de paysage derrière la boussole ni de paire avant/après d'absorption) — une image du monde passerait pour
+    une preuve en jeu ; la carte est une vue de dessus assumée (la vraie est une vue 3D inclinée avec nuages) ; pas
+    de date, niveau, icônes de touches ni quêtes vanilla inventés ; pas de liseré sous la notification (le HUD n'en
+    dessine pas sous ses messages). Le MCM est un panneau sobre aux polices du jeu : l'habillage MCM appartient à
+    SkyUI, dont aucun fichier n'est lu. Ordre des objectifs et de la liste de quêtes : décidé par le moteur, ici
+    ordre des index. Rendu déterministe, illustrations comprises.
+35. **Publication sans demande préalable aux auteurs** (remplace la condition « aucun envoi Nexus avant leurs
+    réponses » de la décision 32). Décision du mainteneur (2026-12-20) : les sources de Skyshards, plugin compris,
+    sont sous GPL-3.0-or-later ; le patch est distribué sous la même licence, avec crédits et liens vers les deux mods,
+    sans Donation Points. Aucun message n'est envoyé ; si Deadmano ou WhereDeadAngelsLie demande un changement ou un
+    retrait, il est traité à ce moment-là (au pire, le fichier construit sur leur travail sort de Nexus et du dépôt).
+    Le fichier ESL reste le plus exposé : aucune licence ouverte connue pour le plugin de Tweaks and ESLed. La page
+    Nexus est créée en **brouillon non publié** (mod 204115) : textes, images, les deux fichiers de la release
+    `v1.0.0`, prérequis, permissions et crédits (`docs/nexus/permissions.md`). Identifiants reportés dans
+    `release/nexus.json`. Restent au mainteneur : la déclaration d'usage d'IA générative et la réponse « contenu
+    tiers » du formulaire, qui l'engagent, puis la publication.
 
 ## Mapping objectifs ↔ Skyshards
 
@@ -373,7 +406,7 @@ Vérifications faites pour la publication sur Nexus :
 |---|---|
 | Permissions de Skyshards (60748) | publication ailleurs interdite ; modification et réutilisation des assets sur permission ; Donation Points sur permission. Le dépôt GitHub de l'auteur est sous GPL-3.0-or-later. |
 | Permissions de Tweaks and ESLed (115820) | modification et réutilisation des assets sur permission |
-| Conséquence | demander l'accord des deux auteurs avant toute publication, sans Donation Points (`docs/nexus/outreach.md`, `docs/nexus/permissions.md`) |
+| Conséquence | publication sans demande préalable, sur la base de la GPL de Skyshards, crédits gardés, sans Donation Points ; changement ou retrait si un auteur le demande (décision 35, `docs/nexus/permissions.md`) |
 | Tweaks and ESLed 1.1.0 | seuls ses fichiers optionnels « Lite » changent ; le `Skyshards.esp` ESL de la release reste celui de la 1.0 : pas de rebuild |
 | Patch équivalent existant | aucun marqueur de quête pour le système Full trouvé sur Nexus |
 | Mods qui déplacent des Skyshards, Skyshards Randomized | compatibles : l'alias pointe la ref, pas une position ; un Skyshard retiré est un objectif complété |
@@ -445,5 +478,5 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 ## Avant publication
 
 - **Historique git.** Réglé par la décision 29 : `main` ne contient que l'état final, recommité par sujet.
-- **Ouverture.** Le dépôt est encore privé. Le rendre public, créer la release `v1.0.0` (les deux archives
-  et `SHA256SUMS.txt`), puis suivre `docs/nexus/publication-checklist.md`.
+- **Ouverture.** Faite : dépôt public, release `v1.0.0` publiée par la CI (deux archives, `SHA256SUMS.txt`,
+  attestation), page Nexus 204115 en brouillon. La suite est dans `docs/nexus/publication-checklist.md`.
