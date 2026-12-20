@@ -194,8 +194,11 @@ que là.
     bloque. `package --from-dist` (CI, sans jeu) archive le `dist/<variante>/` commité dans `artifacts/` (ignoré par
     git, effacé et reconstruit à chaque exécution) avec `SHA256SUMS.txt`, sans revérification contre les masters : il
     contrôle par variante le jeu de fichiers exact du layout, les octets contre la table « Fichiers » de
-    `docs/<variante>/verification.md` commité, la présence de la version courante dans la description du plugin, HEDR
-    1.70, le flag ESL, les masters attendus et un résultat N/N sans section d'échecs dans `verification.md`.
+    `docs/<variante>/verification.md` commité, une description de plugin qui commence par `PatchSettings.VersionStamp`, HEDR
+    1.70, le flag ESL, les masters exactement `Skyrim.esm`, `Skyshards.esp` dans cet ordre, un `verification.md` de la
+    bonne variante (résultat N/N sans section d'échecs, base « fichier de la release » et SHA-256 de la release Nexus de
+    Skyshards) et le mapping : les marqueurs du plugin commité (target de chaque objectif, alias forcé, ref) doivent être
+    exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`.
 24. **LICENSE canonique.** Texte de `gnu.org/licenses/gpl-3.0.txt` à l'octet près (SHA-256
     `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`), livré sous le nom
     `SkyshardsQM_LICENSE.txt` pour ne pas écraser la licence d'un autre mod dans `Data`.
