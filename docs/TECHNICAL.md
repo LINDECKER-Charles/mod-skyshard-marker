@@ -113,11 +113,32 @@ The plugin adds two script-only, start-game-enabled quests (`Patching/PatchQuest
   started*, *N to find*, *Completed*, *Not tracked* when Skyshards stopped the quest with its Lite system, stage 500).
   Without SkyUI the script does not bind, the markers stay on and the sync still works.
 
+### MCM page cost
+
+SkyUI shows a page only once `OnPageReset` returns, and a native call on a form may wait for the next frame: a page
+that walks the Skyshards (variant check, 108 `GetBaseObject`; objective and alias reads of every Skyshard still to
+find) stays blank for seconds, tens of seconds in a large load order. The page therefore only reads values the sync
+computes outside the menu:
+
+- the variant check, computed on each load (`InstalledSkyshardsCheck()`: 1, -1, or 0 while not checked yet);
+- the markers the last scan left empty (`MissingMarkers()`, -1 until the first scan after a load or after the markers
+  are turned back on);
+- the hold statuses (`HoldStatuses`), computed on each load and cached with a key per hold: twice the current stage,
+  plus one, plus one if running. Skyshards sets the stage of a running hold quest to ten times the number of its
+  Skyshards found (`setQuestStage`), so each absorption changes the key and only that hold is recomputed when the page
+  opens: two native calls per hold instead of one per Skyshard. The `map`/`build` Papyrus contract checks this rule in
+  Skyshards' sources (the scripts of `Skyshards.bsa` 1.6.0 are byte-identical to those sources).
+
+A value not computed yet reads *Checking...*. The toggle only records the choice and schedules an update, which runs
+once the menu is closed (updates do not run in menu mode); the explicit *Refresh quest markers* still scans in the
+menu, its value reading *Working...* meanwhile.
+
 ### Turning the markers off
 
-*Show quest markers* off empties (`Clear()`) every marker alias added by the patch in the running hold quests, absorbed
-Skyshards included; the original Skyshards aliases are never touched. On again (or *Default*, `OnOptionDefault`), the
-sync fills at once the aliases of the Skyshards still to find, as the manual refresh does. While the markers are off,
+*Show quest markers* off empties (`Clear()`), once the menu is closed, every marker alias added by the patch in the
+running hold quests, absorbed Skyshards included; the original Skyshards aliases are never touched. On again (or
+*Default*, `OnOptionDefault`), the sync fills the aliases of the Skyshards still to find once the menu is closed, as the
+manual refresh does, and notifies the markers restored. While the markers are off,
 *Refresh quest markers* is disabled (value *Off*), a save load restores nothing and shows no "restored" notification,
 and the wrong-file warning is kept: with the wrong file, the refresh line still reads *Wrong file* and switching the
 toggle shows the wrong-file message.
