@@ -105,11 +105,14 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
 If a hold shows no marker, check in order:
 
 1. The hold's quest is tracked in the Journal.
-2. A Skyshard of that hold has been absorbed (otherwise its quest has not started).
-3. Skyshards uses its Full quest system (Configurator book, or the menu page).
-4. The installed build matches your `Skyshards.esp`: a wrong build shows a notification on load.
-5. `SkyshardsQuestMarkers.esp` is enabled and loaded after `Skyshards.esp`.
-6. In the console, `sqv DMN_SkyshardsSkyrim<Hold>`, with `<Hold>` among `Eastmarch`, `Falkreath`, `Haafingar`,
+2. *Show quest markers* is on in the menu page. Removed SkyUI after turning the markers off? Open the console and
+   type `setpqv SkyshardsQM_SyncQuest MarkersHidden 0`: the markers come back within a few seconds, or at the next
+   save load.
+3. A Skyshard of that hold has been absorbed (otherwise its quest has not started).
+4. Skyshards uses its Full quest system (Configurator book, or the menu page).
+5. The installed build matches your `Skyshards.esp`: a wrong build shows a notification on load.
+6. `SkyshardsQuestMarkers.esp` is enabled and loaded after `Skyshards.esp`.
+7. In the console, `sqv DMN_SkyshardsSkyrim<Hold>`, with `<Hold>` among `Eastmarch`, `Falkreath`, `Haafingar`,
    `Hjaalmarch`, `ThePale`, `TheReach`, `TheRift`, `Whiterun` and `Winterhold`: the aliases named after the
    Skyshards (`DMN_SkyshardWhiterun01`...) are filled for every Skyshard left.
 
