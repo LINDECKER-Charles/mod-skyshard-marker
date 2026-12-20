@@ -9,3 +9,9 @@ TestResults/
 
 # Local workspace: plugin copies, extracted archives, cloned sources, dumps
 work/
+
+# Release archives and notes built from dist/ (package --from-dist, CI)
+artifacts/
+
+# Python bytecode of the Nexus Mods publisher
+__pycache__/

@@ -1,6 +1,8 @@
 using System.IO.Compression;
+using System.Text;
 using SkyshardsQuestMarkers.Patching;
 using SkyshardsQuestMarkers.Skyshards;
+using SkyshardsQuestMarkers.Verification;
 
 namespace SkyshardsQuestMarkers.Packaging;
 
@@ -36,6 +38,45 @@ internal static class ReleasePackager
         return FileHash.Sha256(archive);
     }
 
+    /// <summary>
+    /// Files of the committed <c>dist/&lt;variante&gt;/</c> folder, to archive it without the game (CI): the folder
+    /// holds exactly the layout, every file has the bytes listed by the committed verification report, and the plugin
+    /// carries the current version. The plugin is not verified against its masters again: that needs the Skyshards
+    /// originals, which only the maintainer's machine has. <c>build</c> ran that verification before publishing the
+    /// folder and its report, and the report pins the bytes it saw.
+    /// </summary>
+    public static IReadOnlyList<ShippedFile> CommittedFiles(VariantPaths paths)
+    {
+        var modDirectory = paths.DistDirectory;
+        if (!Directory.Exists(modDirectory))
+        {
+            throw new PatcherException($"{modDirectory} absent : variante {paths.Variant.Id} jamais publiée (commande build).");
+        }
+
+        var files = ShippedFile.In(modDirectory);
+        var verified = VerificationReportWriter.ReadFiles(paths.VerificationReport).ToDictionary(f => f.RelativePath, StringComparer.Ordinal);
+        var present = files.Select(f => f.RelativePath).ToList();
+        List<string> problems =
+        [
+            .. ModLayout.Files.Except(present, StringComparer.Ordinal).Select(f => $"{f} : manquant"),
+            .. present.Except(ModLayout.Files, StringComparer.Ordinal).Select(f => $"{f} : ne fait pas partie du mod"),
+            .. files
+                .Where(f => ModLayout.Files.Contains(f.RelativePath, StringComparer.Ordinal) && verified.GetValueOrDefault(f.RelativePath) != f)
+                .Select(f => $"{f.RelativePath} : octets différents de ceux du rapport {Path.GetFileName(paths.VerificationReport)}"),
+        ];
+        if (File.Exists(paths.PatchPath) && !CarriesVersion(File.ReadAllBytes(paths.PatchPath)))
+        {
+            problems.Add($"{Workspace.PatchFileName} : description sans « {PatchSettings.VersionStamp} », plugin construit pour une autre version");
+        }
+
+        if (problems.Count > 0)
+        {
+            throw PatcherException.WithDetails($"{modDirectory} ne peut pas être archivé :", problems);
+        }
+
+        return files;
+    }
+
     /// <summary>Lists the archives in the format of <c>sha256sum</c>, so that <c>sha256sum -c</c> checks a download.</summary>
     /// <param name="archives">File names of the archives with their SHA-256.</param>
     public static string WriteChecksums(string releaseDirectory, IEnumerable<(string FileName, string Sha256)> archives)
@@ -44,6 +85,9 @@ internal static class ReleasePackager
         File.WriteAllText(path, string.Concat(archives.Select(a => $"{a.Sha256.ToLowerInvariant()}  {a.FileName}\n")));
         return path;
     }
+
+    private static bool CarriesVersion(ReadOnlySpan<byte> plugin) =>
+        plugin.IndexOf(Encoding.UTF8.GetBytes(PatchSettings.VersionStamp)) >= 0;
 
     private static byte[] Zip(IReadOnlyList<(string RelativePath, byte[] Content)> files)
     {
