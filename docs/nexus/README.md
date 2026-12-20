@@ -100,7 +100,14 @@ Puis reporter dans `release/nexus.json` : `page` (URL de la page), `modId` et, p
 `modId` (*Unique Mod ID*) et `fileId` (*File ID*) sont les identifiants de l'onglet *Advanced* du fichier
 (Manage → Files → ⋮ → Advanced) ; `modId` n'est pas le numéro de l'URL. Tant que `page`, `modId` et les `fileId` valent
 `null`, `python -m release.nexus check --version <version>` (lancé aussi par la CI, hors ligne) vérifie le reste
-(déclaration, noms, descriptions, changelog) et `publish` refuse de partir.
+(déclaration, noms, descriptions, changelog, et le texte de la page : résumé de 350 caractères au plus sur une ligne,
+BBCode de `description.bbcode` et `sticky-post.bbcode` bien formé avec les seules balises de l'éditeur, aucun `{{…}}`,
+liens `http(s)`, images `https`, fichiers `raw.githubusercontent.com` du dépôt existants) et `publish` refuse de partir.
+
+**Aperçu hors ligne** : `python -m release.nexus preview --version <version> [--out <fichier>]` écrit une page HTML
+autonome (défaut `work/nexus-preview/index.html`) : résumé, description rendue, les deux fichiers, post épinglé. Les
+images du dépôt y pointent vers `docs/images/` du checkout, donc fidèles à la branche courante. Ce n'est pas le rendu de
+Nexus : l'éditeur du site reste le dernier contrôle.
 
 ## Configuration GitHub
 

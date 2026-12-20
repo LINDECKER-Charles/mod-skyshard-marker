@@ -19,7 +19,7 @@ I would like to publish it on Nexus, crediting and linking Skyshards prominently
 
 Thanks for the mod, and for your time.
 
-LINDECKER Charles ({{AUTHOR_NEXUS_NAME}})
+LINDECKER Charles (ShirouEmiya2420)
 
 ## To WhereDeadAngelsLie
 
@@ -40,4 +40,4 @@ I would like to publish it on Nexus with a prominent credit and link to your mod
 
 Thanks for your work on the ESL patch.
 
-LINDECKER Charles ({{AUTHOR_NEXUS_NAME}})
+LINDECKER Charles (ShirouEmiya2420)
