@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/banner.png" alt="Skyshards Quest Markers : un marqueur de quête sur chaque Skyshard, sur la carte et sur la boussole" width="100%"></p>
 
-# Skyshards Quest Markers
+# <img src="docs/images/logo.png" alt="" width="48" align="top"> Skyshards Quest Markers
 
 [English](README.md) | **Français**
 
@@ -23,7 +23,8 @@ Téléchargez la version qui correspond à votre Skyshards dans les
 - Textes des énigmes et logique propre de Skyshards intacts.
 - Fonctionne sur une sauvegarde en cours : les quêtes de hold déjà lancées reçoivent leurs marqueurs quelques
   secondes après le chargement.
-- Page de menu SkyUI facultative : rafraîchissement manuel et état de chaque hold.
+- Page de menu SkyUI facultative : interrupteur pour afficher ou masquer les marqueurs, rafraîchissement manuel et état
+  de chaque hold.
 - SKSE inutile (SkyUI en a besoin, pour la page de menu facultative seulement).
 - Plugin ESL avec en-tête 1.70 : Skyrim SE 1.5.97 et 1.6.x / AE.
 
@@ -50,7 +51,9 @@ for &lt;build&gt;. Install the file that matches your Skyshards. »* Remplacez-l
 
 ## Installation
 
-1. Installez l'archive avec votre gestionnaire de mods (MO2, Vortex) ou extrayez-la dans `Data`.
+1. Installez l'archive avec votre gestionnaire de mods (MO2, Vortex) ou extrayez-la dans `Data`. MO2 et Vortex
+   ouvrent un petit installeur avec la bannière du mod et une seule option *Thanks*, cochée et verrouillée : rien à
+   choisir, il suffit de valider. Rien de son dossier `fomod/` n'arrive dans le dossier du mod.
 2. Activez `SkyshardsQuestMarkers.esp` et chargez-le **après** `Skyshards.esp`, son master. LOOT le trie ainsi.
 
 ## Quand les marqueurs apparaissent-ils ?
@@ -74,7 +77,8 @@ Avec SkyUI, la page de menu **Skyshards Quest Markers** montre la même chose, e
 
 | Entrée | Contenu |
 |---|---|
-| Refresh quest markers | Restaure les marqueurs manquants tout de suite. Sa valeur indique *Up to date*, *N missing* ou *Wrong file*. |
+| Show quest markers | Activé par défaut. Désactivé : les marqueurs quittent aussitôt les quêtes de hold en cours, et une quête de hold qui démarre plus tard perd les siens en 2 secondes environ. Réactivé : les marqueurs des Skyshards restants reviennent aussitôt, sans recharger. Enregistré dans la sauvegarde. Sans SkyUI, les marqueurs restent toujours actifs. |
+| Refresh quest markers | Restaure les marqueurs manquants tout de suite. Sa valeur indique *Up to date*, *N missing* ou *Wrong file* ; grisé (*Off*) tant que les marqueurs sont désactivés, et le chargement d'une sauvegarde n'en restaure alors aucun. |
 | Quest system | *Full* ou *Lite*, lu depuis Skyshards. |
 | Built for, Version | Le fichier Skyshards visé par cette version, et la version du patch. |
 | Hold quests | Chaque hold : *Not started*, *N to find*, *Completed*, ou *Not tracked* (arrêtée par le système Lite). |
@@ -187,7 +191,7 @@ Chaque verbe et chaque option est décrit dans [CONTRIBUTING.md](.github/CONTRIB
 | `data/riddle-review.csv` | relecture manuelle des énigmes, une entrée de l'association |
 | `docs/<variante>/` | association, contrôles de l'association et rapport de vérification de chaque version |
 | `dist/<variante>/` | le dossier de mod vérifié de chaque version |
-| `docs/images/`, `tools/visuals/` | visuels et leur générateur, `build.py`, qui les rend depuis le jeu installé ([crédits](docs/images/CREDITS.md)) |
+| `docs/images/`, `tools/visuals/` | visuels et leur générateur, `build.py`, qui les rend depuis le jeu installé et le modèle du Skyshard de Skyshards ([crédits](docs/images/CREDITS.md)) |
 | `docs/nexus/` | page Nexus, fichiers, permissions et checklist de publication |
 | `docs/TECHNICAL.fr.md` | fonctionnement du patch, pour les contributeurs ([English](docs/TECHNICAL.md)) |
 | `docs/REPORT.md` | rapport de production : environnement, décisions, résultats de vérification (en français) |

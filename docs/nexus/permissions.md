@@ -9,7 +9,7 @@ This is the maintainer's decision, not legal advice.
 - Skyshards (Deadmano): his Nexus page asks for permission for modification and asset use, and for Donation Points. His GitHub repository, plugin and scripts included, is GPL-3.0-or-later.
 - Skyshards - Tweaks and ESLed (WhereDeadAngelsLie): modification and asset use on permission; mods using its assets may not earn Donation Points; credits Deadmano. No open license is known for its plugin: the ESL file is the most exposed.
 - What this patch carries of theirs: overrides of the 9 hold-quest records (riddle texts included) and, for the ESL file, the FormIDs of the ESLed plugin. No mesh, texture or script of theirs.
-- Page art: the images of `docs/images/` are rendered by `tools/visuals/` from the user's own installation of Skyrim Special Edition and the Skyshard positions of `mapping.csv` (Deadmano's GPL data). No Skyrim, The Elder Scrolls or Bethesda logo, no third-party mod art (`docs/images/CREDITS.md`).
+- Page art: the images of `docs/images/` are rendered by `tools/visuals/` from the user's own installation of Skyrim Special Edition and the Skyshard positions of `mapping.csv` (Deadmano's GPL data). No Skyrim, The Elder Scrolls or Bethesda logo. The Skyshard is rendered from Skyshards' own GPL model and textures (Deadmano); no other mod's art (`docs/images/CREDITS.md`).
 
 ## Nexus settings (as entered on the draft page)
 

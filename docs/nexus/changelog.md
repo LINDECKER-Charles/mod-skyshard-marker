@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- New MCM option "Show quest markers" (on by default): turn the markers off and on at any time; the choice is saved with your game. Off, hold quests that start later lose their markers within about 2 seconds; on, the remaining markers come back without reloading.
+- While the markers are off, "Refresh quest markers" is greyed out and loading a save restores no marker.
+- Without SkyUI: unchanged, the markers are always on.
+- FOMOD installer for MO2 and Vortex: mod banner and a locked "Thanks" option; the installed files are unchanged.
+
 ## 1.0.0
 
 - First release.

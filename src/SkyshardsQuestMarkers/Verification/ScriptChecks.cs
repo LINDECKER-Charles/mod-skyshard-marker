@@ -3,6 +3,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using SkyshardsQuestMarkers.Papyrus;
+using SkyshardsQuestMarkers.Patching;
 using SkyshardsQuestMarkers.Plugins;
 
 namespace SkyshardsQuestMarkers.Verification;
@@ -54,8 +55,9 @@ internal static class ScriptChecks
         return new(
             Name,
             $"{ModLayout.Files.Count} fichiers exactement ; {PatchScripts.All.Count} PEX normalisés (date, utilisateur, machine), objet et parent "
-                + "de leur source ; sources identiques à src/Papyrus (CRLF, ASCII), propriétés Auto identiques à celles des PEX ; "
-                + "VMAD : propriétés = propriétés Auto, valeurs de type compatible ; licence identique à LICENSE",
+                + "de leur source ; sources identiques à src/Papyrus (CRLF, ASCII), propriétés Auto identiques à celles des PEX, "
+                + $"{PatchScripts.Sync.Name}.{PatchScripts.SyncVersionFunction}() = PatchSettings.Version ; "
+                + "VMAD : propriétés = propriétés Auto hors Hidden, valeurs de type compatible ; licence identique à LICENSE",
             failures);
     }
 
@@ -174,6 +176,13 @@ internal static class ScriptChecks
         {
             failures.Add($"{ModLayout.CompiledScript(script)} : {property} absente de {relativePath}");
         }
+
+        if (script == PatchScripts.Sync
+            && PscFile.ReturnedLiteral(Encoding.Latin1.GetString(bytes), PatchScripts.SyncVersionFunction) is var version
+            && version != PatchSettings.Version)
+        {
+            failures.Add($"{relativePath} : {PatchScripts.SyncVersionFunction}() renvoie {version ?? "autre chose qu'une chaîne littérale"} au lieu de {PatchSettings.Version} (PatchSettings.Version)");
+        }
     }
 
     /// <summary>VMAD of every quest the patch owns against the auto properties of the shipped scripts it attaches.</summary>
@@ -206,7 +215,7 @@ internal static class ScriptChecks
 
     private static void Bind(string label, IScriptEntryGetter entry, IReadOnlyList<PapyrusProperty> declared, Dictionary<FormKey, IMajorRecordGetter> records, ICollection<string> failures)
     {
-        foreach (var property in declared.Where(d => !entry.Properties.Any(p => Same(p.Name, d.Name))))
+        foreach (var property in declared.Where(d => !d.Hidden && !entry.Properties.Any(p => Same(p.Name, d.Name))))
         {
             failures.Add($"{label} : {property} sans valeur dans le VMAD");
         }
@@ -216,6 +225,12 @@ internal static class ScriptChecks
             if (declared.FirstOrDefault(d => Same(d.Name, property.Name)) is not { } match)
             {
                 failures.Add($"{label} : propriété {property.Name} absente du script compilé, ignorée par le jeu");
+                continue;
+            }
+
+            if (match.Hidden)
+            {
+                failures.Add($"{label} : propriété d'état {match} renseignée par le VMAD");
                 continue;
             }
 

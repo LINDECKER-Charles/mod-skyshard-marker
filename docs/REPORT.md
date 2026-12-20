@@ -255,7 +255,7 @@ que là.
     capitales de la même source ; texte dans les polices du jeu (`fonts_en.swf`, rasterisées depuis leurs
     contours, aucune police versionnée) ; liseré lumineux du HUD et parchemin des notes pour l'habillage.
     Projection contrôlée à chaque rendu (cellule de chaque Skyshard, hauteur médiane au-dessus du terrain ≈ 160).
-    Aucun logo, aucun fichier du jeu versionné : seuls les PNG le sont. Rendu déterministe (deux exécutions,
+    Aucun logo du jeu (logo du mod : décision 38), aucun fichier du jeu versionné : seuls les PNG le sont. Rendu déterministe (deux exécutions,
     mêmes octets). Les PNG montrent du contenu de Skyrim (ZeniMax / Bethesda) : ils ne sont pas sous GPL dans
     leur ensemble (`docs/images/CREDITS.md`).
 34. **Illustrations en attendant les captures en jeu.** Le mainteneur ne peut pas encore capturer en jeu ; la galerie
@@ -291,6 +291,46 @@ que là.
     `v1.0.0`, prérequis, permissions et crédits (`docs/nexus/permissions.md`). Identifiants reportés dans
     `release/nexus.json`. Restent au mainteneur : la déclaration d'usage d'IA générative et la réponse « contenu
     tiers » du formulaire, qui l'engagent, puis la publication.
+36. **Interrupteur « Show quest markers » (1.1.0), à la demande du mainteneur.** L'état est une variable de script de
+    `SkyshardsQM_Sync` (`markersHidden`), gardée dans la sauvegarde ; sa valeur par défaut est « affiché », donc les
+    sauvegardes 1.0.0 et les jeux sans SkyUI sont inchangés. Ce n'est pas une propriété `Auto` : ni le VMAD ni le
+    générateur ne changent. Version du MCM 1 → 2, sans `OnVersionUpdate` (la page est reconstruite à chaque
+    `OnPageReset`).
+    - Décoché : `Clear()` de tous les alias ajoutés par le patch dans les quêtes de hold en cours ; les alias d'origine
+      ne sont jamais touchés.
+    - Recoché : remplissage immédiat des alias des Skyshards restants (le chemin de Refresh), la mise à jour en attente
+      est annulée, donc pas de notification de restauration.
+    - Le moteur remplit à nouveau les alias forcés à chaque (re)démarrage de quête. Tant que l'interrupteur est coupé,
+      une `RegisterForSingleUpdate` toutes les 2 s lit un alias témoin par quête en cours (celui du premier Skyshard
+      existant) ; s'il est rempli, toute la quête est vidée. Le premier passage après un chargement vide tout.
+    - Écartés : un script d'alias sur les quêtes de hold (il irait dans leur VMAD, hors du diff alias/targets/ANAM
+      vérifié) ; une condition `GetVMQuestVariable` sur les targets (réévaluation par le moteur invérifiable hors jeu) ;
+      la relecture des 108 alias à chaque passage (trop coûteuse).
+    - Limites : une quête qui démarre interrupteur coupé montre ses marqueurs jusqu'à 2 s environ ; la boucle tourne
+      tant que l'interrupteur est coupé (un `IsRunning` par hold et une lecture d'alias par quête en cours) ; une
+      bascule pendant un passage peut laisser un alias, rattrapé au chargement suivant.
+    - Interrupteur coupé : Refresh est grisé (« Off ») et ne restaure rien ; aucune notification de restauration au
+      chargement ; l'avertissement de mauvais fichier est gardé.
+37. **Installeur FOMOD dans les archives (1.1.0), à la demande du mainteneur.** Chaque archive porte `fomod/info.xml`,
+    `fomod/ModuleConfig.xml` et `fomod/images/banner.png` (copie de `docs/images/banner.png`) : une étape, un groupe
+    `SelectAll` et un plugin `Thanks` de type `Required`, donc coché et non décochable. Les fichiers du mod passent par
+    `requiredInstallFiles` (plugin, `Scripts/`, `Source/`) : `fomod/` n'est pas installé. Les XML sont générés par
+    `FomodInstaller` depuis la version, la variante et `ModLayout`, sérialisés de façon déterministe (UTF-8 sans BOM,
+    CRLF) : les zips restent reproductibles. Écarté : des XML figés dans le dépôt, qui pourraient diverger de la
+    version et de la variante. Non vérifié dans MO2 ni Vortex hors du test du mainteneur.
+38. **Le Skyshard sur les visuels, logo du mod (1.1.0), à la demande du mainteneur.** Le cristal est rendu depuis le
+    modèle de Skyshards (Deadmano, GPL-3.0-or-later) : `Skyshard.nif` et ses textures `Skyshard_*.dds`, lus dans le
+    clone `work/skyrim-se-skyshards` (révision `286ebe7`, SHA-256 épinglés dans `tools/visuals/skyshard.py`), jamais
+    versionnés. Lecteur NIF maison (`nif.py`, format Skyrim LE BS 83, chaque bloc contrôlé contre sa taille d'en-tête)
+    et rendu logiciel numpy (`skyshard.py`) : z-buffer suréchantillonné 4x4, shaders du NIF approchés (multilayer
+    parallax, glow map, coque additive), bloom, lumière posée en mélange écran. L'emblème est le cristal surmonté du
+    `QuestTargetMarker` de `map.swf` : en héros sur la couverture et la bannière (les marqueurs de carte qu'il
+    recouvrirait sont retirés : 27 sur la couverture, 3 sur la bannière), en tête de la légende de `skyshards-map`,
+    dans la case « Skyshard » de `how-it-works`. `pipeline.png` et les illustrations sont inchangés : une scène 3D y
+    passerait pour une capture. Nouveau `docs/images/logo.png` (1024x1024) : l'emblème sur une pastille ronde sombre,
+    lisible à 64 px sur fond clair comme sombre. Rendu déterministe. Les rendus du Skyshard suivent la GPL de
+    Deadmano (`docs/images/CREDITS.md`). L'en-tête d'export du NIF (`tgreco`, `PE Static Art`) laisse penser que le
+    mesh dérive d'un asset Bethesda : non vérifié.
 
 ## Mapping objectifs ↔ Skyshards
 

@@ -113,11 +113,60 @@ pas pour faire tourner le mod.
   d'objectif). Il s'exécute 5 s après le démarrage de la quête et 5 s après chaque chargement de sauvegarde
   (`OnPlayerLoadGame` dans `SkyshardsQM_PlayerAlias` l'appelle), puis, pour chaque quête de hold en cours, remplit
   l'alias de marqueur vide de chaque Skyshard dont l'objectif n'est pas complété. Il vérifie aussi qu'il correspond au
-  `Skyshards.esp` installé ; sinon il ne fait rien et affiche la notification.
-- **`SkyshardsQM_Config`**. La page de menu SkyUI : un rafraîchissement manuel, le système de quêtes (lu dans le global
-  `DMN_SkyshardsQuestSystem`, 1 = Full), la version construite et celle du patch, et un état par hold (*Not started*,
-  *N to find*, *Completed*, *Not tracked* quand Skyshards a arrêté la quête avec son système Lite, stage 500). Sans
-  SkyUI le script ne se lie pas, et la synchro fonctionne quand même.
+  `Skyshards.esp` installé ; sinon il ne fait rien et affiche la notification. Il porte aussi le choix
+  marche/arrêt du MCM (`MarkersHidden`, gardé dans la sauvegarde, activé par défaut ; voir plus bas).
+- **`SkyshardsQM_Config`**. La page de menu SkyUI : l'interrupteur *Show quest markers*, un rafraîchissement manuel, le
+  système de quêtes (lu dans le global `DMN_SkyshardsQuestSystem`, 1 = Full), la version construite et celle du patch,
+  et un état par hold (*Not started*, *N to find*, *Completed*, *Not tracked* quand Skyshards a arrêté la quête avec son
+  système Lite, stage 500). Sans SkyUI le script ne se lie pas, les marqueurs restent actifs et la synchro fonctionne
+  quand même.
+
+### Désactiver les marqueurs
+
+*Show quest markers* décoché vide (`Clear()`) tous les alias de marqueur ajoutés par le patch dans les quêtes de hold
+en cours, Skyshards absorbés compris ; les alias d'origine de Skyshards ne sont jamais touchés. Recoché (ou *Default*,
+`OnOptionDefault`), la synchro remplit aussitôt les alias des Skyshards encore à trouver, comme le rafraîchissement
+manuel. Tant que les marqueurs sont désactivés, *Refresh quest markers* est grisé (valeur *Off*), un chargement de
+sauvegarde ne restaure rien et n'affiche pas la notification de restauration ; l'avertissement de mauvais fichier
+reste : avec le mauvais fichier, la ligne de rafraîchissement affiche toujours *Wrong file* et basculer l'interrupteur
+affiche le message de mauvais fichier.
+
+Le moteur remplit à nouveau tous les alias forcés à chaque (re)démarrage d'une quête de hold : premier Skyshard absorbé
+dans une hold, ou retour de Skyshards de Lite à Full. Aucun événement Papyrus ne signale le démarrage d'une quête à une
+autre quête, et un script sur un alias des quêtes de hold modifierait leur VMAD, hors du diff alias/targets/`ANAM` que
+la vérification autorise. Donc, tant que les marqueurs sont désactivés, une mise à jour unique interroge les quêtes de
+hold toutes les 2 s (et 5 s après un chargement). Pour chaque quête en cours, elle lit les alias de ses deux premiers
+Skyshards existants (deux, pour qu'une référence que le moteur ne peut pas remplir, supprimée par un autre mod, ne
+masque pas un redémarrage). Un démarrage les remplit tous, Skyshards désactivés compris, et le vidage les vide tous ;
+si l'un est rempli, tous les alias de marqueur de la quête sont vidés. Coût par passage : un `IsRunning` par hold,
+`IsCompleted`/`GetStageDone(500)` pour les quêtes arrêtées, au plus deux lectures d'alias par quête en cours.
+Conséquence : une quête de hold qui démarre marqueurs désactivés montre ses marqueurs jusqu'à 2 s environ. Le premier
+passage après chaque chargement vide tous les alias de marqueur des quêtes en cours, quoi qu'indiquent les alias
+témoins : un alias manqué par un passage (interrupteur basculé pendant un passage, désactivé alors que le mauvais
+fichier était installé) est rattrapé au plus tard au chargement suivant.
+
+La boucle n'est pas réarmée une fois les marqueurs réactivés, ni quand plus aucune quête de hold ne peut démarrer :
+toutes complétées avec tous leurs Skyshards absorbés (le stage 500, *Not tracked*, compte comme redémarrable, puisque
+Skyshards relance la quête au retour en Full). Un chargement refait le contrôle.
+
+L'état est relu avant chaque `Clear()` et `ForceRefTo()`, car les appels natifs rendent la main et le joueur peut
+basculer entre-temps ; un rafraîchissement ne compte, et ne notifie, que les alias qu'il a réellement remplis.
+
+**État gardé dans la sauvegarde.** Le choix est `MarkersHidden`, une propriété auto `Bool` déclarée `Hidden` : jamais
+renseignée par le plugin (la vérification échoue si le VMAD renseigne une propriété `Hidden`), fausse (marqueurs
+affichés) par défaut, donc les sauvegardes 1.0.0 et les jeux sans SkyUI gardent leurs marqueurs. Comme c'est une
+propriété, elle se remet à zéro depuis la console quand les marqueurs ont été désactivés puis SkyUI retiré :
+`setpqv SkyshardsQM_SyncQuest MarkersHidden 0` (les marqueurs reviennent en 2 s environ, ou au chargement suivant,
+avec la notification de restauration). Le MCM n'a pas besoin d'`OnVersionUpdate` : la version du menu passe de 1 à 2, la page est reconstruite
+à chaque ouverture.
+
+**Propriétés figées dans la sauvegarde.** Une sauvegarde garde les valeurs de propriétés que le script a reçues à sa
+première installation ; un plugin plus récent ne les change pas. Le VMAD du script de synchro ne contient donc que des
+valeurs stables d'une release à l'autre pour une variante (quêtes, Skyshards, AliasID, index d'objectif, `BuiltFor`).
+La version est une chaîne littérale renvoyée par `Version()`, que la vérification compare à `PatchSettings.Version` (la
+1.0.0 avait une propriété `ModVersion` : une sauvegarde 1.0.0 affichait « 1.0.0 » après une mise à jour). Limite
+connue : passer une sauvegarde existante à l'autre variante garde les tableaux de la première, et la synchro reste
+inactive (« mauvais fichier ») sur cette sauvegarde.
 
 Le compilateur Papyrus n'est pas déterministe : `build` réutilise donc les `.pex` déjà présents dans `dist/` tant que les
 `.psc` livrés sont identiques à `src/Papyrus/`, et normalise les scripts compilés (ni date, ni utilisateur, ni nom de
@@ -138,7 +187,8 @@ machine). Compiler demande le compilateur du Creation Kit et ne se fait qu'aprè
   associé, aucune ailleurs ;
 - quêtes ajoutées (drapeaux, alias joueur, scripts attendus, tableaux de synchro égaux à l'association) ;
 - scripts : exactement les fichiers attendus, `.pex` normalisés, `.psc` identiques à `src/Papyrus`, propriétés VMAD
-  égales aux propriétés `Auto`.
+  égales aux propriétés `Auto` hors propriétés `Hidden` (jamais dans le VMAD), `SkyshardsQM_Sync.Version()` égal à
+  `PatchSettings.Version`.
 
 Les tests unitaires (`tests/SkyshardsQuestMarkers.Tests/`, xUnit) utilisent des plugins synthétiques et n'ont besoin
 d'aucune donnée du jeu.
@@ -169,7 +219,7 @@ par variante : exactement les fichiers de `ModLayout`, des octets égaux à la t
 le flag ESL, les masters exactement `Skyrim.esm`, `Skyshards.esp` dans cet ordre, un `verification.md` de la bonne
 variante qui affiche un résultat N/N sans section d'échecs, avec la base « fichier de la release » et le SHA-256 de la
 release Nexus de Skyshards de cette variante, et le mapping : les marqueurs du plugin commité (target de chaque
-objectif, alias forcé, ref) doivent être exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`. Les deux écrivent des zips reproductibles (horodatage fixe).
+objectif, alias forcé, ref) doivent être exactement ceux des 108 lignes de `docs/<variante>/mapping.csv`. Les deux écrivent des zips reproductibles (horodatage fixe), terminés par un installeur FOMOD généré par `FomodInstaller` (`fomod/info.xml`, `fomod/ModuleConfig.xml`, `fomod/images/banner.png` copié de `docs/images/banner.png`) : une étape, une option « Thanks » dans un groupe `SelectAll` (plugin de type `Required`, cochée et verrouillée), et `requiredInstallFiles` qui installe exactement les fichiers de `ModLayout` ; `fomod/` lui-même n'est jamais installé. Version et variante viennent du code.
 Conséquence pour une nouvelle version : changer `PatchSettings.Version`, relancer `build` (et `verify`) en local,
 recommiter `dist/` **et** `docs/<variante>/` (rapport de vérification **et** `mapping.csv`), puis ajouter ou dater la section de `.github/CHANGELOG.md` ; sinon la
 pull request échoue.

@@ -1,4 +1,5 @@
 using SkyshardsQuestMarkers.Papyrus;
+using SkyshardsQuestMarkers.Patching;
 
 namespace SkyshardsQuestMarkers.Tests.Papyrus;
 
@@ -68,9 +69,10 @@ public sealed class PapyrusFilesTests
                 PatchScripts.SyncProperties.HoldQuests, PatchScripts.SyncProperties.HoldNames, PatchScripts.SyncProperties.Shards,
                 PatchScripts.SyncProperties.ShardHolds, PatchScripts.SyncProperties.AliasIds, PatchScripts.SyncProperties.ObjectiveIndexes,
                 PatchScripts.SyncProperties.SkyshardBase, PatchScripts.SyncProperties.QuestSystem, PatchScripts.SyncProperties.BuiltFor,
-                PatchScripts.SyncProperties.ModVersion,
+                PatchScripts.SyncProperties.MarkersHidden,
             ],
             sync.AutoProperties.Select(p => p.Name));
+        Assert.Equal([PatchScripts.SyncProperties.MarkersHidden], sync.AutoProperties.Where(p => p.Hidden).Select(p => p.Name));
         Assert.Equal((PatchScripts.PlayerAlias.Name, PatchScripts.PlayerAlias.Parent), (alias.Name, alias.Parent));
         Assert.Empty(alias.AutoProperties);
         Assert.Equal((PatchScripts.Config.Name, PatchScripts.Config.Parent), (config.Name, config.Parent));
@@ -99,6 +101,52 @@ public sealed class PapyrusFilesTests
 
         Assert.Equal(("Sample", "Quest"), (source.Name, source.Parent));
         Assert.Equal([new PapyrusProperty("Kept", "Int"), new PapyrusProperty("Values", "Float[]")], source.AutoProperties);
+    }
+
+    [Fact]
+    public void ReadsHiddenAutoProperties()
+    {
+        var source = PscFile.Parse("Scriptname Sample extends Quest\nBool Property State Auto Hidden\nInt Property Bound Auto\n");
+
+        Assert.Equal([new PapyrusProperty("State", "Bool", Hidden: true), new PapyrusProperty("Bound", "Int")], source.AutoProperties);
+    }
+
+    [Fact]
+    public void HiddenFlagRoundTripsThroughTheCompiledFile()
+    {
+        PapyrusProperty[] properties = [new("State", "Bool", Hidden: true), new("Bound", "Int")];
+
+        var compiled = PexFile.Read(PexBuilder.Build("Sample", "Quest", properties));
+
+        Assert.Equal(properties, compiled.Object.AutoProperties);
+        Assert.False(properties[0].Matches(properties[0] with { Hidden = false }));
+    }
+
+    [Fact]
+    public void ReadsTheLiteralReturnedByAStringFunction()
+    {
+        const string Text = """
+            Scriptname Sample extends Quest
+            ; String Function Commented()
+            String Function Version()
+            	Return "2.3.4" ; trailing comment
+            EndFunction
+            String Function Computed()
+            	Return "a" + "b"
+            EndFunction
+            """;
+
+        Assert.Equal("2.3.4", PscFile.ReturnedLiteral(Text, "Version"));
+        Assert.Null(PscFile.ReturnedLiteral(Text, "Computed"));
+        Assert.Null(PscFile.ReturnedLiteral(Text, "Commented"));
+    }
+
+    [Fact]
+    public void ShippedSyncScriptReturnsThePatchVersion()
+    {
+        var sources = ScriptSources.Of(Workspace.Locate());
+
+        Assert.Equal(PatchSettings.Version, PscFile.ReturnedLiteral(File.ReadAllText(sources.PathOf(PatchScripts.Sync)), PatchScripts.SyncVersionFunction));
     }
 
     [Fact]
