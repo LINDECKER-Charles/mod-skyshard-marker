@@ -127,7 +127,10 @@ while the markers are off, a single update polls the hold quests every 2 s (and 
 running one it reads the alias of its first existing Skyshard. A quest start fills all of them, disabled Skyshards
 included, and the clear empties all of them, so that one alias tells whether the quest restarted; if it is filled,
 every marker alias of the quest is emptied. Cost per poll: one `IsRunning` per hold and one alias read per running
-hold. Consequence: a hold quest that starts while the markers are off shows its markers for up to about 2 s.
+hold. Consequence: a hold quest that starts while the markers are off shows its markers for up to about 2 s. The first
+pass after each save load empties every marker alias of the running hold quests, whatever its sentinel says: an alias a
+pass missed (toggle switched during a pass, toggle turned off while the wrong file was installed, sentinel that the
+engine could not fill) is caught at the next load at the latest.
 
 The flag is read again before each `Clear()` and `ForceRefTo()`, because native calls yield and the player may switch
 in between. The MCM state needs no `OnVersionUpdate`: the menu version went from 1 to 2, the choice lives in the sync

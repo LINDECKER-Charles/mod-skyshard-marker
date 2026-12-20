@@ -137,7 +137,10 @@ quêtes de hold toutes les 2 s (et 5 s après un chargement) : pour chaque quêt
 Skyshard existant. Un démarrage les remplit tous, Skyshards désactivés compris, et le vidage les vide tous : cet alias
 suffit à dire si la quête a redémarré ; s'il est rempli, tous les alias de marqueur de la quête sont vidés. Coût par
 passage : un `IsRunning` par hold et une lecture d'alias par hold en cours. Conséquence : une quête de hold qui démarre
-marqueurs désactivés montre ses marqueurs jusqu'à 2 s environ.
+marqueurs désactivés montre ses marqueurs jusqu'à 2 s environ. Le premier passage après chaque chargement vide tous les
+alias de marqueur des quêtes en cours, quoi qu'indique l'alias témoin : un alias manqué par un passage (interrupteur
+basculé pendant un passage, désactivé alors que le mauvais fichier était installé, alias témoin que le moteur n'a pas pu
+remplir) est rattrapé au plus tard au chargement suivant.
 
 L'état est relu avant chaque `Clear()` et `ForceRefTo()`, car les appels natifs rendent la main et le joueur peut
 basculer entre-temps. L'état du MCM ne demande pas d'`OnVersionUpdate` : la version du menu passe de 1 à 2, le choix vit
