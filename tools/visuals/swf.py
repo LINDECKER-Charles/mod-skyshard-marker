@@ -555,6 +555,17 @@ def render(movie, cid, height, frame=0, cx=CxForm(), pad=0.08):
     return composite(draw, size, m), (m.tx, m.ty)
 
 
+def render_at(movie, cid, px_per_px, frame=0, matrix=Matrix(), cx=CxForm(), pad=2):
+    """RGBA image of a character at a fixed scale (output px per movie px), placed by `matrix` (twips), and the
+    pixel position of the parent's origin in it: a piece keeps the size the movie gives it."""
+    draw = flatten(movie, cid, frame, matrix, cx)
+    x0, y0, x1, y1 = bounds(draw)
+    s = px_per_px / TWIPS
+    size = (math.ceil((x1 - x0) * s) + 2 * pad, math.ceil((y1 - y0) * s) + 2 * pad)
+    m = Matrix.scale(s, pad - x0 * s, pad - y0 * s)
+    return composite(draw, size, m), (m.tx, m.ty)
+
+
 def text_mask(font, text, size_px, tracking=0.0):
     """L-mode coverage of one line of text in a SWF font, and its baseline y. Missing glyphs are an error."""
     missing = sorted({ch for ch in text if ch not in font.glyphs})

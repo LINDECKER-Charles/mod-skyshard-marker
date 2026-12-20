@@ -23,6 +23,8 @@ CELL = 4096.0
 ARCHIVE_PATTERNS = [
     r"^textures/terrain/tamriel/tamriel\.(16|8)\.-?\d+\.-?\d+\.dds$",  # terrain LOD colour, two levels
     r"^interface/(map|fonts_en)\.swf$",  # quest marker and hold emblems of the world map, UI and book fonts
+    r"^interface/(hudmenu|quest_journal)\.swf$",  # compass and HUD messages; journal frame (illustrations)
+    r"^interface/translate_english\.txt$",  # English labels of the menus ($QUESTS, $Local Map...)
     r"^interface/exported/hudmenu_i2e2\.dds$",  # glow line of the quest notifications
     r"^textures/clutter/books/largenote01\.dds$",  # parchment of the notes
 ]
@@ -54,6 +56,23 @@ class Game:
     @cached_property
     def map_swf(self):
         return swf.Movie(self.root / "interface/map.swf")
+
+    @cached_property
+    def hud_swf(self):
+        return swf.Movie(self.root / "interface/hudmenu.swf")
+
+    @cached_property
+    def journal_swf(self):
+        return swf.Movie(self.root / "interface/quest_journal.swf")
+
+    @cached_property
+    def translations(self):
+        """$KEY -> English text, as the interface movies resolve their labels."""
+        lines = (self.root / "interface/translate_english.txt").read_text(encoding="utf-16").splitlines()
+        return dict(ln.split("\t", 1) for ln in lines if ln.startswith("$") and "\t" in ln)
+
+    def tr(self, key):
+        return self.translations[key]
 
     @cached_property
     def fonts(self):
