@@ -331,6 +331,21 @@ que là.
     lisible à 64 px sur fond clair comme sombre. Rendu déterministe. Les rendus du Skyshard suivent la GPL de
     Deadmano (`docs/images/CREDITS.md`). L'en-tête d'export du NIF (`tgreco`, `PE Static Art`) laisse penser que le
     mesh dérive d'un asset Bethesda : non vérifié.
+39. **Page MCM sans calcul (1.1.1), sur retour de test du mainteneur.** La page restait vide 30 à 40 s à la première
+    ouverture, environ 5 s ensuite : SkyUI n'affiche la page qu'au retour d'`OnPageReset`, qui appelait le contrôle de
+    variante (108 `GetBaseObject`), un scan des alias (`Scan(False)`) et un décompte d'objectifs par hold, soit plusieurs
+    centaines d'appels natifs, chacun pouvant attendre une frame. La page ne lit plus que des valeurs calculées hors
+    menu : contrôle de variante et états des holds à chaque chargement, résultat du dernier scan. Le cache des états de
+    hold a une clé par hold (stage courant et état d'exécution) : Skyshards règle le stage d'une quête de hold en cours
+    sur dix fois ses Skyshards trouvés, donc chaque absorption invalide la hold concernée, recalculée seule à
+    l'ouverture. Règle ajoutée au contrat Papyrus ; les scripts de `Skyshards.bsa` 1.6.0 installés dans MO2 sont
+    identiques octet pour octet à ceux du clone (`286ebe7`), le mod ESLed ne remplaçant que l'`.esp`. Valeur pas encore
+    calculée : *Checking...*. L'interrupteur n'écrit que le choix et programme une mise à jour, exécutée à la fermeture
+    du menu (pas de mise à jour en mode menu) ; réactiver affiche donc la notification de restauration. Écartés : un
+    remplissage asynchrone de la page (`SetTextOptionValue` après coup), qui écrirait dans la page d'un autre mod si le
+    joueur en change entre-temps ; les compteurs globaux de Skyshards par hold, qui demanderaient de nouvelles
+    propriétés VMAD, que les sauvegardes existantes ne recevraient pas. Variables de script uniquement : rien ne change
+    dans le plugin hors la version du patch. Temps d'ouverture non mesurable hors jeu : à confirmer par le mainteneur.
 
 ## Mapping objectifs ↔ Skyshards
 
