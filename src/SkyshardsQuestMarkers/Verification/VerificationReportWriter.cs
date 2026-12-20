@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using SkyshardsQuestMarkers.Patching;
 
 namespace SkyshardsQuestMarkers.Verification;
@@ -10,8 +11,10 @@ namespace SkyshardsQuestMarkers.Verification;
 internal sealed record ReportContext(string ModDirectory, string BaseSha256, bool IsReleaseBase, string HeaderProvenance, PatchSettings Settings);
 
 /// <summary>Markdown report of a verification run; deterministic (no timestamp) so that it can be versioned.</summary>
-internal static class VerificationReportWriter
+internal static partial class VerificationReportWriter
 {
+    private const string FilesHeading = "## Fichiers";
+
     public static void Write(string path, VerificationReport report, ReportContext context)
     {
         var variant = context.Settings.Variant;
@@ -69,7 +72,7 @@ internal static class VerificationReportWriter
         lines.AddRange(
         [
             string.Empty,
-            "## Fichiers",
+            FilesHeading,
             string.Empty,
             "| Fichier | Octets | SHA-256 |",
             "|---|---:|---|",
@@ -78,6 +81,38 @@ internal static class VerificationReportWriter
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, string.Join('\n', lines) + "\n");
+    }
+
+    /// <summary>
+    /// Files table of a report written by <see cref="Write"/>: the bytes the verification saw, which a committed
+    /// <c>dist/</c> folder must still hold.
+    /// </summary>
+    public static IReadOnlyList<ShippedFile> ReadFiles(string path)
+    {
+        if (!File.Exists(path))
+        {
+            throw new PatcherException($"{path} absent : rapport de vérification introuvable.");
+        }
+
+        List<ShippedFile> files =
+        [
+            .. File.ReadLines(path)
+                .SkipWhile(line => line != FilesHeading)
+                .Skip(1)
+                .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
+                .Select(line => FileRow().Match(line))
+                .Where(match => match.Success)
+                .Select(match => new ShippedFile(
+                    match.Groups["path"].Value,
+                    long.Parse(match.Groups["size"].Value, CultureInfo.InvariantCulture),
+                    match.Groups["sha256"].Value)),
+        ];
+        if (files.Count == 0 || files.DistinctBy(f => f.RelativePath, StringComparer.Ordinal).Count() != files.Count)
+        {
+            throw new PatcherException($"{path} : table « {FilesHeading[3..]} » absente ou illisible.");
+        }
+
+        return files;
     }
 
     /// <summary>Contiguous IDs collapsed into ranges: <c>0–11</c>, <c>0–3, 7</c>.</summary>
@@ -101,4 +136,8 @@ internal static class VerificationReportWriter
     private static string Value(uint? value) => value is { } v ? $"{v}" : "—";
 
     private static string Cell(string text) => text.Replace("|", "\\|", StringComparison.Ordinal).ReplaceLineEndings(" ");
+
+    /// <summary>A row of the files table: paths never hold <c>`</c> nor <c>|</c>.</summary>
+    [GeneratedRegex(@"^\| `(?<path>[^`|]+)` \| (?<size>[0-9]+) \| `(?<sha256>[0-9A-F]{64})` \|$")]
+    private static partial Regex FileRow();
 }
