@@ -13,6 +13,9 @@ Scriptname SkyshardsQM_Config extends SKI_ConfigBase
 ; Optional: without SkyUI this script does not bind, the markers stay on and SkyshardsQM_Sync still restores them on
 ; each load. OnInit is left to SKI_ConfigBase, which registers the menu. The on/off choice lives in SkyshardsQM_Sync,
 ; on by default: no menu version update is needed for saves made with version 1 of this page.
+;
+; SkyUI shows the page only once OnPageReset returns, and native calls on forms may each wait for the next frame: the
+; page only reads the values SkyshardsQM_Sync computes outside the menu, and never walks the Skyshards itself.
 
 SkyshardsQM_Sync Property Sync Auto
 
@@ -32,7 +35,7 @@ Event OnPageReset(String a_page)
 	AddHeaderOption("Quest markers")
 	Bool shown = Sync.MarkersShown()
 	showOption = AddToggleOption("Show quest markers", shown)
-	If shown || !Sync.IsBuiltForInstalledSkyshards()
+	If shown || Sync.InstalledSkyshardsCheck() < 0
 		refreshOption = AddTextOption("Refresh quest markers", MarkersStateLabel())
 	Else
 		refreshOption = AddTextOption("Refresh quest markers", "Off", OPTION_FLAG_DISABLED)
@@ -45,16 +48,18 @@ Event OnPageReset(String a_page)
 
 	SetCursorPosition(1)
 	AddHeaderOption("Hold quests")
+	String[] names = Sync.HoldNames
+	String[] statuses = Sync.HoldStatuses(False)
 	Int i = 0
-	While i < Sync.HoldNames.Length
-		AddTextOption(Sync.HoldNames[i], Sync.HoldStatus(i), OPTION_FLAG_DISABLED)
+	While i < names.Length && i < statuses.Length
+		AddTextOption(names[i], statuses[i], OPTION_FLAG_DISABLED)
 		i += 1
 	EndWhile
 EndEvent
 
 Event OnOptionHighlight(Int a_option)
 	If a_option == showOption
-		SetInfoText("Shows a map and compass marker on each Skyshard still to find in the started hold quests. Turn it off to search with the riddles alone. Saved with your game.")
+		SetInfoText("Shows a map and compass marker on each Skyshard still to find in the started hold quests. Turn it off to search with the riddles alone. Applied when you close the menu, and saved with your game.")
 	ElseIf a_option == refreshOption
 		SetInfoText("Adds the missing markers to the hold quests already started in this save, for example after installing Skyshards Quest Markers mid-playthrough. This also runs on its own a few seconds after a save is loaded.")
 	EndIf
@@ -70,7 +75,6 @@ Event OnOptionSelect(Int a_option)
 	If a_option == showOption
 		Bool show = !Sync.MarkersShown()
 		SetToggleOptionValue(showOption, show)
-		SetTextOptionValue(refreshOption, "Working...")
 		If Sync.ShowMarkers(show) < 0
 			ShowMessage(WrongFileMessage(), False, "OK")
 		EndIf
@@ -83,12 +87,15 @@ Event OnOptionSelect(Int a_option)
 EndEvent
 
 String Function MarkersStateLabel()
-	If !Sync.IsBuiltForInstalledSkyshards()
+	Int check = Sync.InstalledSkyshardsCheck()
+	If check < 0
 		Return "Wrong file"
 	EndIf
 
 	Int missing = Sync.MissingMarkers()
-	If missing == 0
+	If check == 0 || missing < 0
+		Return Sync.PendingLabel()
+	ElseIf missing == 0
 		Return "Up to date"
 	EndIf
 	Return "" + missing + " missing"
