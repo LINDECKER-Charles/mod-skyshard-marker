@@ -345,7 +345,8 @@ que là.
     remplissage asynchrone de la page (`SetTextOptionValue` après coup), qui écrirait dans la page d'un autre mod si le
     joueur en change entre-temps ; les compteurs globaux de Skyshards par hold, qui demanderaient de nouvelles
     propriétés VMAD, que les sauvegardes existantes ne recevraient pas. Variables de script uniquement : rien ne change
-    dans le plugin hors la version du patch. Temps d'ouverture non mesurable hors jeu : à confirmer par le mainteneur.
+    dans le plugin hors la version du patch. Confirmé en jeu par le mainteneur : la page s'affiche désormais
+    rapidement.
 
 ## Mapping objectifs ↔ Skyshards
 
@@ -448,8 +449,8 @@ Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dan
 
 | Archive | SHA-256 |
 |---|---|
-| `SkyshardsQuestMarkers-1.1.0-esl.zip` | `8a5bd705ce00422e5aa72b15289426a45ba986552ee3650d42cf5ddfdef70e52` |
-| `SkyshardsQuestMarkers-1.1.0-original.zip` | `54708907ba6e42bfbcea82e15ae6feb6d2451acae915f7e28d806554c7230532` |
+| `SkyshardsQuestMarkers-1.1.1-esl.zip` | `16b6be377098c1153e5f2b1c2511ffd9d6fb37d097ddd985aeb758431e97734e` |
+| `SkyshardsQuestMarkers-1.1.1-original.zip` | `46d523ba89fe99502d96880fd20c0cd65be65d503f02aeb90b989eb3ff9bdf09` |
 
 Chaque archive porte aussi l'installeur FOMOD (`fomod/`, décision 37).
 
