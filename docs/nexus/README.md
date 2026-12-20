@@ -1,6 +1,7 @@
 # Publication sur Nexus Mods
 
-Page du mod : à créer (jeu **Skyrim Special Edition**, domaine `skyrimspecialedition`, catégorie *Patches*). Ce fichier
+Page du mod : <https://www.nexusmods.com/skyrimspecialedition/mods/204115>, **brouillon non publié** créé le 2026-12-20
+(jeu **Skyrim Special Edition**, domaine `skyrimspecialedition`, catégorie *Patches*). Ce fichier
 garde ce qui va dans chaque champ du formulaire, et dit comment les versions suivantes partent d'elles-mêmes. Tout le
 texte destiné aux joueurs est dans ce dossier. L'ordre des étapes est dans `publication-checklist.md`.
 
@@ -27,16 +28,15 @@ sur Nexus. Le **premier** envoi se fait à la main, avec ces mêmes fichiers (ja
 | `changelog.md` / `../../.github/CHANGELOG.md` | *Changelogs* (section de la version) |
 | `sticky-post.bbcode` | Post épinglé de l'onglet *Posts* |
 | `screenshots.md`, `../images/*.png` | *Images* (1920 × 1080, 16:9) |
-| `outreach.md` | Messages de demande de permission (hors formulaire) |
 
 ## Avant de publier
 
 1. **Dépôt GitHub public** et poussé : la description affiche son image par l'URL
    `raw.githubusercontent.com/LINDECKER-Charles/mod-skyshard-marker/main/docs/images/nexus-cover.png` et renvoie vers le
    dépôt.
-2. **Permissions** : réponses de Deadmano (Skyshards) et de WhereDeadAngelsLie (Tweaks and ESLed) reçues. Les visuels
-   sont rendus depuis les fichiers du jeu et ne contiennent aucun art de mod tiers (`docs/images/CREDITS.md`). Renseigner les `{{PERMISSION_STATUS_*}}` de
-   `permissions.md`. Aucun fichier n'est envoyé avant.
+2. **Permissions** : publication sans demande préalable aux auteurs, sur la base de la GPL de Skyshards
+   (`permissions.md`, décision du 2026-12-20). Les visuels sont rendus depuis les fichiers du jeu et ne contiennent
+   aucun art de mod tiers (`docs/images/CREDITS.md`).
 3. **Release GitHub** : `PatchSettings.Version` arrivée sur `main`, sans tag existant, avec sa section **datée** dans
    `.github/CHANGELOG.md` (pas `Unreleased`) → la CI publie `v<version>` avec
    `SkyshardsQuestMarkers-<version>-esl.zip`, `SkyshardsQuestMarkers-<version>-original.zip`, `SHA256SUMS.txt` et
@@ -144,9 +144,10 @@ chaque push d'une version publiée échoue (`publish` refuse un `modId` ou un `f
 
 ## Ce qui reste manuel
 
-- Demandes de permission et réponses ; renseigner les `{{PERMISSION_STATUS_*}}` et `{{AUTHOR_NEXUS_NAME}}`.
+- Réponse aux auteurs de Skyshards et de Tweaks and ESLed s'ils demandent un changement ou un retrait.
 - Tests en jeu et captures.
-- Création de la page, **premier envoi** des deux fichiers, report des ids dans `release/nexus.json`.
+- Création de la page, **premier envoi** des deux fichiers, report des ids dans `release/nexus.json` : faits sur le
+  brouillon (mod 204115, fichiers `esl` 8650947 et `original` 8650950) ; reste la publication de la page.
 - Environnement `nexus-mods`, secret `NEXUS_API_KEY`, variable `NEXUS_PUBLISH=true`.
 - Description de la page, résumé, images, requirements, post épinglé : non gérés par la CI, seuls les fichiers et leur
   changelog suivent les versions. Les mettre à jour à la main quand ils changent.
