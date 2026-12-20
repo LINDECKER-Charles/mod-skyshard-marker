@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Visuals: the Skyshard, rendered from Skyshards' own model, now headlines the cover, the banner, the map legend and the diagram; new mod logo (`docs/images/logo.png`).
 - While the markers are off, "Refresh quest markers" is disabled and reads "Off", and loading a save restores no marker.
 
 ## [1.0.0] - 2026-12-20
