@@ -222,7 +222,8 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
     private IReadOnlyList<ShippedFile> CommittedFiles(VariantPaths paths)
     {
         var files = ReleasePackager.CommittedFiles(paths);
-        Log.Ok($"{Relative(paths.DistDirectory)} : {files.Count} fichiers, octets de {Relative(paths.VerificationReport)}, version {PatchSettings.Version}");
+        Log.Ok($"{Relative(paths.DistDirectory)} : {files.Count} fichiers, octets et résultat de {Relative(paths.VerificationReport)}, "
+            + $"version {PatchSettings.Version}, HEDR {HeaderVersionOption.Classic.ToString("0.00", CultureInfo.InvariantCulture)}, ESL, masters, marqueurs de {Relative(paths.MappingCsv)}");
         return files;
     }
 

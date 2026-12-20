@@ -24,12 +24,12 @@ internal sealed record QuestRecordChanges(
 /// </summary>
 internal static class QuestRecordDiff
 {
-    private const string Objective = "QOBJ";
-    private const string Target = "QSTA";
-    private const string NextAliasId = "ANAM";
-    private const string ReferenceAlias = "ALST";
-    private const string LocationAlias = "ALLS";
-    private const string AliasEnd = "ALED";
+    public const string Objective = "QOBJ";
+    public const string Target = "QSTA";
+    public const string NextAliasId = "ANAM";
+    public const string ReferenceAlias = "ALST";
+    public const string LocationAlias = "ALLS";
+    public const string AliasEnd = "ALED";
 
     public static QuestRecordChanges Compare(RawRecord original, RawRecord patched)
     {
