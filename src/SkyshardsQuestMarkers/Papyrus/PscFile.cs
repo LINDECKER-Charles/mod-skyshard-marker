@@ -20,7 +20,21 @@ internal sealed partial record PscFile(string Name, string? Parent, IReadOnlyLis
         return new PscFile(
             header.Groups["name"].Value,
             header.Groups["parent"].Success ? header.Groups["parent"].Value : null,
-            [.. AutoProperty().Matches(code).Select(m => new PapyrusProperty(m.Groups["name"].Value, m.Groups["type"].Value))]);
+            [.. AutoProperty().Matches(code).Select(m => new PapyrusProperty(m.Groups["name"].Value, m.Groups["type"].Value, m.Groups["hidden"].Success))]);
+    }
+
+    /// <summary>
+    /// String literal returned by <c>String Function <paramref name="function"/>()</c> when its body is that single
+    /// <c>Return "..."</c>; null otherwise.
+    /// </summary>
+    public static string? ReturnedLiteral(string text, string function)
+    {
+        var code = CommentsOrStrings().Replace(text, m => m.Groups["string"].Success ? m.Value : string.Empty);
+        var match = Regex.Match(
+            code,
+            $@"^[ \t]*String[ \t]+Function[ \t]+{Regex.Escape(function)}[ \t]*\([ \t]*\)[ \t]*\r?\n[ \t]*Return[ \t]+""(?<value>[^""\\\r\n]*)""[ \t]*\r?\n[ \t]*EndFunction\b",
+            RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        return match.Success ? match.Groups["value"].Value : null;
     }
 
     /// <summary>String literals (kept: they may hold <c>;</c> or braces), block, doc and line comments (dropped).</summary>
@@ -30,6 +44,6 @@ internal sealed partial record PscFile(string Name, string? Parent, IReadOnlyLis
     [GeneratedRegex(@"^[ \t]*Scriptname[ \t]+(?<name>\w+)(?:[ \t]+extends[ \t]+(?<parent>\w+))?", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex Header();
 
-    [GeneratedRegex(@"^[ \t]*(?<type>\w+(?:\[\])?)[ \t]+Property[ \t]+(?<name>\w+)[ \t]+Auto[ \t]*\r?$", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    [GeneratedRegex(@"^[ \t]*(?<type>\w+(?:\[\])?)[ \t]+Property[ \t]+(?<name>\w+)[ \t]+Auto(?:[ \t]+(?<hidden>Hidden))?[ \t]*\r?$", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex AutoProperty();
 }
