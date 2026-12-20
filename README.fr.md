@@ -158,7 +158,7 @@ dotnet run --project src/SkyshardsQuestMarkers -- build     # génère, vérifie
 dotnet run --project src/SkyshardsQuestMarkers -- verify    # revérifie les versions publiées, n'écrit rien
 dotnet run --project src/SkyshardsQuestMarkers -- deploy    # copie la version vérifiée dans son propre dossier de mod MO2
 dotnet run --project src/SkyshardsQuestMarkers -- package   # zips de release reproductibles dans work/release/ (revérifiés)
-dotnet test SkyshardsQuestMarkers.slnx                      # tests unitaires, sans données du jeu
+dotnet test --solution SkyshardsQuestMarkers.slnx                      # tests unitaires, sans données du jeu
 ```
 
 Compiler demande le jeu et MO2 : c'est une tâche de mainteneur, faite en local. `dist/` est commité, et la CI compile

@@ -47,7 +47,7 @@ jobs:
       # Unit tests use synthetic plugins, plus the published dist/ folders: no game data, no Creation Kit.
       - run: dotnet build SkyshardsQuestMarkers.slnx -c Release --no-restore
 
-      - run: dotnet test SkyshardsQuestMarkers.slnx -c Release --no-build
+      - run: dotnet test --solution SkyshardsQuestMarkers.slnx -c Release --no-build
 
       # PatchSettings.Version, the only source of the version: archive names, tag and Nexus version.
       - name: Version

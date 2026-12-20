@@ -150,7 +150,7 @@ dotnet run --project src/SkyshardsQuestMarkers -- build     # generate, verify a
 dotnet run --project src/SkyshardsQuestMarkers -- verify    # re-verify the published builds, write nothing
 dotnet run --project src/SkyshardsQuestMarkers -- deploy    # copy the verified build into its own MO2 mod folder
 dotnet run --project src/SkyshardsQuestMarkers -- package   # reproducible release zips in work/release/ (re-verified)
-dotnet test SkyshardsQuestMarkers.slnx                      # unit tests, no game data needed
+dotnet test --solution SkyshardsQuestMarkers.slnx                      # unit tests, no game data needed
 ```
 
 Building needs the game and MO2, so it is a maintainer task done locally: `dist/` is committed, and CI builds and tests

@@ -53,7 +53,7 @@ que là.
 | 7-Zip | absent, inutile : Skyshards est installé, aucune archive à extraire |
 | Sources Papyrus de Skyshards | `https://github.com/Deadmano/skyrim-se-skyshards` cloné dans `work/skyrim-se-skyshards` (révision `286ebe7`, tag 1.6.0 + 2 commits de doc). Seuls les `.psc` servent : le `Data/Skyshards.esp` du dépôt (96 130 octets) n'est pas la build publiée sur Nexus. |
 | Compilateur Papyrus | `<jeu>\Papyrus Compiler\PapyrusCompiler.exe` (Creation Kit) ; sources vanilla de `Data\Scripts.zip`, extraites dans `work/papyrus/` ; en-têtes du SDK SkyUI 5.2 téléchargés au commit `8354287` et contrôlés par SHA-256 |
-| Tests | xunit.v3 3.2.2 : 127 tests (`dotnet test SkyshardsQuestMarkers.slnx`) |
+| Tests | xunit.v3 4.0.4 : 146 tests (`dotnet test --solution SkyshardsQuestMarkers.slnx`) |
 
 ## Décisions
 
