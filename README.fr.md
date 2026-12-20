@@ -157,12 +157,13 @@ seulement après une modification de `src/Papyrus` : voir [CONTRIBUTING.md](.git
 dotnet run --project src/SkyshardsQuestMarkers -- build     # génère, vérifie et publie dist/<variante>/
 dotnet run --project src/SkyshardsQuestMarkers -- verify    # revérifie les versions publiées, n'écrit rien
 dotnet run --project src/SkyshardsQuestMarkers -- deploy    # copie la version vérifiée dans son propre dossier de mod MO2
-dotnet run --project src/SkyshardsQuestMarkers -- package   # zips de release reproductibles dans work/release/
+dotnet run --project src/SkyshardsQuestMarkers -- package   # zips de release reproductibles dans work/release/ (revérifiés)
 dotnet test SkyshardsQuestMarkers.slnx                      # tests unitaires, sans données du jeu
 ```
 
 Compiler demande le jeu et MO2 : c'est une tâche de mainteneur, faite en local. `dist/` est commité, et la CI compile
-et teste le code, puis emballe le `dist/` commité dans les archives de release. Une release part quand une nouvelle
+et teste le code, puis emballe le `dist/` commité dans les archives de release (`package --from-dist`, contrôlé contre
+le `docs/<variante>/verification.md` commité). Une release part quand une nouvelle
 version arrive sur `main` avec une section de changelog datée : voir
 [Releases](.github/CONTRIBUTING.md#releases) et
 [`docs/TECHNICAL.fr.md`](docs/TECHNICAL.fr.md#chaîne-de-build-et-de-release). Pour vérifier un téléchargement, voir
