@@ -66,7 +66,7 @@ SHOTS = {
         mood=GOLD | dict(sun=sun_vector(205, 24)), area=(36, 41, -23, -18), about=CLEARING, lens=30, exposure=0.7,
         path=[(0, -980, -420, 260, 60, 60, 90), (3.6, -640, -760, 230, 20, 30, 60)]),
     "falls": dict(
-        mood=GOLD | dict(sun=sun_vector(118, 34)), area=(6, 11, -8, -3), about=FALLS, lens=28, exposure=1.0,
+        mood=GOLD | dict(sun=sun_vector(118, 34), ambient=3.2), area=(6, 11, -8, -3), about=FALLS, lens=28, exposure=0.4,
         path=[(0, 1500, 260, 760, -420, 60, -60), (3.6, 1050, -60, 560, -220, 40, -30)]),
     # A ruined stone frame in the marsh of Morthal, and an iceberg of the Sea of Ghosts.
     "marsh": dict(
