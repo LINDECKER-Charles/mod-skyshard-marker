@@ -119,8 +119,9 @@ def compose(m):
     # ---- the map
     m.fx("npc/dragon/flyby/npc_dragon_flyby_02", province, -13, hit=0.55, fade_out=2.0)
     m.loop("amb/wind/hillloops/amb_windloop_hills_01_lp", province - 0.2, starts["river"][1] + 0.4, gain=-9, fade_in=0.5, fade_out=0.7)
-    for i in range(17):
-        m.fx("ui/ui_map_rollover", cue["markers"] + 0.16 * i, -1, speed=0.94 + 0.012 * i, pan=float(np.sin(i * 1.9) * 0.6))
+    pace = TIMING["map"]
+    for i in range(round((pace["others"] + pace["spread"]) / pace["step"]) + 1):  # one tick with each marker of Whiterun, then on
+        m.fx("ui/ui_map_rollover", cue["markers"] + pace["step"] * i, -3, speed=0.94 + 0.009 * i, pan=float(np.sin(i * 1.9) * 0.6))
 
     # ---- five places with their markers
     m.loop("amb/water/exterior/amb_water_river_lp", starts["river"][1] - 0.2, summit, gain=-7, fade_in=0.3, fade_out=0.5)

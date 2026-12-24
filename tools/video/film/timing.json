@@ -23,5 +23,6 @@
     "markers": 27.3,
     "all": 41.62,
     "card": 43.82
-  }
+  },
+  "map": {"step": 0.1, "others": 0.9, "spread": 1.7}
 }

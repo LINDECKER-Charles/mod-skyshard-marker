@@ -1,6 +1,6 @@
 // Everything that follows the 3D camera: quest markers and compass. A pure function of the film's time.
 (() => {
-  const { FPS, TRACKS, ART, COMPASS, CUES, CLIPS, SCENARIO } = window.FILM;
+  const { FPS, TRACKS, ART, COMPASS, CUES, CLIPS, MAP, SCENARIO } = window.FILM;
   const canvas = document.getElementById("overlay");
   const ctx = canvas.getContext("2d");
   const PICTURE = { y: 138, w: 1920, h: 804 };
@@ -130,10 +130,10 @@
       slide * (1 - smooth(t, end - 0.25, end)), slide);
   }
 
-  // Those left in Whiterun, one by one, then the other holds.
+  // Those left in Whiterun, one every MAP.step, joined after MAP.others by the other holds, spread over MAP.spread.
   function map(t, s) {
-    for (const { p, n } of nearestLast("map", s, SCENARIO.others)) marker(p.x, p.y, 40, t - CUES.markers - 0.9 - (1.7 * n) / SCENARIO.others.length);
-    for (const { p, n } of nearestLast("map", s, SCENARIO.left)) marker(p.x, p.y, 50, t - CUES.markers - 0.1 * n);
+    for (const { p, n } of nearestLast("map", s, SCENARIO.others)) marker(p.x, p.y, 40, t - CUES.markers - MAP.others - (MAP.spread * n) / SCENARIO.others.length);
+    for (const { p, n } of nearestLast("map", s, SCENARIO.left)) marker(p.x, p.y, 50, t - CUES.markers - MAP.step * n);
   }
 
   // The places of the opening, and two more, each with its marker.

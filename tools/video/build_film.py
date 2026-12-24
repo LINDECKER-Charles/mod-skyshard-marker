@@ -97,7 +97,8 @@ def film_data():
         starts.setdefault(c["shot"], []).append(c["at"])
     art = json.loads((ASSETS / "art.json").read_text(encoding="utf-8"))
     return {
-        "FPS": FPS, "LENGTH": TIMING["length"], "CUES": CUES, "CLIPS": TIMING["clips"], "TRACKS": tracks, "ART": art, "COMPASS": art["compass"],
+        "FPS": FPS, "LENGTH": TIMING["length"], "CUES": CUES, "CLIPS": TIMING["clips"], "MAP": TIMING["map"],
+        "TRACKS": tracks, "ART": art, "COMPASS": art["compass"],
         "CUTS": {k: starts[k][0] for k in ("hero", "walk", "map", "summit")}
         | {"again": [c["at"] for c in TIMING["clips"] if c["at"] > CUES["markers"] and c["shot"] != "summit"]},
         "SCENARIO": {"hero": index[key(LADY)], "target": index[target], "left": whiterun, "others": others, "places": places,
