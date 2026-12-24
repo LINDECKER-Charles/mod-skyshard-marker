@@ -9,6 +9,7 @@ texts while the graphics card is busy.
 import argparse
 import csv
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -28,9 +29,6 @@ from shots import REST, SHACK, SHOTS, START, SUMMIT  # noqa: E402
 
 FFMPEG = next(Path.home().glob("AppData/Local/AIVideoToolkit/tools/ffmpeg-*/**/ffmpeg.exe"))
 LOOK = "vignette=angle=PI/6.5,noise=alls=3:allf=t"  # lens fall-off, and grain against the banding of the skies
-DAYLIGHT = "curves=all='0/0 0.12/0.06 0.32/0.31 0.60/0.70 1/1',eq=saturation=1.22"  # through the haze of the wide views
-DAWN = "curves=all='0/0 0.10/0.055 0.30/0.29 0.60/0.67 1/1',eq=saturation=1.12"
-GRADE = {"river": DAWN, "rise": DAWN, "whiterun": DAYLIGHT, "map": DAYLIGHT}
 RESTORED = "Skyshards Quest Markers: {} quest markers restored."  # Debug.Notification of SkyshardsQM_Sync.Refresh
 
 
@@ -44,7 +42,7 @@ def encode(name):
     missing = [f for f in range(flight.length(SHOTS[name])) if not (frames / f"f{f:04}.png").exists()]
     if missing:
         raise SystemExit(f"{name}: {len(missing)} frames missing, from f{missing[0]:04}; run blender/render.py again")
-    source = ["-framerate", str(FPS), "-i", frames / "f%04d.png", "-vf", ",".join(filter(None, (GRADE.get(name), LOOK)))]
+    source = ["-framerate", str(FPS), "-i", frames / "f%04d.png", "-vf", LOOK]
     subprocess.run([FFMPEG, "-v", "error", "-y", *source, "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-g", "15",
                     "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                     "-movflags", "+faststart", "-threads", "4", clip], check=True)
@@ -111,6 +109,18 @@ def film_data(text):
     }, riddle
 
 
+def share(source, target):
+    """One copy of the assets for both languages: hard links, since the renderer does not follow a linked folder."""
+    if target.is_junction():
+        target.rmdir()  # the link alone
+    for file in filter(Path.is_file, source.rglob("*")):
+        link = target / file.relative_to(source)
+        link.parent.mkdir(parents=True, exist_ok=True)
+        if not (link.exists() and link.samefile(file)):
+            link.unlink(missing_ok=True)
+            os.link(file, link)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("language", nargs="?", default="en", choices=("en", "fr"))
@@ -133,8 +143,7 @@ def main():
     shutil.copyfile(HERE / "film" / "overlay.js", out / "overlay.js")
     (out / "data.js").write_text(f"window.FILM = {json.dumps(data, separators=(',', ':'), ensure_ascii=False)};\n",
                                  encoding="utf-8")
-    if not (out / "assets").exists():  # one copy of the assets for both languages
-        subprocess.run(["cmd", "/c", "mklink", "/J", str(out / "assets"), str(ASSETS)], check=True, stdout=subprocess.DEVNULL)
+    share(ASSETS, out / "assets")
     print(out, f"{(out / 'data.js').stat().st_size / 1e6:.1f} MB of tracks,", len(data["SCENARIO"]["save"]), "markers restored")
 
 
