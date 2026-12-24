@@ -29,6 +29,9 @@ from shots import REST, SHACK, SHOTS, START, SUMMIT  # noqa: E402
 
 FFMPEG = next(Path.home().glob("AppData/Local/AIVideoToolkit/tools/ffmpeg-*/**/ffmpeg.exe"))
 LOOK = "vignette=angle=PI/6.5,noise=alls=3:allf=t"  # lens fall-off, and grain against the banding of the skies
+DAYLIGHT = "curves=all='0/0 0.12/0.06 0.32/0.31 0.60/0.70 1/1',eq=saturation=1.22"  # through the haze of the wide views
+DAWN = "curves=all='0/0 0.10/0.055 0.30/0.29 0.60/0.67 1/1',eq=saturation=1.12"
+GRADE = {"river": DAWN, "rise": DAWN, "whiterun": DAYLIGHT, "map": DAYLIGHT}
 RESTORED = "Skyshards Quest Markers: {} quest markers restored."  # Debug.Notification of SkyshardsQM_Sync.Refresh
 
 
@@ -42,7 +45,7 @@ def encode(name):
     missing = [f for f in range(flight.length(SHOTS[name])) if not (frames / f"f{f:04}.png").exists()]
     if missing:
         raise SystemExit(f"{name}: {len(missing)} frames missing, from f{missing[0]:04}; run blender/render.py again")
-    source = ["-framerate", str(FPS), "-i", frames / "f%04d.png", "-vf", LOOK]
+    source = ["-framerate", str(FPS), "-i", frames / "f%04d.png", "-vf", ",".join(filter(None, (GRADE.get(name), LOOK)))]
     subprocess.run([FFMPEG, "-v", "error", "-y", *source, "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-g", "15",
                     "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                     "-movflags", "+faststart", "-threads", "4", clip], check=True)
