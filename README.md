@@ -186,6 +186,7 @@ Every verb and option is described in [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 | `docs/<variant>/` | mapping, mapping checks and verification report of each build |
 | `dist/<variant>/` | the verified mod folder of each build |
 | `docs/images/`, `tools/visuals/` | visuals and their generator, `build.py`, which renders them from the installed game and the Skyshard model of Skyshards ([credits](docs/images/CREDITS.md)) |
+| `tools/video/` | generator of the presentation film, rendered from the installed game ([how](tools/video/README.md)) |
 | `docs/nexus/` | Nexus page, files, permissions and publication checklist |
 | `docs/TECHNICAL.md` | how the patch works, for contributors ([français](docs/TECHNICAL.fr.md)) |
 | `docs/REPORT.md` | production report: environment, decisions, verification results (in French) |

@@ -196,6 +196,7 @@ Chaque verbe et chaque option est décrit dans [CONTRIBUTING.md](.github/CONTRIB
 | `docs/<variante>/` | association, contrôles de l'association et rapport de vérification de chaque version |
 | `dist/<variante>/` | le dossier de mod vérifié de chaque version |
 | `docs/images/`, `tools/visuals/` | visuels et leur générateur, `build.py`, qui les rend depuis le jeu installé et le modèle du Skyshard de Skyshards ([crédits](docs/images/CREDITS.md)) |
+| `tools/video/` | générateur du film de présentation, rendu depuis le jeu installé ([mode d'emploi, en anglais](tools/video/README.md)) |
 | `docs/nexus/` | page Nexus, fichiers, permissions et checklist de publication |
 | `docs/TECHNICAL.fr.md` | fonctionnement du patch, pour les contributeurs ([English](docs/TECHNICAL.md)) |
 | `docs/REPORT.md` | rapport de production : environnement, décisions, résultats de vérification (en français) |
