@@ -7,7 +7,6 @@ the installed game's fonts_en.swf, only so that the browser that renders the fil
 extracted file, they must stay out of the repository.
 """
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -18,12 +17,10 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "visuals"))
 import game  # noqa: E402
-import render  # noqa: E402
 import swf  # noqa: E402
 
 OUT = ROOT / "work" / "video" / "film" / "assets"
-FONTS = {"Futura Condensed": "ui", "Futura CondensedLight": "ui-light", "SkyrimBooks_Handwritten_Bold": "hand",
-         "SkyrimBooks_Gaelic": "book"}
+FONTS = {"Futura Condensed": "ui", "Futura CondensedLight": "ui-light"}
 UPM = 2048
 
 
@@ -96,8 +93,6 @@ def main():
         meta[name] = {"w": im.width, "h": im.height, "ox": round(origin[0], 2), "oy": round(origin[1], 2), "k": scale}
 
     save("marker", *g.marker(320, (240, 240, 238)))
-    for hold, colour in render.HOLD_COLOUR.items():
-        save("marker-" + hold.lower().replace(" ", "-"), *g.marker(160, colour))
     hud, k = g.hud_swf, 3.0
     for name, cid, frame in (("compass-frame", 494, 0), ("compass-strip", 511, 0),
                              ("compass-quest", hud.exports["Compass Marker"], "Quest")):
@@ -106,12 +101,6 @@ def main():
     letters = sorted((min(x for x, _ in p) + max(x for x, _ in p)) / 2 / swf.TWIPS
                      for fill, polys, _ in strip.paths if fill.color[3] for p in polys)
     meta["compass"] = {"north": letters[0], "ppd": (letters[-1] - letters[0]) / 360, "x0": -145.0, "w": 290.9}
-    for name, cid in (("bullet-active", 516), ("bullet-done", 510)):
-        save(name, *swf.render_at(g.journal_swf, cid, 4.0), 4.0)
-    g.glow_line.save(OUT / "glow-line.png")
-    save("emblem-whiterun", g.emblem("Whiterun", 300), (0, 0))
-    save("emblem-windhelm", g.emblem("Windhelm", 300), (0, 0))
-    shutil.copyfile(ROOT / "docs" / "images" / "logo.png", OUT / "logo.png")
     (OUT / "art.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
 

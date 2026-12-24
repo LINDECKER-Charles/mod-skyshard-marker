@@ -3,11 +3,10 @@
     python -I tools/video/build_film.py [en|fr] [--clips | --layout]
 
 Before it: prep.py, art.py, soundtrack.py, and the frames of blender/render.py for --clips, which encodes them. --layout
-puts a still in place of each clip, the last test frame of the shot (render.py --out look) if any: enough to work on the
-texts while the graphics card is busy.
+shows the test frames of each shot (render.py --out look) instead, each at its time: enough to check the texts and the
+markers without the long render.
 """
 import argparse
-import csv
 import json
 import os
 import re
@@ -21,22 +20,16 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 WORK = ROOT / "work" / "video"
 ASSETS = WORK / "film" / "assets"
-sys.path[:0] = [str(ROOT / "tools" / "visuals"), str(HERE / "blender")]  # both have a render.py: the first is meant
+sys.path.insert(0, str(HERE / "blender"))
 import flight  # noqa: E402
-from render import HOLD_COLOUR  # noqa: E402
-from scene import FPS, SHARDS, key  # noqa: E402
-from shots import REST, SHACK, SHOTS, START, SUMMIT  # noqa: E402
+from scene import FPS, SHARDS, TIMING, key  # noqa: E402
+from shots import CUES, FIRST, LADY, SHOTS, STABLES, SUMMIT  # noqa: E402
 
 FFMPEG = next(Path.home().glob("AppData/Local/AIVideoToolkit/tools/ffmpeg-*/**/ffmpeg.exe"))
 LOOK = "vignette=angle=PI/6.5,noise=alls=3:allf=t"  # lens fall-off, and grain against the banding of the skies
 DAYLIGHT = "curves=all='0/0 0.12/0.06 0.32/0.31 0.60/0.70 1/1',eq=saturation=1.22"  # through the haze of the wide views
 DAWN = "curves=all='0/0 0.10/0.055 0.30/0.29 0.60/0.67 1/1',eq=saturation=1.12"
-GRADE = {"river": DAWN, "rise": DAWN, "whiterun": DAYLIGHT, "map": DAYLIGHT}
-RESTORED = "Skyshards Quest Markers: {} quest markers restored."  # Debug.Notification of SkyshardsQM_Sync.Refresh
-
-
-def slug(hold):
-    return hold.lower().replace(" ", "-")
+GRADE = {name: DAWN if shot["mood"].get("glow_power") == 7.0 else DAYLIGHT for name, shot in SHOTS.items() if name != "summit"}
 
 
 def encode(name):
@@ -52,64 +45,64 @@ def encode(name):
     return f"{name}: encoded"
 
 
-def still(match):
-    """The <img> that stands for a <video> of the page in a layout build."""
-    tag, name = match[0], match[1]
-    look = sorted((WORK / "look" / name).glob("f*.png"))
-    if look:
-        shutil.copyfile(look[-1], ASSETS / "clips" / f"{name}.png")
-        tag = tag.replace(".mp4", ".png")
-    return re.sub(r"\s*(muted|playsinline|data-media-start=\"[^\"]*\")", "", tag).replace("<video", "<img").replace("></video>", " />")
+def stills():
+    """The <img> tags that stand for the clips in a layout build: a test frame stays until the next one."""
+    tags, shown = [], []
+    for i, c in enumerate(TIMING["clips"]):
+        first, last = round(c["from"] * FPS), round((c["from"] + c["until"] - c["at"]) * FPS)
+        frames = {int(p.stem[1:]): p for p in sorted((WORK / "look" / c["shot"]).glob("f*.png"))}
+        if not frames:
+            raise SystemExit(f"{c['shot']}: no test frame; run blender/render.py {c['shot']} --out look --frames ...")
+        used = [f for f in frames if first <= f < last] or [min(frames, key=lambda f: abs(f - first))]
+        at = [c["at"], *(round(c["at"] + (f - first) / FPS, 4) for f in used[1:]), c["until"]]
+        for f, start, end in zip(used, at, at[1:]):
+            name = f"{c['shot']}-{f:04}.png"
+            shutil.copyfile(frames[f], ASSETS / "clips" / name)
+            tags.append(f'      <img id="v{i}-{f}" class="clip" src="assets/clips/{name}" data-start="{start}"'
+                        f' data-duration="{round(end - start, 4)}" data-track-index="0" />')
+            shown.append(round(c["at"] + (f - first) / FPS + 0.01, 3))
+    print("test frames are exact at:", ",".join(str(t) for t in shown if t > 0))
+    return "\n".join(tags)
 
 
-def riddles():
-    with open(ROOT / "docs" / "original" / "mapping.csv", encoding="utf-8-sig", newline="") as f:
-        return {(r["hold"], int(r["objective_index"])): r["objective_text"] for r in csv.DictReader(f)}
+def clips():
+    """The <video> tags of the page, in the order of timing.json."""
+    return "\n".join(
+        f'      <video id="v{i}" class="clip" src="assets/clips/{c["shot"]}.mp4" data-media-start="{c["from"]}" data-start="{c["at"]}"'
+        f' data-duration="{round(c["until"] - c["at"], 4)}" data-track-index="0" muted playsinline></video>'
+        for i, c in enumerate(TIMING["clips"]))
 
 
-def pile(texts):
-    """Riddles that fill the screen: short ones, every hold in turn."""
-    short = {}
-    for k, s in texts.items():
-        if len(s) <= 52:
-            short.setdefault(k[0], []).append(s)
-    holds, out = sorted(short), []
-    while len(out) < 22:
-        out += [short[h].pop(0) for h in holds if short[h]]
-    return out[:22]
-
-
-def film_data(text):
+def film_data():
     index = {key(s): i for i, s in enumerate(SHARDS)}
-    riddle = riddles()
+    assert FIRST <= index.keys()
+    target = key(STABLES)
+    left = [k for k in index if k not in FIRST | {target}]
+    away = {k: (SHARDS[i]["x"] - STABLES["x"]) ** 2 + (SHARDS[i]["y"] - STABLES["y"]) ** 2 for k, i in index.items()}
+    left.sort(key=away.get)
+    whiterun = [index[k] for k in left if k[0] == "Whiterun"]
+    others = [index[k] for k in left if k[0] != "Whiterun"]
+    places = {name: index[key(shot["about"])] for name, shot in SHOTS.items() if shot.get("about")}
+    wanted = {"walk": [index[target], *whiterun], "map": whiterun + others, "summit": whiterun + others}
     tracks = {}
-
-    def add(name, wanted):
+    for name, shot in SHOTS.items():
         t = flight.tracks(name)
+        shown = wanted.get(name, [places.get(name)])
         for f in t["frames"]:
             for column in ("x", "y", "d", "bearing"):
-                f[column] = [f[column][i] for i in wanted]
-        tracks[name] = t | {"index": {i: j for j, i in enumerate(wanted)}, "born": [t["born"][i] for i in wanted]}
-
-    eastmarch = sorted((k for k in index if k[0] == "Eastmarch"), key=lambda k: abs(SHARDS[index[k]]["y"] - SHACK["y"]))[:-1]
-    save = [k for k in index if k[0] == "Haafingar"][1:] + [k for k in REST if k[1] not in (40, 140)]
-    save.sort(key=lambda k: SHARDS[index[k]]["x"])
-    add("shard", [0])
-    add("river", [index[k] for k in eastmarch])
-    add("whiterun", [index[k] for k in REST])
-    add("map", [index[k] for k in save])
-    add("throat", list(range(len(SHARDS))))
-    tracks["throat"]["index"] = list(range(len(SHARDS)))
-    tracks["throat"]["holds"] = [slug(s["hold"]) for s in SHARDS]
+                f[column] = [f[column][i] for i in shown]
+        tracks[name] = {"lens": shot["lens"], "frames": t["frames"], "index": {i: j for j, i in enumerate(shown)}}
+    starts = {}
+    for c in TIMING["clips"]:
+        starts.setdefault(c["shot"], []).append(c["at"])
     art = json.loads((ASSETS / "art.json").read_text(encoding="utf-8"))
     return {
-        "START": START, "FPS": FPS, "TRACKS": tracks, "ART": art, "COMPASS": art["compass"],
-        "HOLD_COLOURS": {slug(h): ",".join(map(str, c)) for h, c in HOLD_COLOUR.items()},
-        "RIDDLES": {"pile": pile(riddle), "summit": riddle[key(SUMMIT)]},
-        "TEXT": text | {"restored": RESTORED.format(len(save))},
-        "SCENARIO": {"whiterun": [index[k] for k in REST], "summit": index[key(SUMMIT)], "shack": index[key(SHACK)],
-                     "eastmarch": [index[k] for k in eastmarch], "save": [index[k] for k in save]},
-    }, riddle
+        "FPS": FPS, "LENGTH": TIMING["length"], "CUES": CUES, "CLIPS": TIMING["clips"], "TRACKS": tracks, "ART": art, "COMPASS": art["compass"],
+        "CUTS": {k: starts[k][0] for k in ("hero", "walk", "map", "summit")}
+        | {"again": [c["at"] for c in TIMING["clips"] if c["at"] > CUES["markers"] and c["shot"] != "summit"]},
+        "SCENARIO": {"hero": index[key(LADY)], "target": index[target], "left": whiterun, "others": others, "places": places,
+                     "summit": index[key(SUMMIT)], "horizon": [i for i in whiterun + others if i != index[key(SUMMIT)]]},
+    }
 
 
 def share(source, target):
@@ -135,19 +128,19 @@ def main():
         with ThreadPoolExecutor(3) as pool:
             print(*pool.map(encode, SHOTS), sep="\n")
     text = json.loads((HERE / "film" / "text.json").read_text(encoding="utf-8"))[args.language]
-    data, riddle = film_data(text)
+    data = film_data()
     out = WORK / f"film-{args.language}"
     out.mkdir(exist_ok=True)
-    words = text | {"lang": args.language, "riddle10": riddle[key(SHACK)], "riddle100": riddle[key(SUMMIT)]}
+    words = text | {"lang": args.language, "length": str(TIMING["length"]), "clips": stills() if args.layout else clips()}
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: words[m[1]], (HERE / "film" / "index.html").read_text(encoding="utf-8"))
     if args.layout:
-        page = re.sub(r'<video [^>]*src="assets/clips/([\w-]+)\.mp4"[^>]*></video>', still, page).replace("video {", "video, #root > img {")
+        page = page.replace("video {", "#root > img {")
     (out / "index.html").write_text(page, encoding="utf-8")
     shutil.copyfile(HERE / "film" / "overlay.js", out / "overlay.js")
     (out / "data.js").write_text(f"window.FILM = {json.dumps(data, separators=(',', ':'), ensure_ascii=False)};\n",
                                  encoding="utf-8")
     share(ASSETS, out / "assets")
-    print(out, f"{(out / 'data.js').stat().st_size / 1e6:.1f} MB of tracks,", len(data["SCENARIO"]["save"]), "markers restored")
+    print(out, f"{(out / 'data.js').stat().st_size / 1e6:.1f} MB of tracks,", len(data["SCENARIO"]["left"] + data["SCENARIO"]["others"]), "markers on the map")
 
 
 if __name__ == "__main__":
