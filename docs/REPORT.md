@@ -347,6 +347,16 @@ que là.
     propriétés VMAD, que les sauvegardes existantes ne recevraient pas. Variables de script uniquement : rien ne change
     dans le plugin hors la version du patch. Confirmé en jeu par le mainteneur : la page s'affiche désormais
     rapidement.
+40. **Film de présentation, à la demande du mainteneur.** 80 s en 1920x1080, en anglais et en français, généré par
+    `tools/video/` : relief, bâtiments et arbres lointains (LOD) du jeu rendus dans Blender, cristal de Skyshards,
+    marqueurs, boussole et polices des fichiers d'interface, positions des Skyshards de `mapping.csv` et du plugin.
+    Musiques et sons viennent uniquement du jeu et de Skyshards, sans voix off, à la demande du mainteneur.
+    - Le film affiche en permanence qu'il ne s'agit pas de captures en jeu, puis crédite Bethesda et Deadmano au
+      carton de fin.
+    - Rien d'extrait du jeu ni de rendu n'est versionné : tout reste sous `work/video/`, polices comprises.
+    - Les énigmes, le libellé du menu et la notification restent en anglais dans la version française, comme dans le
+      mod. Le scénario de sauvegarde (22 marqueurs restaurés, Whiterun et Haafingar) est un exemple.
+    - Non publié. La musique du jeu peut déclencher une réclamation de droits sur une plateforme vidéo.
 
 ## Mapping objectifs ↔ Skyshards
 
