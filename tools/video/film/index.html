@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Skyshards Quest Markers</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Game"; src: url("assets/fonts/skyrim-ui.ttf"); }
+      @font-face { font-family: "Game Light"; src: url("assets/fonts/skyrim-ui-light.ttf"); }
+      @font-face { font-family: "Game Hand"; src: url("assets/fonts/skyrim-hand.ttf"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1920px; height: 1080px; background: #000; color: #f2f3f1; font-family: "Game Light"; }
+      video { position: absolute; left: 0; top: 138px; width: 1920px; height: 804px; object-fit: cover; }
+      #picture-shade, #flash, #overlay { position: absolute; left: 0; width: 1920px; }
+      #picture-shade, #flash { top: 138px; height: 804px; }
+      #picture-shade { z-index: 3; background: #02060c; opacity: 0; }
+      #flash { z-index: 4; background: #cfeaff; opacity: 0; mix-blend-mode: screen; }
+      #overlay { z-index: 5; top: 0; height: 1080px; }
+      .line { position: absolute; left: 160px; width: 1600px; z-index: 6; text-align: center; font-size: 66px; line-height: 1.15;
+              letter-spacing: 0.015em; text-shadow: 0 0 26px rgba(0, 6, 14, 0.95), 0 2px 5px rgba(0, 6, 14, 0.9); }
+      .low { top: 790px; }
+      .line b { font-family: "Game"; font-weight: normal; }
+      .line span { display: inline-block; }
+      .hand { font-family: "Game Hand"; color: #f1e4c4; font-size: 74px; letter-spacing: 0; }
+      .label { font-family: "Game"; font-size: 36px; letter-spacing: 0.16em; text-transform: uppercase; color: #a9d6f5; }
+      #riddle { top: 742px; }
+      #place { top: 684px; }
+      #count { top: 478px; font-size: 92px; font-family: "Game"; }
+      #riddles { top: 486px; font-size: 78px; }
+      #now { top: 800px; font-size: 78px; }
+      #title { position: absolute; z-index: 6; left: 860px; top: 372px; width: 940px; }
+      #title h1, #card h1 { font-family: "Game"; font-weight: normal; letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap; }
+      #title h1 { font-size: 142px; line-height: 1; }
+      #title h2 { font-family: "Game Light"; font-weight: normal; font-size: 92px; line-height: 1.1; letter-spacing: 0.105em; text-transform: uppercase; white-space: nowrap; }
+      #title p { margin-top: 26px; font-size: 42px; line-height: 1.25; color: #cfe3f2; }
+      .rule { height: 3px; margin: 16px 0 14px; background: linear-gradient(90deg, #bfe3ff, rgba(120, 190, 255, 0.0)); transform-origin: left; }
+      #card { position: absolute; z-index: 6; left: 160px; top: 240px; width: 1600px; text-align: center; }
+      #card h1 { font-size: 112px; line-height: 1.05; }
+      #card h1 em { font-style: normal; font-family: "Game Light"; }
+      #card .rule { width: 900px; margin: 14px auto 18px; transform-origin: center; background: linear-gradient(90deg, rgba(120, 190, 255, 0), #bfe3ff, rgba(120, 190, 255, 0)); }
+      #free { font-family: "Game"; font-size: 60px; }
+      #url { font-size: 46px; letter-spacing: 0.03em; color: #9fd4ff; margin-top: 4px; }
+      #requires { font-size: 37px; margin-top: 18px; color: #dfe6ea; }
+      #notice, #credits { position: absolute; z-index: 6; left: 96px; width: 1728px; text-align: center; color: #8f9aa3; font-size: 28px; letter-spacing: 0.02em; }
+      #notice { top: 1000px; }
+      #credits { top: 992px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="80" data-width="1920" data-height="1080">
+      <video id="v-river" class="clip" src="assets/clips/river.mp4" data-start="0" data-duration="7.2" data-track-index="0" muted playsinline></video>
+      <video id="v-rise" class="clip" src="assets/clips/rise.mp4" data-start="7.2" data-duration="7.2" data-track-index="0" muted playsinline></video>
+      <video id="v-shard" class="clip" src="assets/clips/shard.mp4" data-start="14.4" data-duration="9" data-track-index="0" muted playsinline></video>
+      <video id="v-whiterun" class="clip" src="assets/clips/whiterun.mp4" data-start="23.4" data-duration="14.4" data-track-index="0" muted playsinline></video>
+      <video id="v-back" class="clip" src="assets/clips/river.mp4" data-media-start="3.6" data-start="37.8" data-duration="10.8" data-track-index="0" muted playsinline></video>
+      <video id="v-map" class="clip" src="assets/clips/map.mp4" data-start="48.6" data-duration="8.55" data-track-index="0" muted playsinline></video>
+      <video id="v-throat" class="clip" src="assets/clips/throat.mp4" data-start="57.15" data-duration="22.85" data-track-index="0" muted playsinline></video>
+
+      <div id="picture-shade" data-layout-ignore></div>
+      <div id="flash" data-layout-ignore></div>
+      <canvas id="overlay" width="1920" height="1080" data-layout-ignore></canvas>
+
+      <div id="notice" class="clip" data-start="0" data-duration="70.8" data-track-index="2"><span>{{notice}}</span></div>
+
+      <div id="place" class="clip line label" data-start="1.0" data-duration="4.3" data-track-index="1"><span>{{place}}</span></div>
+      <div id="riddle" class="clip line hand" data-start="1.2" data-duration="4.1" data-track-index="3"><span>{{riddle10}}</span></div>
+      <div id="rivers" class="clip line low" data-start="5.3" data-duration="2.2" data-track-index="1"><span>{{rivers}}</span></div>
+      <div id="count" class="clip line" data-start="8.1" data-duration="2.7" data-track-index="1"><span>{{count}}</span></div>
+      <div id="riddles" class="clip line" data-start="10.8" data-duration="3.6" data-track-index="1"><span>{{riddles}}</span></div>
+      <div id="now" class="clip line" data-start="16.2" data-duration="1.7" data-track-index="1"><span>{{now}}</span></div>
+
+      <div id="title" class="clip" data-start="19.8" data-duration="3.6" data-track-index="1">
+        <h1><span id="title-a" style="display: inline-block">Skyshards</span></h1>
+        <div id="title-rule" class="rule" data-layout-ignore></div>
+        <h2><span id="title-b" style="display: inline-block">Quest Markers</span></h2>
+        <p><span id="title-c" style="display: inline-block">{{tagline}}</span></p>
+      </div>
+
+      <div id="first" class="clip line low" data-start="23.9" data-duration="4.6" data-track-index="1"><span>{{first}}</span></div>
+      <div id="stay" class="clip line low" data-start="35.2" data-duration="2.6" data-track-index="1"><span>{{stay}}</span></div>
+
+      <div id="same" class="clip line low" data-start="38.7" data-duration="2.4" data-track-index="1"><span>{{same}}</span></div>
+      <div id="look" class="clip line low" data-start="41.4" data-duration="3.6" data-track-index="1"><span>{{look}}</span></div>
+      <div id="absorb" class="clip line low" data-start="45.4" data-duration="3.2" data-track-index="1"><span id="absorb-a">{{absorb}}</span> <span id="absorb-b">{{gone}}</span></div>
+
+      <div id="playing" class="clip line low" data-start="48.7" data-duration="1.7" data-track-index="1"><span>{{playing}}</span></div>
+      <div id="save" class="clip line low" data-start="50.5" data-duration="3.4" data-track-index="1"><span>{{save}}</span></div>
+      <div id="switch" class="clip line low" data-start="54.0" data-duration="3.15" data-track-index="1" style="font-size: 52px"><span>{{switch}}</span></div>
+
+      <div id="summit" class="clip line hand low" data-start="58.0" data-duration="4.6" data-track-index="1" style="font-size: 54px; white-space: nowrap"><span>{{riddle100}}</span></div>
+      <div id="holds" class="clip line" data-start="66.6" data-duration="4.1" data-track-index="1" style="top: 490px"><span>{{holds}}</span></div>
+
+      <div id="card" class="clip" data-start="70.8" data-duration="9.2" data-track-index="1">
+        <h1><span id="card-a" style="display: inline-block">Skyshards <em>Quest Markers</em></span></h1>
+        <div id="card-rule" class="rule" data-layout-ignore></div>
+        <div id="free"><span class="card-line" style="display: inline-block">{{free}}</span></div>
+        <div id="url"><span class="card-line" style="display: inline-block">nexusmods.com/skyrimspecialedition/mods/204115</span></div>
+        <div id="requires"><span class="card-line" style="display: inline-block">{{requires}}</span></div>
+      </div>
+      <div id="credits" class="clip" data-start="70.8" data-duration="9.2" data-track-index="2"><span>{{credits}}</span></div>
+
+      <audio id="soundtrack" src="assets/soundtrack.wav" data-start="0" data-duration="80" data-track-index="4" data-volume="1"></audio>
+    </div>
+    <script src="data.js"></script>
+    <script src="overlay.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const show = (id, at, rise = 14, time = 0.45) =>
+        tl.fromTo(id, { opacity: 0, y: rise, filter: "blur(7px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: time, ease: "power3.out" }, at);
+      const hide = (id, at, time = 0.3) => tl.to(id, { opacity: 0, filter: "blur(6px)", duration: time, ease: "power2.in" }, at);
+      const write = (id, at, time) =>
+        tl.fromTo(id, { clipPath: "inset(-20% 100% -30% -2%)" }, { clipPath: "inset(-20% -2% -30% -2%)", duration: time, ease: "power1.inOut" }, at);
+      const shade = (at, value, time) => tl.to("#picture-shade", { opacity: value, duration: time, ease: "power2.inOut" }, at);
+      const flash = (at, value, time) =>
+        tl.fromTo("#flash", { opacity: value }, { opacity: 0, duration: time, ease: "power2.out", immediateRender: false }, at);
+
+      tl.fromTo("#picture-shade", { opacity: 1 }, { opacity: 0, duration: 1.4, ease: "power1.inOut" }, 0);
+      tl.fromTo("#notice span", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0.6);
+
+      show("#place span", 1.05); write("#riddle span", 1.25, 1.7);
+      hide("#place span", 4.95); hide("#riddle span", 4.95);
+      show("#rivers span", 5.35); hide("#rivers span", 7.15);
+
+      shade(7.6, 0.45, 1.2);
+      show("#count span", 8.15); hide("#count span", 10.4);
+      show("#riddles span", 10.85); hide("#riddles span", 13.95, 0.25);
+      shade(13.75, 1, 0.55);
+
+      tl.set("#picture-shade", { opacity: 0 }, 14.4);
+      flash(14.4, 0.9, 0.9);
+      show("#now span", 16.25, 0, 0.7); hide("#now span", 17.5, 0.25);
+      flash(18.0, 0.55, 0.8);
+      tl.fromTo("#title-a", { opacity: 0, x: -36, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 19.82);
+      tl.fromTo("#title-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out" }, 19.95);
+      tl.fromTo("#title-b", { opacity: 0, x: -36, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 20.1);
+      show("#title-c", 20.45, 10, 0.45);
+      shade(23.05, 1, 0.33);
+
+      shade(23.4, 0, 0.6);
+      show("#first span", 23.95); hide("#first span", 28.1);
+      flash(28.6, 0.6, 0.9);
+      show("#stay span", 35.25); hide("#stay span", 37.45);
+
+      flash(37.8, 0.35, 0.5);
+      show("#same span", 38.75); hide("#same span", 40.75);
+      show("#look span", 41.45); hide("#look span", 44.65);
+      show("#absorb-a", 45.45);
+      flash(46.8, 0.95, 1.1);
+      show("#absorb-b", 46.95); hide("#absorb span", 48.25);
+
+      flash(48.6, 0.3, 0.5);
+      show("#playing span", 48.75); hide("#playing span", 50.1);
+      show("#save span", 50.55); hide("#save span", 53.55);
+      show("#switch span", 54.05); hide("#switch span", 56.8);
+      shade(56.75, 1, 0.38);
+
+      shade(57.15, 0, 0.9);
+      write("#summit span", 58.05, 2.0); hide("#summit span", 62.25);
+      flash(63.39, 0.55, 1.2);
+      flash(68.62, 0.3, 0.9);
+      show("#holds span", 66.7); hide("#holds span", 70.35);
+
+      shade(70.45, 0.62, 0.7);
+      flash(70.82, 0.25, 0.9);
+      tl.fromTo("#card-a", { opacity: 0, scale: 1.06, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, 70.82);
+      tl.fromTo("#card-rule", { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power3.out" }, 71.0);
+      gsap.utils.toArray(".card-line").forEach((line, i) => show(line, 71.4 + 0.45 * i, 12, 0.6));
+      show("#credits span", 72.6, 0, 0.8);
+      shade(78.2, 1, 1.5);
+      tl.to(["#card", "#credits"], { opacity: 0, duration: 1.1, ease: "power1.in" }, 78.6);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
