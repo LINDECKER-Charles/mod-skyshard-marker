@@ -1,16 +1,19 @@
 """Renders the whole film: the frames of every shot in Blender, the clips, then the film in both languages.
 
     python tools/video/make.py            goes on where it was if it has been stopped
+    python tools/video/make.py --draft    a rough one in a few minutes: one frame out of five, small, in English
     python tools/video/make.py --status   what is left, without rendering
 
-One Blender at a time. It gives way to Skyrim and goes on once the game is closed. After a change to a shot, delete its
-folder in work/video/frames first: the frames already there are kept.
+One Blender at a time, and none while Skyrim or two other Blender run: it goes on ten minutes after the game closes.
+After a change to a shot, delete its folder in work/video/frames (or draft) first: the frames already there are kept.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,25 +26,59 @@ WORK = ROOT / "work" / "video"
 AVT = next(Path.home().glob("AppData/Local/AIVideoToolkit/python/Scripts/avt.exe"))
 RENDERER = HERE / "blender" / "render.py"
 PAUSED = 3  # exit code of render.py when the game runs
-LANGUAGES = ("en", "fr")
+CALM = 600  # seconds without the game before Blender starts again
 
 
-def missing(name):
-    return sum(not (WORK / "frames" / name / f"f{f:04}.png").exists() for f in range(flight.length(SHOTS[name])))
+@dataclass(frozen=True)
+class Pass:
+    folder: str
+    step: int
+    options: tuple
+    languages: tuple
+    film: str
+
+    def frame(self, name, f):
+        return WORK / self.folder / name / f"f{f:04}.png"
+
+    def missing(self, name):
+        return sum(not self.frame(name, f).exists() for f in range(0, flight.length(SHOTS[name]), self.step))
+
+    def left(self):
+        return {name: n for name in SHOTS if (n := self.missing(name))}
 
 
-def left():
-    return {name: n for name in SHOTS if (n := missing(name))}
+FINAL = Pass("frames", 1, (), ("en", "fr"), "skyshards-quest-markers-50s")
+DRAFT = Pass("draft", 5, ("--part", "1/5", "--scale", "0.25", "--samples", "8", "--out", "draft"), ("en",), "draft")
+
+
+def running():
+    """(Skyrim, Blender): how many of each."""
+    found = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True).stdout.lower()
+    return found.count(b'"skyrimse.exe"'), found.count(b'"blender.exe"')
+
+
+def wait_for_the_card(calm=CALM):
+    """`calm`: seconds already spent without the game, all of them when a run starts."""
+    told = False
+    while True:
+        game, blenders = running()
+        calm = 0 if game else calm + 15
+        if calm >= CALM and blenders < 2:
+            return
+        if not told:
+            print("  waiting:", "Skyrim runs" if game else "two other Blender run" if blenders > 1 else "the game has just closed", flush=True)
+            told = True
+        time.sleep(15)
 
 
 def clock(seconds):
     return f"{seconds // 3600:.0f} h {seconds % 3600 // 60:02.0f}"
 
 
-def render(name, log):
+def render(todo, name, log):
     """Runs Blender on the frames that a shot lacks and prints the time left, from the pace of this shot."""
-    command = [AVT, "blender", "--background", "--python-exit-code", "1", "--python", RENDERER, "--", name]
-    others, times = sum(n for k, n in left().items() if k != name), []
+    command = [AVT, "blender", "--background", "--python-exit-code", "1", "--python", RENDERER, "--", name, *todo.options]
+    others, times = sum(n for k, n in todo.left().items() if k != name), []
     with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                           encoding="utf-8", errors="replace") as run:
         for line in run.stdout:
@@ -49,30 +86,38 @@ def render(name, log):
             if m := re.match(r"frame (\d+): ([\d.]+) s", line):
                 times.append(float(m[2]))
                 if len(times) % 30 == 0:
-                    pace, here = sum(times[1:]) / len(times[1:]), missing(name)
+                    pace, here = sum(times[1:]) / len(times[1:]), todo.missing(name)
                     print(f"  {name}: {here} frames left, {pace:.1f} s each; whole film: about {clock(pace * (here + others))}", flush=True)
     return run.returncode
 
 
-def shots():
+def shots(todo):
     log_file = WORK / "make.log"
     with log_file.open("a", encoding="utf-8") as log:
-        for name in left():
-            print(f"{name}: {missing(name)} frames", flush=True)
-            while code := render(name, log):
+        for name in todo.left():
+            print(f"{name}: {todo.missing(name)} frames", flush=True)
+            wait_for_the_card()
+            while code := render(todo, name, log):
                 if code != PAUSED:
                     raise SystemExit(f"{name}: Blender stopped with the code {code}, see {log_file}")
-                print("  Skyrim runs: next try in 5 minutes", flush=True)
-                time.sleep(300)
+                wait_for_the_card(0)
 
 
-def film():
+def hold(todo):
+    """Each frame of a draft stays until the next one."""
+    for name, shot in SHOTS.items():
+        for f in range(flight.length(shot)):
+            if not todo.frame(name, f).exists():
+                os.link(todo.frame(name, f - f % todo.step), todo.frame(name, f))
+
+
+def film(todo):
     out = WORK / "out"
     out.mkdir(exist_ok=True)
-    for language in LANGUAGES:
-        clips = ["--clips"] if language == LANGUAGES[0] else []
+    for language in todo.languages:
+        clips = ["--clips", todo.folder] if language == todo.languages[0] else []
         subprocess.run([sys.executable, HERE / "build_film.py", language, *clips], check=True)
-        target = out / f"skyshards-quest-markers-50s-{language}.mp4"
+        target = out / f"{todo.film}-{language}.mp4"
         subprocess.run([AVT, "hyperframes", "render", "-q", "delivery", "--no-best-effort", "--video-frame-format", "png",
                         "-w", "8", "-o", target, "."], cwd=WORK / f"film-{language}", check=True)
         subprocess.run([AVT, "check", target])  # its warnings are for the reader: nothing depends on them
@@ -80,12 +125,17 @@ def film():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--draft", action="store_true")
     ap.add_argument("--status", action="store_true")
-    if ap.parse_args().status:
-        print(*(f"{name}: {n} frames left" for name, n in left().items()), f"total: {sum(left().values())}", sep="\n")
+    args = ap.parse_args()
+    todo = DRAFT if args.draft else FINAL
+    if args.status:
+        print(*(f"{name}: {n} frames left" for name, n in todo.left().items()), f"total: {sum(todo.left().values())}", sep="\n")
         return
-    shots()
-    film()
+    shots(todo)
+    if todo.step > 1:
+        hold(todo)
+    film(todo)
 
 
 if __name__ == "__main__":

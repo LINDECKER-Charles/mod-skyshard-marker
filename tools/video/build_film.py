@@ -1,10 +1,10 @@
 """Assembles the HyperFrames project of the film in work/video/film-<language>/ from tools/video/film/ and the game assets.
 
-    python -I tools/video/build_film.py [en|fr] [--clips | --layout]
+    python -I tools/video/build_film.py [en|fr] [--clips [FOLDER] | --layout]
 
-Before it: prep.py, art.py, soundtrack.py, and the frames of blender/render.py for --clips, which encodes them. --layout
-shows the test frames of each shot (render.py --out look) instead, each at its time: enough to check the texts and the
-markers without the long render.
+Before it: prep.py, art.py, soundtrack.py, and for --clips the frames of blender/render.py, which it encodes (from
+work/video/frames, or from FOLDER there). --layout shows the test frames of each shot (render.py --out look) instead, each
+at its time: enough to check the texts and the markers without the long render.
 """
 import argparse
 import json
@@ -22,7 +22,7 @@ WORK = ROOT / "work" / "video"
 ASSETS = WORK / "film" / "assets"
 sys.path.insert(0, str(HERE / "blender"))
 import flight  # noqa: E402
-from scene import FPS, SHARDS, TIMING, key  # noqa: E402
+from scene import FPS, SHARDS, SIZE, TIMING, key  # noqa: E402
 from shots import CUES, FIRST, LADY, SHOTS, STABLES, SUMMIT  # noqa: E402
 
 FFMPEG = next(Path.home().glob("AppData/Local/AIVideoToolkit/tools/ffmpeg-*/**/ffmpeg.exe"))
@@ -32,13 +32,13 @@ DAWN = "curves=all='0/0 0.10/0.055 0.30/0.29 0.60/0.67 1/1',eq=saturation=1.12"
 GRADE = {name: DAWN if shot["mood"].get("glow_power") == 7.0 else DAYLIGHT for name, shot in SHOTS.items() if name != "summit"}
 
 
-def encode(name):
+def encode(name, folder="frames"):
     """One clip per shot, near lossless; the shot's frames must be complete."""
-    frames, clip = WORK / "frames" / name, ASSETS / "clips" / f"{name}.mp4"
+    frames, clip = WORK / folder / name, ASSETS / "clips" / f"{name}.mp4"
     missing = [f for f in range(flight.length(SHOTS[name])) if not (frames / f"f{f:04}.png").exists()]
     if missing:
         raise SystemExit(f"{name}: {len(missing)} frames missing, from f{missing[0]:04}; run blender/render.py again")
-    source = ["-framerate", str(FPS), "-i", frames / "f%04d.png", "-vf", ",".join(filter(None, (GRADE.get(name), LOOK)))]
+    source = ["-framerate", str(FPS), "-i", frames / "f%04d.png", "-vf", ",".join(filter(None, ("scale=%d:%d" % SIZE, GRADE.get(name), LOOK)))]
     subprocess.run([FFMPEG, "-v", "error", "-y", *source, "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-g", "15",
                     "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                     "-movflags", "+faststart", "-threads", "4", clip], check=True)
@@ -121,13 +121,13 @@ def share(source, target):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("language", nargs="?", default="en", choices=("en", "fr"))
-    ap.add_argument("--clips", action="store_true")
+    ap.add_argument("--clips", nargs="?", const="frames", metavar="FOLDER")
     ap.add_argument("--layout", action="store_true")
     args = ap.parse_args()
     (ASSETS / "clips").mkdir(exist_ok=True)
     if args.clips:
         with ThreadPoolExecutor(3) as pool:
-            print(*pool.map(encode, SHOTS), sep="\n")
+            print(*pool.map(lambda name: encode(name, args.clips), SHOTS), sep="\n")
     text = json.loads((HERE / "film" / "text.json").read_text(encoding="utf-8"))[args.language]
     data = film_data()
     out = WORK / f"film-{args.language}"

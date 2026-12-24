@@ -18,13 +18,15 @@ the launcher of the local AI Video Toolkit).
 1. Extract the game files with `tools/visuals/GameAssets` into `work/video/assets` (terrain, objects and trees of the
    distant land, sky, landscape and water textures) and `work/video/audio-src` (music and sounds).
 2. `dotnet run -c Release --project tools/video/GameWorld -- GAME_DATA SKYSHARDS_ESP work/video/world`: the references
-   of the outdoor cells, their base objects and the landscape, read from the plugins.
+   of the outdoor cells, their base objects and the landscape, read from the plugins. It asks for the SDK of the
+   repository's `global.json`; with another one, build a copy of the folder under `work/` next to a `global.json` of its own.
 3. `python tools/video/meshes.py models`: the models those cells use, extracted and converted. The textures follow at the
    first render of each shot.
 4. `python -I tools/video/prep.py`, then `art.py` and `soundtrack.py`: distant land, interface pieces, mix at -14 LUFS.
 5. `python tools/video/make.py`: every frame of the shots of `blender/shots.py` in Blender, then the film in English and in
    French, in `work/video/out`. Stopped, it goes on where it was; it gives way to Skyrim while the game runs. After a
-   change to a shot, delete its folder in `work/video/frames` first: the frames already there are kept.
+   change to a shot, delete its folder in `work/video/frames` first: the frames already there are kept. `--draft` makes
+   a rough film first, in a few minutes.
 
 ## Checks before the long render
 
