@@ -332,6 +332,9 @@ def trees(area, fog, m):
 
 
 # ---------------------------------------------------------------- Skyshards
+GLOW = 11  # watts, for a Skyshard of the strength 1
+
+
 def aurora(m, curtains):
     """Northern lights: wavy curtains wearing the game's aurora streaks. Each curtain: azimuth, span, distance, base,
     height (degrees and world units), colour, strength."""
@@ -418,3 +421,12 @@ def crystals(refs, fog, power=1.0, absorbed_at=None):
             m.translation = [float(v) * S for v in ref["p"]]
             o.matrix_world = m
             o.visible_shadow = part == "SkyshardBase"
+    for ref in refs:  # its glow on the ground around it
+        glow = bpy.data.lights.new("Skyshard", "POINT")
+        glow.color, glow.energy, glow.shadow_soft_size, glow.use_shadow = (0.12, 0.45, 1.0), GLOW * power, 12 * S, False
+        glow.use_custom_distance, glow.cutoff_distance = True, 220 * S
+        if absorbed_at is not None:
+            glow.keyframe_insert("energy", frame=absorbed_at * FPS)
+            glow.energy = 0
+            glow.keyframe_insert("energy", frame=(absorbed_at + 0.9) * FPS)
+        link(bpy.data.objects.new("Skyshard", glow)).location = [float(v + d) * S for v, d in zip(ref["p"], (0, 0, 26))]
