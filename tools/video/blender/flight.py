@@ -2,14 +2,17 @@
 without Blender."""
 import json
 import math
+import sys
+from pathlib import Path
 
 import numpy as np
 
-from scene import CELL, FPS, ROOT, S, SHARDS, SIZE, key
-from shots import SHOTS, START
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scene import CELL, FPS, ROOT, S, SHARDS, SIZE  # noqa: E402
+from shots import SHOTS  # noqa: E402
+from support import land_height  # noqa: E402
 
 SENSOR = 36.0
-CRYSTAL_TOP = (0.0, 0.0, 0.72)  # of the hero shot
 
 
 def spline(keys, t):
@@ -30,54 +33,32 @@ def spline(keys, t):
             + (y[i + 1] / w - m[i + 1] * w / 6) * d0)
 
 
-def monotone(keys, t):
-    """Cubic through the keys that never overshoots them (Fritsch-Carlson), for the paths with sudden climbs."""
-    k = np.array(keys, float)
-    x, y = k[:, 0], k[:, 1:]
-    h, d = np.diff(x)[:, None], np.diff(y, axis=0) / np.diff(x)[:, None]
-    m = np.zeros_like(y)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        w0, w1 = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]
-        inner = (w0 + w1) / (w0 / d[:-1] + w1 / d[1:])
-    m[1:-1] = np.where(d[:-1] * d[1:] > 0, inner, 0.0)
-    m[0], m[-1] = d[0], d[-1]
-    t = np.clip(t, x[0], x[-1])
-    i = np.clip(np.searchsorted(x, t, "right") - 1, 0, len(x) - 2)
-    u = (t - x[i]) / (x[i + 1] - x[i])
-    w = x[i + 1] - x[i]
-    return ((1 + 2 * u) * (1 - u) ** 2 * y[i] + u * (1 - u) ** 2 * w * m[i]
-            + u * u * (3 - 2 * u) * y[i + 1] - u * u * (1 - u) * w * m[i + 1])
-
-
 def length(shot):
     return round(shot["seconds"] * FPS)
 
 
-def fly(shot):
-    """Eye and aim of each frame, from the keys of the shot."""
-    if not shot.get("soft"):
-        return [spline(shot["path"], f / FPS) for f in range(length(shot))]
-    reach = round(shot["soft"] * FPS)
-    k = np.array([monotone(shot["path"], f / FPS) for f in range(-3 * reach, length(shot) + 3 * reach)])
+def walk_heights(shot, k):
+    """Heights above the landscape turned into heights, on a ground without its bumps, as a walker's head."""
+    x, y = (k[:, i] / S for i in (0, 1))
+    ground = land_height(x, y)
+    reach = round(0.45 * FPS)
     kernel = np.exp(-0.5 * (np.arange(-3 * reach, 3 * reach + 1) / reach) ** 2)
-    kernel /= kernel.sum()
-    return np.stack([np.convolve(c, kernel, "valid") for c in k.T], -1)
-
-
-def around_crystal(shot):
-    """Around the crystal: close, then back and aside, to leave room for the title on its right."""
-    k = np.array([spline(shot["orbit"], f / FPS) for f in range(length(shot))])
-    a, d, h, z, side = np.radians(k[:, 0]), *k[:, 1:].T
-    zero = np.zeros_like(a)
-    eye = np.stack([np.sin(a) * d, -np.cos(a) * d, h], -1)
-    return eye, np.stack([zero, zero, z], -1) + np.stack([np.cos(a), np.sin(a), zero], -1) * side[:, None]
+    ground = np.convolve(np.pad(ground, 3 * reach, "edge"), kernel / kernel.sum(), "valid")
+    return (ground + k[:, 2] / S) * S
 
 
 def camera(shot):
     """Eye and aim of every frame, in scene units: two (frames, 3) arrays."""
-    if shot.get("orbit"):
-        return around_crystal(shot)
-    k = np.asarray(fly(shot)) * ([CELL, CELL, S] * 2)
+    k = np.array([spline(shot["path"], f / FPS) for f in range(length(shot))])
+    at = shot.get("about")
+    if not at:
+        k = k * ([CELL, CELL, S] * 2)
+        return k[:, :3], k[:, 3:]
+    k = k * S
+    origin = np.array([at["x"], at["y"], at["z"]]) * S
+    k[:, :2] += origin[:2]
+    k[:, 3:] += origin
+    k[:, 2] = walk_heights(shot, k) if shot.get("walk") else k[:, 2] + origin[2]
     return k[:, :3], k[:, 3:]
 
 
@@ -85,7 +66,7 @@ def tracks(name):
     """For each frame, the compass heading of the camera and, for each Skyshard, its place in the picture (0..1 from the
     top left, null behind the camera), its distance in game units and its bearing."""
     shot = SHOTS[name]
-    p = np.array([CRYSTAL_TOP] if shot.get("orbit") else [(s["x"] * S, s["y"] * S, s["z"] * S) for s in SHARDS])
+    p = np.array([(s["x"] * S, s["y"] * S, s["z"] * S) for s in SHARDS])
     fx, aspect = shot["lens"] / SENSOR, SIZE[0] / SIZE[1]
     frames = []
     for eye, aim in zip(*camera(shot)):
@@ -102,8 +83,7 @@ def tracks(name):
             "d": [round(float(q)) for q in np.linalg.norm(v, axis=1) / S],
             "bearing": [round(math.degrees(math.atan2(q[0], q[1])) % 360, 2) for q in v],
         })
-    reveal = shot.get("beams", {}).get("reveal", {})
-    return {"fps": FPS, "start": START[name], "born": [round(reveal.get(key(s), 0.0), 3) for s in SHARDS], "frames": frames}
+    return {"fps": FPS, "frames": frames}
 
 
 def main():

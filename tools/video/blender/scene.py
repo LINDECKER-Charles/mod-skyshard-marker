@@ -11,6 +11,7 @@ FPS = 30
 SIZE = (1920, 804)  # 2.39:1, between the black bars of the 1920x1080 film
 
 DATA = json.loads((SCENE / "world.json").read_text(encoding="utf-8"))
+TIMING = json.loads((Path(__file__).resolve().parents[1] / "film" / "timing.json").read_text(encoding="utf-8"))
 SHARDS = DATA["shards"]
 X0, Y1 = DATA["x0"], DATA["y1"]
 

@@ -1,0 +1,27 @@
+{
+  "length": 50.4,
+  "clips": [
+    {"shot": "river", "at": 0, "until": 3.6, "from": 0},
+    {"shot": "autumn", "at": 3.6, "until": 5.4, "from": 0},
+    {"shot": "falls", "at": 5.4, "until": 7.2, "from": 0},
+    {"shot": "hero", "at": 7.2, "until": 16.2, "from": 0},
+    {"shot": "walk", "at": 16.2, "until": 27.0, "from": 0},
+    {"shot": "map", "at": 27.0, "until": 30.6, "from": 0},
+    {"shot": "marsh", "at": 30.6, "until": 32.4, "from": 0},
+    {"shot": "ice", "at": 32.4, "until": 34.2, "from": 0},
+    {"shot": "river", "at": 34.2, "until": 36.4, "from": 3.6},
+    {"shot": "autumn", "at": 36.4, "until": 38.0, "from": 1.8},
+    {"shot": "falls", "at": 38.0, "until": 39.6667, "from": 1.8},
+    {"shot": "summit", "at": 39.6667, "until": 50.4, "from": 0}
+  ],
+  "cues": {
+    "count": 1.8,
+    "marker": 10.8,
+    "title": 12.6,
+    "compass": 17.0,
+    "absorbed": 25.2,
+    "markers": 27.3,
+    "all": 41.62,
+    "card": 43.82
+  }
+}

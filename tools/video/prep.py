@@ -1,9 +1,9 @@
 """Turns the extracted game files into the arrays and textures the Blender scenes load (work/video/scene/).
 
-    python -I tools/video/prep.py [terrain|places|objects|trees|textures|shard ...]    (default: every step, in parallel)
+    python -I tools/video/prep.py [terrain|places|objects|trees|textures ...]    (default: every step, in parallel)
 
 Inputs: work/game-assets/world (heights, water, map markers: tools/visuals/build.py), work/video/assets (LOD meshes and
-textures, landscape textures, sky: see README.md), docs/original/mapping.csv and the Skyshard meshes of
+textures, landscape textures, sky: see README.md), docs/original/mapping.csv and the Skyshard textures of
 work/skyrim-se-skyshards. Everything stays under work/ (gitignored).
 """
 import json
@@ -18,7 +18,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "tools" / "visuals")]
 import game  # noqa: E402
-import nif  # noqa: E402
 import skylod  # noqa: E402
 
 ASSETS = ROOT / "work" / "video" / "assets"
@@ -104,24 +103,14 @@ def textures():
         png(ASSETS / f"textures/landscape/mountains/mountainslab02{kind}.dds", f"rock{kind}", mode="RGB")
     png(ASSETS / "textures/terrain/tamriel/trees/tamrieltreelod.dds", "trees")
     png(ASSETS / "textures/water/defaultwater.dds", "water_n", mode="RGB")
-    for s in ("skyrimaurorastreak01", "skyrimaurorastreak02", "skyrimauroraswirl01", "skyrimgalaxy", "skystars", "masser_full",
-              "secunda_full", "skyrimcloudsupper01", "skyrimcloudsupper02", "skyrimcloudshorizon01", "skyrimcloudslower02",
-              "skyrimclouds01"):
+    for s in ("skyrimaurorastreak01", "skyrimaurorastreak02", "skyrimgalaxy", "skystars", "skyrimcloudsupper01",
+              "skyrimcloudsupper02"):
         png(ASSETS / f"textures/sky/{s}.dds", f"sky_{s}")
-    for s in ("d", "n", "g", "b", "e", "fx"):
+    for s in ("d", "n", "g", "b", "fx"):
         png(SKYSHARDS / f"Textures/Deadmano/Skyshards/Skyshard_{s}.dds", f"shard_{s}")
 
 
-def shard():
-    shapes = nif.read(SKYSHARDS / "Meshes/Deadmano/Skyshards/Skyshard.nif").shapes
-    out = {}
-    for s in shapes:
-        out |= {f"{s.name}_v": s.vertices, f"{s.name}_n": s.normals, f"{s.name}_uv": s.uv, f"{s.name}_c": s.colors,
-                f"{s.name}_t": s.triangles}
-    np.savez(SCENE / "shard.npz", **{k: v for k, v in out.items() if v is not None})
-
-
-STEPS = {f.__name__: f for f in (terrain, places, objects, trees, textures, shard)}
+STEPS = {f.__name__: f for f in (terrain, places, objects, trees, textures)}
 
 
 def run(step):

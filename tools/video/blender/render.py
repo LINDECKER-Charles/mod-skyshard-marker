@@ -5,8 +5,8 @@
       --scale 0.5           fraction of 1920x804                   --samples 24 --clearance
 
 A run stops by itself, with the exit code 3, when Skyrim starts; launched again, it goes on with the missing frames.
-Frames go to work/video/frames/SHOT/. --clearance renders nothing: it prints how far the camera passes from the ground,
-the rocks, the buildings and the trees.
+Frames go to work/video/frames/SHOT/. --clearance renders nothing: every half second, it prints how far the camera is
+from the nearest surface of the scene, and what stands between it and the Skyshard of the shot.
 """
 import argparse
 import subprocess
@@ -17,13 +17,15 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import gameworld  # noqa: E402
+import cells  # noqa: E402
 import flight  # noqa: E402
+import grass  # noqa: E402
 import world  # noqa: E402
 from shots import AURORA, SHOTS  # noqa: E402
-from scene import CELL, FPS, ROOT, S, SCENE, SIZE, Y1, X0  # noqa: E402
+from scene import FPS, ROOT, S, SIZE  # noqa: E402
 
 GAME, PAUSED = "SkyrimSE.exe", 3  # the graphics card goes to the game first: exit code when it runs
 
@@ -35,8 +37,6 @@ def camera(shot):
     cam = world.link(bpy.data.objects.new("Camera", data))
     bpy.context.scene.camera = cam
     cam.rotation_mode = "QUATERNION"
-    if shot.get("orbit"):
-        data.dof.use_dof, data.dof.aperture_fstop = True, 1.2
     previous = None
     for f, (eye, aim) in enumerate(zip(*(map(Vector, a.tolist()) for a in flight.camera(shot)))):
         q = (aim - eye).to_track_quat("-Z", "Y")
@@ -46,37 +46,25 @@ def camera(shot):
         cam.location, cam.rotation_quaternion = eye, q
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_quaternion", frame=f)
-        if shot.get("orbit"):
-            data.dof.focus_distance = (eye - Vector((0, 0, 0.35))).length - 0.1
-            data.dof.keyframe_insert("focus_distance", frame=f)
     return cam
 
 
-def clearance(shot, cam):
-    """Distance from the camera to the ground, the rocks and buildings, and the trees, in game units, every half second."""
-    eyes = [bpy.context.scene.frame_set(f) or cam.matrix_world.translation.copy() for f in range(0, flight.length(shot), FPS // 2)]
-    heights = np.load(SCENE / "heights.npy")
-    box = np.array(eyes)
-    low, high = box.min(0) - 30, box.max(0) + 30
-    trees = []
-    for name in ("atlas", "rock"):
-        d = np.load(SCENE / f"objects_{name}.npz")
-        v = d["v"] * S
-        near = ((v > low) & (v < high)).all(1)
-        faces = d["t"][near[d["t"]].any(1)]
-        if len(faces):
-            used, index = np.unique(faces, return_inverse=True)
-            trees.append(BVHTree.FromPolygons([Vector(q) for q in v[used].tolist()], index.reshape(-1, 3).tolist()))
-    forest = np.load(SCENE / "trees.npz")["trees"][:, 1:4] * S
-    print("second: above ground, to a building, to a rock, to a tree")
-    for i, e in enumerate(eyes):
-        r = min(round(Y1 * 32 - 1 - e.y / CELL * 32), heights.shape[0] - 1)
-        c = round((e.x / CELL - X0) * 32)
-        ground = (e.z - heights[r, c] * S) / S
-        solid = [t.find_nearest(e, 30)[3] for t in trees]
-        wood = np.hypot(*(forest[:, :2] - np.array(e)[:2]).T)
-        wood = wood[np.abs(forest[:, 2] - e.z) < 14].min(initial=99) / S
-        print(f"{i / 2:5.1f}: {ground:7.0f}", *(f"{d / S:7.0f}" if d else "      -" for d in solid), f"{wood:7.0f}")
+def clearance(shot):
+    """Distance from the camera to the nearest surface, in game units, and what hides the Skyshard."""
+    sc = bpy.context.scene
+    graph = bpy.context.evaluated_depsgraph_get()
+    turn = [Vector((np.sin(a) * np.cos(e), np.cos(a) * np.cos(e), np.sin(e)))
+            for e in np.radians((-90, -45, 0, 45, 90)) for a in np.radians(range(0, 360, 30))]
+    goal = Vector([shot["about"][k] * S for k in "xyz"]) + Vector((0, 0, 30 * S))
+    eyes, _ = flight.camera(shot)
+    for f in range(0, len(eyes), FPS // 2):
+        eye = Vector(eyes[f].tolist())
+        near = min(((hit[1] - eye).length / S, hit[4].name) for hit in (sc.ray_cast(graph, eye, d, distance=20.0) for d in turn)
+                   if hit[0])
+        ahead = goal - eye
+        hit = sc.ray_cast(graph, eye, ahead.normalized(), distance=ahead.length - 0.35)
+        print(f"{f / FPS:5.1f} s: {near[0]:6.0f} units from {near[1][:34]:36} Skyshard {ahead.length / S:5.0f} away,",
+              f"behind {hit[4].name[:34]}" if hit[0] else "in sight", flush=True)
 
 
 def bloom():
@@ -99,6 +87,7 @@ def game_runs():
 
 def setup(args):
     sc = bpy.context.scene
+    bpy.context.preferences.system.gl_texture_limit = args.textures  # the scenes of the towns fill the graphics card
     sc.render.engine = "BLENDER_EEVEE"
     sc.render.resolution_x, sc.render.resolution_y = SIZE
     sc.render.resolution_percentage = round(args.scale * 100)
@@ -117,29 +106,30 @@ def setup(args):
 
 
 def build(shot):
-    cam = camera(shot)
-    if shot.get("orbit"):
-        world.studio()
-        return cam
-    m = shot["mood"]
+    camera(shot)
+    m, area = shot["mood"], shot.get("area")
     fog = world.atmosphere_group(m)
     world.sky(m)
-    world.terrain(shot["near"], fog, m)
+    world.terrain(area, fog, m)
     world.water(fog, m)
-    world.objects(fog, m)
-    world.trees(fog, m)
-    if shot.get("shard"):
-        place, absorbed = shot["shard"]
-        x, y, z = place["x"] * S, place["y"] * S, place["z"] * S
-        world.crystals([(x, y, z, 30)], fog, 1.1, absorbed)
-        world.halo((x, y, z + 0.3), 2.4, (0.06, 0.34, 1.0), 0.30, absorbed)
-        world.point_light((x, y, z + 0.9), (0.12, 0.5, 1.0), 110, 0.4, absorbed)
-    if shot.get("beams"):
-        world.beams(m, **shot["beams"])
+    world.objects(cells.around(area), fog, m)
+    world.trees(area, fog, m)
+    if area:
+        materials, land = cells.Materials(fog, m), cells.Land()
+        land.build(area, materials, world.link)
+        refs = gameworld.references()
+        refs = refs[refs["world"] == 0]
+        objects = cells.Objects(materials, world.link)
+        objects.place(refs, area)
+        grass.grow(land, area, flight.camera(shot)[0][::FPS // 2], materials, world.link)
+        crystals = refs[(refs["base"] == objects.crystal) & cells.inside(refs["p"], area)]
+        mine = np.linalg.norm(crystals["p"] - [shot["about"][k] for k in "xyz"], axis=1) < 1
+        assert mine.sum() == 1
+        world.crystals(crystals[~mine], fog, m.get("crystal", 0.35))
+        world.crystals(crystals[mine], fog, m.get("crystal", 0.35), shot.get("absorbed"))
     if shot.get("aurora"):
         world.aurora(m, AURORA)
     bpy.context.scene.view_settings.exposure = shot.get("exposure", 0.0)
-    return cam
 
 
 def main():
@@ -149,20 +139,20 @@ def main():
     ap.add_argument("--part", default="1/1")
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--samples", type=int, default=24)
+    ap.add_argument("--textures", default="CLAMP_OFF")
     ap.add_argument("--clearance", action="store_true")
     ap.add_argument("--out", default="frames")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
     shot = SHOTS[args.shot]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(args)
-    if args.clearance:
-        clearance(shot, camera(shot))
-        return
     t = time.time()
     build(shot)
     print(f"built in {time.time() - t:.1f} s", flush=True)
+    if args.clearance and shot.get("about"):
+        clearance(shot)
     part, parts = map(int, args.part.split("/"))
-    frames = [int(f) for f in args.frames.split(",")] if args.frames else range(part - 1, flight.length(shot), parts)
+    frames = [] if args.clearance and not args.frames else [int(f) for f in args.frames.split(",")] if args.frames else range(part - 1, flight.length(shot), parts)
     out = ROOT / "work" / "video" / args.out / args.shot
     out.mkdir(parents=True, exist_ok=True)
     sc = bpy.context.scene

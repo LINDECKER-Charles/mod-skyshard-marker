@@ -1,13 +1,20 @@
 """Skyrim, rebuilt in Blender from work/video/scene/ (tools/video/prep.py): terrain, water, distant objects, trees,
 Skyshard beams, height fog and sky. World units are the game's, times S; x is east, y north, z up."""
+import json
 import math
+import sys
+from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
-from nodes import Tree, clock, material
-from scene import CELL, FPS, S, SCENE, SHARDS, X0, Y1, key
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import gameworld  # noqa: E402
+import meshes  # noqa: E402
+from nodes import Tree, clock, material  # noqa: E402
+from scene import CELL, FPS, S, SCENE, X0, Y1  # noqa: E402
+
 
 def image(name, colour=True):
     img = bpy.data.images.load(str(SCENE / f"{name}.png"), check_existing=True)
@@ -87,7 +94,7 @@ def sky(m):
     if m.get("stars"):
         polar = t.combine(t.mul(x, 5.0), t.mul(y, 5.0))
         stars = t.image(image("sky_skystars"), polar)[0]
-        colour = t.mix(1.0, colour, t.mix(t.mul(t.smooth(z, 0.05, 0.45), m["stars"]), (0, 0, 0), stars), "ADD")
+        colour = t.mix(1.0, colour, t.mix(t.mul(t.smooth(z, 0.0, 0.25), m["stars"]), (0, 0, 0), stars), "ADD")
         band = t.combine(t.add(t.mul(x, 0.35), 0.3), t.add(t.mul(t.add(y, t.mul(x, 0.5)), 0.55), 0.35))
         milky = t.image(image("sky_skyrimgalaxy"), band)[0]
         colour = t.mix(1.0, colour, t.mix(t.mul(t.smooth(z, 0.02, 0.3), m["stars"] * 0.35), (0, 0, 0), milky), "ADD")
@@ -125,29 +132,26 @@ def _grid_faces(nr, nc):
     return np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1)
 
 
-def terrain(near, fog, m):
-    """Province at 256 units, `near` = (x0, x1, y0, y1) cells at the full 128 units of the game, joined without gaps."""
+def terrain(area, fog, m):
+    """Distant landscape, one point every 256 units, with a hole over `area` = (x0, x1, y0, y1): the cells of cells.py."""
     h = np.load(SCENE / "heights.npy")
     rows, cols = np.arange(1, h.shape[0], 2), np.arange(0, h.shape[1], 2)
     x, y = _positions(rows, cols)
     faces = _grid_faces(len(rows), len(cols))
-    nx0, nx1, ny0, ny1 = near
-    c0, c1 = (nx0 - X0) * 32, (nx1 - X0) * 32
-    r0, r1 = (Y1 - ny1) * 32 - 1, (Y1 - ny0) * 32 - 1
-    inside = np.zeros(faces.shape[:2], bool)
-    inside[(r0 - 1) // 2:(r1 - 1) // 2, c0 // 2:c1 // 2] = True
-    far = mesh("Terrain far", np.stack([x, y, h[np.ix_(rows, cols)] * S], -1).reshape(-1, 3), faces[~inside])
+    if area:
+        x0, x1, y0, y1 = area
+        faces[(Y1 - y1) * 16 - 1:(Y1 - y0) * 16 - 1, (x0 - X0) * 16:(x1 - X0) * 16] = -1
+    faces = faces.reshape(-1, 4)
+    far = link(mesh("Terrain far", np.stack([x, y, h[np.ix_(rows, cols)] * S], -1).reshape(-1, 3), faces[faces[:, 0] >= 0]))
+    far.data.materials.append(terrain_material(fog, m))
 
-    rows, cols = np.arange(r0, r1 + 1), np.arange(c0, c1 + 1)
-    x, y = _positions(rows, cols)
-    z = h[np.ix_(rows, cols)].astype(np.float32).copy()
-    for edge in (z[0], z[-1], z[:, 0], z[:, -1]):
-        edge[1:-1:2] = (edge[:-2:2] + edge[2::2]) / 2
-    close = mesh("Terrain near", np.stack([x, y, z * S], -1).reshape(-1, 3),
-                 _grid_faces(len(rows), len(cols)).reshape(-1, 4))
-    mat = terrain_material(fog, m)
-    for o in (link(far), link(close)):
-        o.data.materials.append(mat)
+
+def outside(x, y, area):
+    """Which places, in scene units, the detailed cells do not cover."""
+    if not area:
+        return np.ones(len(x), bool)
+    x0, x1, y0, y1 = (k * CELL for k in area)
+    return ~((x >= x0) & (x < x1) & (y >= y0) & (y < y1))
 
 
 def terrain_material(fog, m):
@@ -218,14 +222,16 @@ def water(fog, m):
     o.data.materials.append(mat)
 
 
-def objects(fog, m):
+def objects(area, fog, m):
     """Buildings with the atlas of the distant objects, rocks with the game's repeating mountain texture."""
     for name in ("atlas", "rock"):
         d = np.load(SCENE / f"objects_{name}.npz")
         uv = d["uv"].copy()
         uv[:, 1] = 1 - uv[:, 1]
         rock = name == "rock"
-        o = link(mesh(f"Distant {name}", d["v"] * S, d["t"], uv, smooth=rock))
+        v = d["v"] * S
+        centre = v[d["t"]].mean(1)
+        o = link(mesh(f"Distant {name}", v, d["t"][outside(centre[:, 0], centre[:, 1], area)], uv, smooth=rock))
         mat, t, out = material(f"Distant {name}")
         uvm = t.node("ShaderNodeUVMap").outputs[0]
         geo = t.node("ShaderNodeNewGeometry")
@@ -254,7 +260,7 @@ def objects(fog, m):
         o.data.materials.append(mat)
 
 
-def trees(fog, m):
+def trees(area, fog, m):
     """Every distant tree of the game: crossed billboards of its tree LOD atlas, instanced at their positions."""
     d = np.load(SCENE / "trees.npz")
     protos = bpy.data.collections.new("Tree types")
@@ -291,6 +297,7 @@ def trees(fog, m):
         protos.objects.link(o)
 
     a = d["trees"]
+    a = a[outside(a[:, 1] * S, a[:, 2] * S, area)]
     pts = bpy.data.meshes.new("Forest")
     pts.vertices.add(len(a))
     pts.vertices.foreach_set("co", (a[:, 1:4] * S).astype(np.float32).ravel())
@@ -325,48 +332,6 @@ def trees(fog, m):
 
 
 # ---------------------------------------------------------------- Skyshards
-def beams(m, width=1.0, height=1.0, strength=1.0, only=None, reveal=None, gone=None):
-    """The light beam Skyshards puts over each crystal (SkyshardBeacon.nif: 2335 units tall, 40 and 131 wide), as one
-    camera-facing column each. `reveal`, `gone` = {(hold, objective): second it lights up, goes out}."""
-    mat, t, out = material("Beams")
-    uv = t.node("ShaderNodeUVMap").outputs[0]
-    u, v, _ = t.xyz(uv)
-    seen = t.node("ShaderNodeCameraData").outputs["View Distance"]
-    wanted = t.math("MINIMUM", t.math("MAXIMUM", t.mul(seen, 0.0042), 0.30), 131 * S * width)
-    across = t.mul(t.math("ABSOLUTE", t.sub(t.mul(u, 2.0), 1.0)), t.div(131 * S * width, wanted))
-    core = t.math("EXPONENT", t.mul(t.mul(across, across), -60.0))
-    halo = t.mul(t.math("EXPONENT", t.mul(t.mul(across, across), -7.0)), 0.16)
-    edge = t.smooth(across, 1.0, 0.7)
-    fade = t.mul(t.pow(t.math("MAXIMUM", t.sub(1.0, v), 0.0), 1.6), t.smooth(v, 0.0, 0.01))
-    now = clock(t, FPS)
-    born = t.node("ShaderNodeAttribute", attribute_type="OBJECT", attribute_name="born").outputs["Fac"]
-    age = t.sub(now, born)
-    died = t.node("ShaderNodeAttribute", attribute_type="OBJECT", attribute_name="gone").outputs["Fac"]
-    on = t.mul(t.smooth(age, 0.0, 0.5), t.smooth(t.sub(now, died), 0.4, 0.0))
-    flash = t.add(1.0, t.mul(t.math("EXPONENT", t.mul(t.math("MAXIMUM", age, 0.0), -2.6)), 3.0))
-    grow = t.smooth(t.sub(t.mul(t.math("MAXIMUM", age, 0.0), 1.6), v), 0.0, 0.25)
-    power = t.mul(t.mul(t.mul(t.mul(t.add(core, halo), fade), edge), t.mul(on, grow)), flash)
-    colour = t.mix(core, (0.02, 0.32, 1.0), (0.45, 0.85, 1.0))
-    out(t.add_shader(t.emission(colour, t.mul(power, 9.0 * strength)), t.transparent()))
-    mat.surface_render_method = "BLENDED"
-    w, h = 131 * S * width, 2335 * S * height
-    verts = np.array([(-w, 0, 0), (w, 0, 0), (w, 0, h), (-w, 0, h)])
-    proto = mesh("Beam", verts, np.array([(0, 1, 2, 3)]), np.array([(0, 0), (1, 0), (1, 1), (0, 1)]), smooth=False)
-    proto.data.materials.append(mat)
-    cam = bpy.context.scene.camera
-    for s in SHARDS:
-        name = key(s)
-        if only is not None and name not in only:
-            continue
-        o = link(bpy.data.objects.new(f"beam {name}", proto.data))
-        o.location = (s["x"] * S, s["y"] * S, s["z"] * S)
-        o["born"] = float((reveal or {}).get(name, -100.0))
-        o["gone"] = float((gone or {}).get(name, 1e6))
-        o.visible_shadow = False
-        face = o.constraints.new("LOCKED_TRACK")
-        face.target, face.track_axis, face.lock_axis = cam, "TRACK_NEGATIVE_Y", "LOCK_Z"
-
-
 def aurora(m, curtains):
     """Northern lights: wavy curtains wearing the game's aurora streaks. Each curtain: azimuth, span, distance, base,
     height (degrees and world units), colour, strength."""
@@ -388,8 +353,8 @@ def aurora(m, curtains):
         a1 = t.image(image("sky_skyrimaurorastreak01"), t.combine(su, t.add(t.mul(v, 0.72), 0.14)), "REPEAT")[1]
         a2 = t.image(image("sky_skyrimaurorastreak02"), t.combine(t.add(t.mul(su, 1.7), 0.3), t.add(t.mul(v, 0.72), 0.12)))[1]
         ends = t.mul(t.smooth(u, 0.0, span / 26 * 0.22), t.smooth(u, span / 26, span / 26 * 0.78))
-        tall = t.mul(t.smooth(v, 0.0, 0.22), t.smooth(v, 1.0, 0.18))
-        wave = t.add(0.35, t.mul(t.noise(t.combine(t.mul(u, 2.2), 0.0), 1.0, 3.0, w=t.mul(now, 0.12)), 1.1))
+        tall = t.mul(t.math("POWER", t.smooth(v, 0.0, 0.42), 1.6), t.smooth(v, 1.0, 0.30))
+        wave = t.mul(t.smooth(t.noise(t.combine(t.mul(u, 1.3), 0.0), 1.0, 3.0, w=t.mul(now, 0.10)), 0.30, 0.68), 1.25)
         power = t.mul(t.mul(t.mul(t.add(t.mul(a1, 0.8), t.mul(a2, 0.9)), ends), tall), wave)
         tint = t.mix(t.smooth(v, 0.15, 0.85), colour, (0.30, 0.10, 0.55))
         out(t.add_shader(t.emission(tint, t.mul(power, strength)), t.transparent()))
@@ -401,34 +366,15 @@ def aurora(m, curtains):
         c.use_z = False
 
 
-def moons(size, where, name="Moon", tex="sky_masser_full", glow=1.0):
-    """A moon of the game's sky, kept at the same place of the sky while the camera moves."""
-    mat, t, out = material(name)
-    colour, alpha = t.image(image(tex), t.node("ShaderNodeUVMap").outputs[0], "CLIP")
-    out(t.mix_shader(alpha, t.transparent(), t.emission(colour, glow)))
-    mat.surface_render_method = "BLENDED"
-    v = np.array([(-size, 0, -size), (size, 0, -size), (size, 0, size), (-size, 0, size)])
-    o = link(mesh(name, v, np.array([(0, 1, 2, 3)]), np.array([(0, 0), (1, 0), (1, 1), (0, 1)]), smooth=False))
-    o.data.materials.append(mat)
-    o.visible_shadow = False
-    o.parent = None
-    empty = link(bpy.data.objects.new(f"{name} anchor", None))
-    c = empty.constraints.new("COPY_LOCATION")
-    c.target = bpy.context.scene.camera
-    o.parent = empty
-    o.location = where
-    f = o.constraints.new("TRACK_TO")
-    f.target, f.track_axis, f.up_axis = bpy.context.scene.camera, "TRACK_NEGATIVE_Y", "UP_Z"
-
-
-def crystals(places, fog=None, power=1.0, absorbed_at=None):
+def crystals(refs, fog, power=1.0, absorbed_at=None):
     """The Skyshard of Deadmano's mod, from its own mesh and textures: an inner glow seen through the facets, bright
-    veins, and the additive shell of its effect shader. `places` = [(x, y, z, turn in degrees)] in scene units."""
-    d = np.load(SCENE / "shard.npz")
-    for part in ("SkyshardBase", "SkyshardGlow"):
-        uv = d[f"{part}_uv"].copy()
+    veins, and the additive shell of its effect shader. `refs`: its references in the plugin (gameworld.py)."""
+    d = np.load(meshes.cache_path("Deadmano/Skyshards/Skyshard.nif"))
+    for i, shape in enumerate(json.loads(str(d["shapes"]))):
+        part = shape["name"]
+        uv = d[f"uv{i}"].copy()
         uv[:, 1] = 1 - uv[:, 1]
-        proto = mesh(part, d[f"{part}_v"] * S, d[f"{part}_t"], uv, smooth=False)
+        proto = mesh(part, d[f"v{i}"] * S, d[f"t{i}"], uv, smooth=False)
         mat, t, out = material(part)
         uvm = t.node("ShaderNodeUVMap").outputs[0]
         geo = t.node("ShaderNodeNewGeometry")
@@ -457,7 +403,7 @@ def crystals(places, fog=None, power=1.0, absorbed_at=None):
             body = t.principled(t.mix(0.75, t.image(image("shard_d"), uvm)[0], (0.01, 0.05, 0.16)), 0.10,
                                 normal.outputs[0], IOR=1.6)
             shader = t.add_shader(body, t.emission(light, t.mul(t.mul(beat, life), 1.5 * power)))
-            out(t.group(fog, Shader=shader) if fog else shader)
+            out(t.group(fog, Shader=shader))
         else:
             u, v, _ = t.xyz(uvm)
             fx = t.lum(t.image(image("shard_fx"), t.combine(t.add(u, t.mul(now, 0.05)), t.add(v, t.mul(now, 0.02))))[0])
@@ -466,129 +412,9 @@ def crystals(places, fog=None, power=1.0, absorbed_at=None):
             out(t.add_shader(t.emission((0.12, 0.55, 1.0), glowing), t.transparent()))
             mat.surface_render_method = "BLENDED"
         proto.data.materials.append(mat)
-        for x, y, z, turn in places:
+        for ref, turn in zip(refs, gameworld.rotation(refs["r"])):
             o = link(bpy.data.objects.new(part, proto.data))
-            o.location, o.rotation_euler = (x, y, z), (0, 0, math.radians(turn))
+            m = Matrix((turn * float(ref["scale"])).tolist()).to_4x4()
+            m.translation = [float(v) * S for v in ref["p"]]
+            o.matrix_world = m
             o.visible_shadow = part == "SkyshardBase"
-
-
-def halo(where, size, colour, strength, dies_at=None):
-    """Soft round glow that faces the camera, for the light an object spreads in the air."""
-    mat, t, out = material("Halo")
-    u, v, _ = t.xyz(t.node("ShaderNodeUVMap").outputs[0])
-    r = t.vec("LENGTH", t.combine(t.sub(t.mul(u, 2.0), 1.0), t.sub(t.mul(v, 2.0), 1.0)))
-    f = t.mul(t.pow(t.smooth(r, 1.0, 0.0), 2.6), strength)
-    if dies_at is not None:
-        f = t.mul(f, t.smooth(clock(t, FPS), dies_at + 0.9, dies_at))
-    out(t.add_shader(t.emission(colour, f), t.transparent()))
-    mat.surface_render_method = "BLENDED"
-    k = size
-    o = link(mesh("Halo", np.array([(-k, 0, -k), (k, 0, -k), (k, 0, k), (-k, 0, k)]), np.array([(0, 1, 2, 3)]),
-                  np.array([(0, 0), (1, 0), (1, 1), (0, 1)]), smooth=False))
-    o.data.materials.append(mat)
-    o.location = where
-    o.visible_shadow = False
-    f = o.constraints.new("TRACK_TO")
-    f.target, f.track_axis, f.up_axis = bpy.context.scene.camera, "TRACK_NEGATIVE_Y", "UP_Z"
-    return o
-
-
-def point_light(where, colour, energy, radius=0.2, dies_at=None):
-    data = bpy.data.lights.new("Point", "POINT")
-    data.color, data.energy, data.shadow_soft_size = colour, energy, radius
-    if dies_at is not None:
-        for f, e in ((dies_at, energy), (dies_at + 0.9, 0.0)):
-            data.energy = e
-            data.keyframe_insert("energy", frame=round(f * FPS))
-    o = link(bpy.data.objects.new("Point", data))
-    o.location = where
-    return o
-
-
-def studio():
-    """The hero shot: the crystal alone on wet rock of the game, in the dark, lit by itself; dust in the air."""
-    w = bpy.data.worlds.new("Dark")
-    bpy.context.scene.world = w
-    w.node_tree.nodes.clear()
-    t = Tree(w.node_tree)
-    bg = t.node("ShaderNodeBackground")
-    up = t.xyz(t.vec("NORMALIZE", t.node("ShaderNodeTexCoord").outputs["Generated"]))[2]
-    t.link(t.mix(t.smooth(up, -0.1, 0.5), (0.0010, 0.0022, 0.0050), (0.0006, 0.0012, 0.003)), bg.inputs[0])
-    w.node_tree.links.new(bg.outputs[0], t.node("ShaderNodeOutputWorld").inputs[0])
-
-    n, half = 420, 16.0
-    k = np.linspace(-1, 1, n)
-    k = np.sign(k) * np.abs(k) ** 1.7 * half  # finer near the crystal
-    x, y = np.meshgrid(k, k)
-    rng = np.random.default_rng(3)
-    z = np.zeros_like(x)
-    for f, a in ((0.22, 0.55), (0.5, 0.26), (1.1, 0.11), (2.4, 0.045), (5.0, 0.018), (11.0, 0.007)):
-        for _ in range(3):
-            q, ph = rng.uniform(0, 2 * np.pi, 2)
-            z += a * np.abs(np.sin((x * np.cos(q) + y * np.sin(q)) * f + ph + 0.8 * np.sin(y * f * 0.7 + ph)))
-    r = np.hypot(x, y)
-    z = (z - z[n // 2, n // 2]) * 0.16 * np.clip(r / 1.4, 0.25, 1.0)
-    z = np.minimum(z, 0.03 + 0.05 * r) + np.clip(r - 5.5, 0, None) ** 1.35 * 0.05  # never in front of the camera
-    floor = link(mesh("Floor", np.stack([x, y, z], -1).reshape(-1, 3), _grid_faces(n, n).reshape(-1, 4)))
-    mat, t, out = material("Floor")
-    p = t.node("ShaderNodeNewGeometry").outputs["Position"]
-    a = t.image(image("rock"), t.vec("SCALE", p, scale=0.16))[0]
-    b = t.image(image("rock"), t.vec("SCALE", p, scale=0.61))[0]
-    c = t.mix(0.5, a, b)
-    wet = t.smooth(t.noise(p, 0.5, 5.0), 0.42, 0.62)
-    bump = t.bump(t.add(t.lum(b), t.mul(t.noise(p, 6.0, 8.0, 0.65), 0.5)), 0.75, 0.10)
-    out(t.principled(t.mix(1.0, c, t.mix(wet, (0.75,) * 3, (0.35,) * 3), "MULTIPLY"), t.sub(0.62, t.mul(wet, 0.5)), bump))
-    floor.data.materials.append(mat)
-
-    crystals([(0, 0, 0.09, 20)], power=0.85)
-    point_light((0, 0, 0.42), (0.10, 0.50, 1.0), 24, 0.25)
-    point_light((0.25, -0.75, 0.22), (0.12, 0.55, 1.0), 5, 0.3)
-    for where, colour, energy, size in (((-3.2, 4.2, 3.2), (0.35, 0.62, 1.0), 210, 1.6), ((4.0, 2.6, 1.4), (1.0, 0.62, 0.34), 60, 0.9)):
-        data = bpy.data.lights.new("Rim", "AREA")
-        data.color, data.energy, data.size = colour, energy, size
-        o = link(bpy.data.objects.new("Rim", data))
-        o.location = where
-        o.rotation_euler = (Vector((0, 0, 0.35)) - Vector(where)).to_track_quat("-Z", "Y").to_euler()
-    halo((0, 0.35, 0.45), 1.9, (0.05, 0.30, 0.95), 0.11)
-    dust(900, 5.5, 2.6)
-
-
-def dust(count, spread, height):
-    rng = np.random.default_rng(11)
-    p = np.stack([rng.uniform(-spread, spread, count), rng.uniform(-spread, spread, count), rng.uniform(0.05, height, count)], -1)
-    p = p[p[:, 1] > -0.9]  # none against the lens
-    count = len(p)
-    pts = bpy.data.meshes.new("Dust")
-    pts.vertices.add(count)
-    pts.vertices.foreach_set("co", p.astype(np.float32).ravel())
-    pts.attributes.new("size", "FLOAT", "POINT").data.foreach_set("value", rng.uniform(0.25, 1.0, count).astype(np.float32) ** 2)
-    o = link(bpy.data.objects.new("Dust", pts))
-    g = bpy.data.node_groups.new("Dust", "GeometryNodeTree")
-    g.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
-    g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    t = Tree(g)
-    gin, gout = t.node("NodeGroupInput"), t.node("NodeGroupOutput")
-    now = clock(t, FPS)
-    n = t.node("ShaderNodeTexNoise", noise_dimensions="4D")
-    n.inputs["Scale"].default_value = 0.7
-    g.links.new(t.node("GeometryNodeInputPosition").outputs[0], n.inputs["Vector"])
-    g.links.new(t.mul(now, 0.09), n.inputs["W"])
-    drift = t.vec("SCALE", t.vec("SUBTRACT", n.outputs["Color"], (0.5, 0.5, 0.42)), scale=1.6)
-    move = t.node("GeometryNodeSetPosition")
-    g.links.new(gin.outputs[0], move.inputs["Geometry"])
-    g.links.new(drift, move.inputs["Offset"])
-    ball = t.node("GeometryNodeMeshIcoSphere")
-    ball.inputs["Radius"].default_value = 0.0075
-    mat, m, out = material("Dust")
-    out(m.emission((0.35, 0.75, 1.0), 2.2))
-    paint = t.node("GeometryNodeSetMaterial")
-    paint.inputs["Material"].default_value = mat
-    g.links.new(ball.outputs[0], paint.inputs["Geometry"])
-    inst = t.node("GeometryNodeInstanceOnPoints")
-    size = t.node("GeometryNodeInputNamedAttribute", data_type="FLOAT")
-    size.inputs["Name"].default_value = "size"
-    g.links.new(move.outputs[0], inst.inputs["Points"])
-    g.links.new(paint.outputs[0], inst.inputs["Instance"])
-    g.links.new(size.outputs["Attribute"], inst.inputs["Scale"])
-    g.links.new(inst.outputs[0], gout.inputs[0])
-    o.modifiers.new("Dust", "NODES").node_group = g
