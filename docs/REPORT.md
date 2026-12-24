@@ -347,15 +347,20 @@ que là.
     propriétés VMAD, que les sauvegardes existantes ne recevraient pas. Variables de script uniquement : rien ne change
     dans le plugin hors la version du patch. Confirmé en jeu par le mainteneur : la page s'affiche désormais
     rapidement.
-40. **Film de présentation, à la demande du mainteneur.** 80 s en 1920x1080, en anglais et en français, généré par
-    `tools/video/` : relief, bâtiments et arbres lointains (LOD) du jeu rendus dans Blender, cristal de Skyshards,
-    marqueurs, boussole et polices des fichiers d'interface, positions des Skyshards de `mapping.csv` et du plugin.
-    Musiques et sons viennent uniquement du jeu et de Skyshards, sans voix off, à la demande du mainteneur.
-    - Le film affiche en permanence qu'il ne s'agit pas de captures en jeu, puis crédite Bethesda et Deadmano au
-      carton de fin.
+40. **Film de présentation, à la demande du mainteneur.** 50 s en 1920x1080, en anglais et en français, titres seulement,
+    généré par `tools/video/` et rendu dans Blender : vraies cellules extérieures du jeu, avec chaque objet à la place, à
+    la rotation et à l'échelle que lui donnent les plugins (modèles complets, relief peint, herbe), puis terrain lointain
+    du jeu au-delà. Musiques et sons viennent uniquement du jeu et de Skyshards, sans voix off, à la demande du
+    mainteneur.
+    - Une première version de 80 s, bâtie sur le seul terrain lointain, montrait des Skyshards en l'air : les rochers,
+      tours et épaves qui les portent n'y figurent pas (57 sur 108 à plus de 150 unités au-dessus du relief nu).
+    - Placement mesuré par lancer de rayons (`support.py`) : les 108 Skyshards sont à moins de 25 unités d'une surface,
+      88 sur un objet et 20 sur le relief ; 107 ont le pied enfoncé sur tout son pourtour. Le dernier (Hjaalmarch 80)
+      dépasse de 7,6 unités d'un côté, comme le place le plugin de Skyshards ; il n'est pas filmé.
+    - Convention de rotation vérifiée contre le terrain lointain compilé par Bethesda : écart médian de 0,0 unité.
+    - Le film indique, au début et au carton de fin, qu'il ne s'agit pas de captures en jeu, et crédite Bethesda et
+      Deadmano. Les colonnes de lumière de Skyshards n'y sont pas (option du MCM du mod).
     - Rien d'extrait du jeu ni de rendu n'est versionné : tout reste sous `work/video/`, polices comprises.
-    - Les énigmes, le libellé du menu et la notification restent en anglais dans la version française, comme dans le
-      mod. Le scénario de sauvegarde (22 marqueurs restaurés, Whiterun et Haafingar) est un exemple.
     - Non publié. La musique du jeu peut déclencher une réclamation de droits sur une plateforme vidéo.
 
 ## Mapping objectifs ↔ Skyshards
