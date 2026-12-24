@@ -255,8 +255,8 @@
         marker(p.x, p.y - 6 * near, size, age, { art: `marker-${hold}`, colour: HOLD_COLOURS[hold], alpha: dim });
       });
     const alpha = between(t, 63.7, 70.6, 0.3);
-    text(String(count), 940, 452, 230, { font: "Game", align: "right", alpha });
-    text(TEXT.all, 976, 452, 74, { alpha });
+    text(String(count), 940, 392, 230, { font: "Game", align: "right", alpha });
+    text(TEXT.all, 976, 392, 74, { alpha });
   }
 
   function renderAt(t) {

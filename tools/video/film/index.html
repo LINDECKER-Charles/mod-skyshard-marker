@@ -16,6 +16,8 @@
       #picture-shade, #flash, #overlay { position: absolute; left: 0; width: 1920px; }
       #picture-shade, #flash { top: 138px; height: 804px; }
       #picture-shade { z-index: 3; background: #02060c; opacity: 0; }
+      #scrim { position: absolute; z-index: 3; left: 0; top: 600px; width: 1920px; height: 342px;  /* captions stay legible on snow */
+               background: linear-gradient(rgba(2, 6, 12, 0), rgba(2, 6, 12, 0.62) 62%, rgba(2, 6, 12, 0.5)); }
       #flash { z-index: 4; background: #cfeaff; opacity: 0; mix-blend-mode: screen; }
       #overlay { z-index: 5; top: 0; height: 1080px; }
       .line { position: absolute; left: 160px; width: 1600px; z-index: 6; text-align: center; font-size: 66px; line-height: 1.15;
@@ -36,7 +38,7 @@
       #title h2 { font-family: "Game Light"; font-weight: normal; font-size: 92px; line-height: 1.1; letter-spacing: 0.105em; text-transform: uppercase; white-space: nowrap; }
       #title p { margin-top: 26px; font-size: 42px; line-height: 1.25; color: #cfe3f2; }
       .rule { height: 3px; margin: 16px 0 14px; background: linear-gradient(90deg, #bfe3ff, rgba(120, 190, 255, 0.0)); transform-origin: left; }
-      #card { position: absolute; z-index: 6; left: 160px; top: 240px; width: 1600px; text-align: center; }
+      #card { position: absolute; z-index: 6; left: 160px; top: 200px; width: 1600px; text-align: center; }
       #card h1 { font-size: 112px; line-height: 1.05; }
       #card h1 em { font-style: normal; font-family: "Game Light"; }
       #card .rule { width: 900px; margin: 14px auto 18px; transform-origin: center; background: linear-gradient(90deg, rgba(120, 190, 255, 0), #bfe3ff, rgba(120, 190, 255, 0)); }
@@ -58,6 +60,7 @@
       <video id="v-map" class="clip" src="assets/clips/map.mp4" data-start="48.6" data-duration="8.55" data-track-index="0" muted playsinline></video>
       <video id="v-throat" class="clip" src="assets/clips/throat.mp4" data-start="57.15" data-duration="22.85" data-track-index="0" muted playsinline></video>
 
+      <div id="scrim" data-layout-ignore></div>
       <div id="picture-shade" data-layout-ignore></div>
       <div id="flash" data-layout-ignore></div>
       <canvas id="overlay" width="1920" height="1080" data-layout-ignore></canvas>
@@ -90,7 +93,7 @@
       <div id="switch" class="clip line low" data-start="54.0" data-duration="3.15" data-track-index="1" style="font-size: 52px"><span>{{switch}}</span></div>
 
       <div id="summit" class="clip line hand low" data-start="58.0" data-duration="4.6" data-track-index="1" style="font-size: 54px; white-space: nowrap"><span>{{riddle100}}</span></div>
-      <div id="holds" class="clip line" data-start="66.6" data-duration="4.1" data-track-index="1" style="top: 490px"><span>{{holds}}</span></div>
+      <div id="holds" class="clip line" data-start="66.6" data-duration="4.1" data-track-index="1" style="top: 424px"><span>{{holds}}</span></div>
 
       <div id="card" class="clip" data-start="70.8" data-duration="9.2" data-track-index="1">
         <h1><span id="card-a" style="display: inline-block">Skyshards <em>Quest Markers</em></span></h1>

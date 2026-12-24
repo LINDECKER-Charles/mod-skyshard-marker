@@ -19,7 +19,7 @@
     "option": "Show quest markers",
     "switch": "Hide or show them any time. Optional menu, with SkyUI.",
     "all": "quest markers",
-    "holds": "9 holds. Not one left to luck.",
+    "holds": "One for each Skyshard, in all 9 holds.",
     "free": "Free on Nexus Mods",
     "requires": "Requires Skyshards by Deadmano · Skyrim SE 1.5.97 and 1.6 · No SKSE needed",
     "credits": "Fan-made mod, not affiliated with Bethesda. World, music and sounds: The Elder Scrolls V: Skyrim, © Bethesda Softworks. Skyshards © Deadmano, GPL-3.0."
@@ -44,7 +44,7 @@
     "option": "Show quest markers",
     "switch": "À masquer ou afficher à tout moment. Menu optionnel, avec SkyUI.",
     "all": "marqueurs de quête",
-    "holds": "9 châtelleries. Plus rien au hasard.",
+    "holds": "Un par Skyshard, dans les 9 châtelleries.",
     "free": "Gratuit sur Nexus Mods",
     "requires": "Nécessite Skyshards de Deadmano · Skyrim SE 1.5.97 et 1.6 · Sans SKSE",
     "credits": "Mod de fan, sans lien avec Bethesda. Monde, musique et sons : The Elder Scrolls V: Skyrim, © Bethesda Softworks. Skyshards © Deadmano, GPL-3.0."
