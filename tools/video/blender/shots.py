@@ -70,8 +70,8 @@ SHOTS = {
         path=[(0, 1500, 260, 760, -420, 60, -60), (3.6, 1050, -60, 560, -220, 40, -30)]),
     # A ruined stone frame in the marsh of Morthal, and an iceberg of the Sea of Ghosts.
     "marsh": dict(
-        mood=DAWN | dict(sun=sun_vector(170, 34), fog=0.0009, ambient=2.4), area=(-13, -8, 15, 20), about=ARCH, lens=30, exposure=0.9,
-        path=[(0, 345, -480, 300, 0, 10, 55), (1.9, 290, -390, 262, 0, 10, 45)]),
+        mood=DAWN | dict(sun=sun_vector(112, 36), fog=0.0009, ambient=2.4), area=(-13, -8, 15, 20), about=ARCH, lens=30, exposure=0.9,
+        path=[(0, 143, -500, 285, 18, 0, 58), (1.9, 137, -397, 250, 15, 0, 48)]),
     "ice": dict(
         mood=DAWN | dict(sun=sun_vector(150, 18), fog=0.0009), area=(35, 40, 24, 29), about=ICEBERG, lens=28, exposure=0.5,
         path=[(0, -770, 855, 330, 0, 0, 120), (1.9, -777, 564, 300, 0, 0, 100)]),
