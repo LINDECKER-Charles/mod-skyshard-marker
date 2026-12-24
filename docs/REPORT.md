@@ -357,6 +357,8 @@ que là.
     - Placement mesuré par lancer de rayons (`support.py`) : les 108 Skyshards sont à moins de 25 unités d'une surface,
       88 sur un objet et 20 sur le relief ; 107 ont le pied enfoncé sur tout son pourtour. Le dernier (Hjaalmarch 80)
       dépasse de 7,6 unités d'un côté, comme le place le plugin de Skyshards ; il n'est pas filmé.
+    - Ajout au décor du jeu : une faible lumière bleue au pied de chaque Skyshard, éteinte à l'absorption. Sans elle, le
+      cristal semble découpé sur le sol, même enfoncé.
     - Convention de rotation vérifiée contre le terrain lointain compilé par Bethesda : écart médian de 0,0 unité.
     - Le film indique, au début et au carton de fin, qu'il ne s'agit pas de captures en jeu, et crédite Bethesda et
       Deadmano. Les colonnes de lumière de Skyshards n'y sont pas (option du MCM du mod).
