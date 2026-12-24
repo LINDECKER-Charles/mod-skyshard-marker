@@ -48,7 +48,7 @@ the launcher of the local AI Video Toolkit).
 | `blender/cells.py`, `grass.py` | The cells around the camera: objects, landscape, falling water, grass |
 | `blender/world.py`, `nodes.py`, `render.py` | Sky, water, distant land and crystals, shader helpers, renderer |
 | `blender/scene.py`, `shots.py`, `flight.py` | Constants, shots (light, camera paths), and where each Skyshard is on each frame |
-| `make.py`, `build_film.py` | The long render from start to end; encoding of the clips and assembly of the page |
+| `make.py`, `processes.py`, `build_film.py` | The long render from start to end; the programs it gives way to; encoding of the clips and assembly of the page |
 | `film/` | Titles in both languages, page, and the overlay of markers and compass that follows the camera |
 
 The film is cut on the music: a bar of the main theme lasts 1.8 s. `film/timing.json` holds the length, the cuts and the

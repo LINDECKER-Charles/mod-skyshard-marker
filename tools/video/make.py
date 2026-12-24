@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "blender"))
 import flight  # noqa: E402
+import processes  # noqa: E402
 from scene import ROOT  # noqa: E402
 from shots import SHOTS  # noqa: E402
 
@@ -53,8 +54,8 @@ DRAFT = Pass("draft", 5, ("--part", "1/5", "--scale", "0.25", "--samples", "8", 
 
 def running():
     """(Skyrim, Blender): how many of each."""
-    found = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True).stdout.lower()
-    return found.count(b'"skyrimse.exe"'), found.count(b'"blender.exe"')
+    found = processes.names()
+    return found.count(processes.GAME), found.count(processes.BLENDER)
 
 
 def wait_for_the_card(calm=CALM):

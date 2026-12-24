@@ -9,7 +9,6 @@ Frames go to work/video/frames/SHOT/. --clearance renders nothing: every half se
 from the nearest surface of the scene, and what stands between it and the Skyshard of the shot.
 """
 import argparse
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -23,11 +22,12 @@ import gameworld  # noqa: E402
 import cells  # noqa: E402
 import flight  # noqa: E402
 import grass  # noqa: E402
+import processes  # noqa: E402
 import world  # noqa: E402
 from shots import AURORA, SHOTS  # noqa: E402
 from scene import FPS, ROOT, S, SIZE  # noqa: E402
 
-GAME, PAUSED = "SkyrimSE.exe", 3  # the graphics card goes to the game first: exit code when it runs
+PAUSED = 3  # the graphics card goes to the game first: exit code when it runs
 
 
 def camera(shot):
@@ -78,11 +78,6 @@ def bloom():
         glare.inputs[name].default_value = value
     tree.links.new(picture.outputs["Image"], glare.inputs["Image"])
     tree.links.new(glare.outputs["Image"], out.inputs[0])
-
-
-def game_runs():
-    r = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {GAME}", "/NH"], capture_output=True)
-    return GAME.lower().encode() in r.stdout.lower()
 
 
 def setup(args):
@@ -162,8 +157,8 @@ def main():
         if path.exists() and not args.frames:  # a run stopped half way goes on where it was
             continue
         if time.time() - checked > 3:
-            if game_runs():
-                print(f"{GAME} runs: stopped before frame {f}", flush=True)
+            if processes.GAME in processes.names():
+                print(f"Skyrim runs: stopped before frame {f}", flush=True)
                 sys.exit(PAUSED)
             checked = time.time()
         t = time.time()
