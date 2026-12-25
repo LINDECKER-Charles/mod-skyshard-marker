@@ -23,7 +23,7 @@ FFMPEG = next(Path.home().glob("AppData/Local/AIVideoToolkit/tools/ffmpeg-*/**/f
 TIMING = json.loads((Path(__file__).resolve().parent / "film" / "timing.json").read_text(encoding="utf-8"))
 SR, LENGTH = 48000, TIMING["length"]
 SECUNDA, MELODY = "explore/mus_explore_night_02", 61.9  # second of the file where the melody comes in over the arpeggios
-SEMITONE = 2 ** (1 / 12)  # Secunda is in C minor: the two sounds of Skyshards are tuned to it
+SEMITONE = 2 ** (1 / 12)  # the two sounds of Skyshards are moved onto notes of Secunda: A down to G, C sharp up to D
 LOUDNESS = -16  # LUFS: the music stays in the background
 
 
