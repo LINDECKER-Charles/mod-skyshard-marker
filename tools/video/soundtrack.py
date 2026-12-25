@@ -1,10 +1,11 @@
 """Mixes the soundtrack of the film from the music, ambiences and effects of the game, and the two sounds of Skyshards.
 
-    python -I tools/video/soundtrack.py        -> work/video/film/assets/soundtrack.wav (48 kHz, -14 LUFS)
+    python -I tools/video/soundtrack.py        -> work/video/film/assets/soundtrack.wav (48 kHz, -16 LUFS)
 
-The film is cut on the music: a bar of the main theme and of the word-of-power cue lasts exactly 1.8 s (54 frames), and
-both are laid so that their downbeats fall on multiples of 1.8 s. The times come from film/timing.json, as those of the
-pictures do. No other sound source is used.
+One piece of music from start to end, "Secunda", in a single take: it is laid so that its melody comes in with the Throat
+of the World, and it fades away under the end card. The ambiences melt into each other below it, and an effect is heard
+only when something appears on screen. The times come from film/timing.json, as those of the pictures do. No other sound
+source is used.
 """
 import json
 import re
@@ -21,7 +22,9 @@ OUT = ROOT / "work" / "video" / "film" / "assets" / "soundtrack.wav"
 FFMPEG = next(Path.home().glob("AppData/Local/AIVideoToolkit/tools/ffmpeg-*/**/ffmpeg.exe"))
 TIMING = json.loads((Path(__file__).resolve().parent / "film" / "timing.json").read_text(encoding="utf-8"))
 SR, LENGTH = 48000, TIMING["length"]
-BAR = 1.8
+SECUNDA, MELODY = "explore/mus_explore_night_02", 61.9  # second of the file where the melody comes in over the arpeggios
+SEMITONE = 2 ** (1 / 12)  # Secunda is in C minor: the two sounds of Skyshards are tuned to it
+LOUDNESS = -16  # LUFS: the music stays in the background
 
 
 def load(path, start=0.0, length=None, speed=1.0):
@@ -64,7 +67,7 @@ class Mix:
     def music(self, name, at, start, length, gain=0.0, fade_in=0.02, fade_out=0.3):
         self.put("music", fade(load(GAME / f"music/{name}.xwm", start, length), fade_in, fade_out), at, gain)
 
-    def loop(self, name, at, until, gain=0.0, fade_in=1.0, fade_out=1.0, cross=0.8):
+    def loop(self, name, at, until, gain=0.0, fade_in=2.0, fade_out=2.0, cross=0.8):
         x = load(GAME / f"sound/fx/{name}.wav")
         k = min(round(cross * SR), len(x) // 3)
         ramp = np.sqrt(np.linspace(0, 1, k, dtype=np.float32))[:, None]
@@ -87,51 +90,34 @@ def compose(m):
     hero, walk, province, summit = (starts[k][0] for k in ("hero", "walk", "map", "summit"))
 
     # ---- music
-    m.music("explore/mus_explore_morning_01", 0.0, 15.0, hero + 1.0, gain=8.5, fade_in=0.8, fade_out=1.6)
-    m.music("special/mus_special_wordofpower_01", hero - 0.1, 0.0, 13.0, gain=0.5, fade_out=4.0)
-    finale = walk + 3 * BAR  # its strongest notes fall 14.79, 18.07, 20.02 and 22.22 s later
-    m.music("special/mus_maintheme", walk, 14 * BAR, 3 * BAR + 0.45, gain=1.5, fade_in=0.6, fade_out=0.45)
-    m.music("special/mus_maintheme", finale - 0.25, 204.17 - 0.25, LENGTH - finale + 0.25, gain=1.0, fade_in=0.35, fade_out=1.2)
+    m.music(SECUNDA, 0.0, MELODY - summit, LENGTH, gain=6, fade_in=1.0, fade_out=LENGTH - cue["card"])
 
-    # ---- three places of the game
-    m.loop("amb/water/exterior/amb_water_river_lp", 0.0, 4.2, gain=-4, fade_in=0.8, fade_out=0.8)
-    m.loop("ambr/wind/forestpine/ambr_wind_forestpine_bed_lp", 0.0, hero, gain=8, fade_in=0.5)
-    for name, at, gain, pan in (("1morning/f/ambr_birds_forestfall_1morning_f_01", 0.3, -7, -0.5),
-                                ("1morning/b/ambr_birds_forestfall_1morning_b_03", 2.9, -9, 0.6),
-                                ("1morning/zd/ambr_birds_forest_116", 4.4, -9, -0.3)):
+    # ---- ambiences: each one begins before the picture it belongs to, and outlasts it
+    m.loop("ambr/wind/forestpine/ambr_wind_forestpine_bed_lp", 0.0, walk + 1, gain=10, fade_in=1.0)
+    m.loop("amb/water/exterior/amb_water_river_lp", 0.0, hero + 1.5, gain=-11, fade_in=1.0)
+    m.loop("ambr/wind/tundra/ambr_tundra_wind_bed_lp", walk - 1, province + 1, gain=8)
+    m.loop("amb/wind/hillloops/amb_windloop_hills_01_lp", province - 1, summit + 1, gain=-10)
+    m.loop("amb/water/exterior/amb_water_river_lp", starts["river"][1] - 1, summit + 1, gain=-12)
+    m.loop("amb/amb_windloop_mountainsheavy_lp", summit - 1, LENGTH, gain=-8, fade_out=5.0)
+    for name, at, gain, pan in (("1morning/f/ambr_birds_forestfall_1morning_f_01", 0.3, -14, -0.5),
+                                ("1morning/b/ambr_birds_forestfall_1morning_b_03", 2.9, -16, 0.6)):
         m.fx(f"ambr/birds/forestfall/{name}", at, gain, pan=pan)
-    m.loop("amb/water/exterior/amb_water_river_lp", starts["falls"][0] - 0.2, hero + 0.4, gain=0, fade_in=0.25, fade_out=0.5)
 
-    # ---- the Skyshard, its marker, the title
-    m.fx("skyshard_ambience", hero, -9, folder=SKYSHARDS, length=9.6, fade_out=2.2)
-    m.fx("ui/skills/ui_skills_stop_01", hero, -9, hit=0.05)
-    m.fx("qst/hrothgarpushback/qst_windhrothgarpushback_01", cue["marker"], -7, hit=0.05)
-    m.fx("ui/ui_objective_new_02", cue["marker"], -3, hit=0.25)
-    m.fx("ui/skills/perkselect/b/ui_perkselect_b_01", cue["title"], -9, hit=0.22)
+    # ---- the Skyshard and its marker
+    m.fx("skyshard_ambience", hero, -16, folder=SKYSHARDS, speed=SEMITONE ** -2, length=9.6, fade_out=3.0)
+    m.fx("ui/ui_objective_new_02", cue["marker"], 0, hit=0.25)
 
     # ---- on the way with the compass, until the Skyshard is absorbed
-    m.fx("npc/dragon/flyby/npc_dragon_flyby_01", walk, -14, hit=0.45, fade_out=2.0)
-    m.loop("ambr/wind/tundra/ambr_tundra_wind_bed_lp", walk - 0.2, province + 0.4, gain=4)
-    m.fx("ui/ui_maprollover_flyout_01", cue["compass"], -1)
-    m.fx("skyshard_absorb", cue["absorbed"], -4, hit=5.01, folder=SKYSHARDS)
-    m.fx("ui/ui_quest_update", cue["absorbed"] + 0.1, -11, hit=0.5)
+    m.fx("ui/ui_maprollover_flyout_01", cue["compass"], -2)
+    m.fx("skyshard_absorb", cue["absorbed"], -10, hit=5.01, folder=SKYSHARDS, speed=SEMITONE)
+    m.fx("ui/ui_quest_update", cue["absorbed"] + 0.1, -15, hit=0.5)
 
-    # ---- the map
-    m.fx("npc/dragon/flyby/npc_dragon_flyby_02", province, -13, hit=0.55, fade_out=2.0)
-    m.loop("amb/wind/hillloops/amb_windloop_hills_01_lp", province - 0.2, starts["river"][1] + 0.4, gain=-9, fade_in=0.5, fade_out=0.7)
+    # ---- the map: one tick with each marker of Whiterun, then on; and five places with their markers
     pace = TIMING["map"]
-    for i in range(round((pace["others"] + pace["spread"]) / pace["step"]) + 1):  # one tick with each marker of Whiterun, then on
-        m.fx("ui/ui_map_rollover", cue["markers"] + pace["step"] * i, -3, speed=0.94 + 0.009 * i, pan=float(np.sin(i * 1.9) * 0.6))
-
-    # ---- five places with their markers
-    m.loop("amb/water/exterior/amb_water_river_lp", starts["river"][1] - 0.2, summit, gain=-7, fade_in=0.3, fade_out=0.5)
+    for i in range(round((pace["others"] + pace["spread"]) / pace["step"]) + 1):
+        m.fx("ui/ui_map_rollover", cue["markers"] + pace["step"] * i, -8, pan=float(np.sin(i * 1.9) * 0.6))
     for at in (starts[k][-1] for k in ("marsh", "ice", "river", "autumn", "falls")):
         m.fx("ui/ui_objective_new_02", at + 0.12, -8, hit=0.25)
-
-    # ---- the Throat of the World
-    m.fx("npc/dragon/flyby/npc_dragon_flyby_01", summit, -9, hit=0.45, fade_out=2.0)
-    m.loop("amb/amb_windloop_mountainsheavy_lp", summit - 0.2, LENGTH, gain=-5, fade_in=0.4, fade_out=5.0)
-    m.fx("ui/ui_startnewgame", cue["card"], -9, hit=0.38)
 
 
 def main():
@@ -143,7 +129,7 @@ def main():
     raw = OUT.with_name("mix-raw.f32")
     raw.write_bytes((mix / max(1.0, float(np.abs(mix).max()))).astype("<f4").tobytes())
     source = ["-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", raw]
-    target = "loudnorm=I=-14:TP=-1.5:LRA=14"
+    target = f"loudnorm=I={LOUDNESS}:TP=-1.5:LRA=20"
     r = subprocess.run([FFMPEG, "-hide_banner", *source, "-af", f"{target}:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True, check=True)
     found = json.loads(re.search(r"\{[^{}]*\}", r.stderr)[0])

@@ -22,7 +22,7 @@ the launcher of the local AI Video Toolkit).
    repository's `global.json`; with another one, build a copy of the folder under `work/` next to a `global.json` of its own.
 3. `python tools/video/meshes.py models`: the models those cells use, extracted and converted. The textures follow at the
    first render of each shot.
-4. `python -I tools/video/prep.py`, then `art.py` and `soundtrack.py`: distant land, interface pieces, mix at -14 LUFS.
+4. `python -I tools/video/prep.py`, then `art.py` and `soundtrack.py`: distant land, interface pieces, mix at -16 LUFS.
 5. `python tools/video/make.py`: every frame of the shots of `blender/shots.py` in Blender, then the film in English and in
    French, in `work/video/out`. Stopped, it goes on where it was; it gives way to Skyrim while the game runs. After a
    change to a shot, delete its folder in `work/video/frames` first: the frames already there are kept. `--draft` makes
@@ -51,5 +51,6 @@ the launcher of the local AI Video Toolkit).
 | `make.py`, `processes.py`, `build_film.py` | The long render from start to end; the programs it gives way to; encoding of the clips and assembly of the page |
 | `film/` | Titles in both languages, page, and the overlay of markers and compass that follows the camera |
 
-The film is cut on the music: a bar of the main theme lasts 1.8 s. `film/timing.json` holds the length, the cuts and the
-cues that the shots, the page, the overlay and the sounds share.
+The music is a single piece, "Secunda", laid so that its melody comes in with the last place, and fading away under the
+end card. `film/timing.json` holds the length, the cuts and the cues that the shots, the page, the overlay and the sounds
+share.
