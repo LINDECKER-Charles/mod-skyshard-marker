@@ -21,7 +21,7 @@ public sealed class FomodInstallerTests
 
         Assert.Equal("fomod", info.Name.LocalName);
         Assert.Equal("Skyshards Quest Markers", info.Element("Name")!.Value);
-        Assert.Equal("ShirouEmiya2420", info.Element("Author")!.Value);
+        Assert.Equal("HexAnti", info.Element("Author")!.Value);
         Assert.Equal(PatchSettings.Version, info.Element("Version")!.Value);
         Assert.Equal("https://www.nexusmods.com/skyrimspecialedition/mods/204115", info.Element("Website")!.Value);
         Assert.Equal(["Patches"], info.Element("Groups")!.Elements("element").Select(e => e.Value));

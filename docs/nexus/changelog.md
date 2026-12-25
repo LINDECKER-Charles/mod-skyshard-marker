@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- The installer names HexAnti as the author of the mod. In the game, only the version shown on the MCM page changes.
+
 ## 1.1.1
 
 - Fixed: the MCM page could stay blank for tens of seconds; it now opens at once ("Checking..." during the first seconds after a load).

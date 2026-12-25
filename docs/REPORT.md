@@ -407,8 +407,8 @@ fichier est dans [`docs/esl/verification.md`](esl/verification.md) et
 
 | Variante | Base | Plugin | SHA-256 du plugin |
 |---|---|---|---|
-| `esl` | Tweaks and ESLed 1.0 | 33 788 octets | `160FF2D0D82E8C15E529BCC4C9F4C92D4A33387FF1F54449A19FCCBDEB57C419` |
-| `original` | Skyshards 1.6.0 | 33 749 octets | `57F03683B525631A58EA0BDA5BE5DC4B038E6D29E6917A5D2923BD26255C8250` |
+| `esl` | Tweaks and ESLed 1.0 | 33 788 octets | `8AF9BF6FA164EC3CC33F654E7147C45C3BA350B0E875BA0D33ED12105EC41B3B` |
+| `original` | Skyshards 1.6.0 | 33 749 octets | `D003FDE198D252BFBC9101740725A8004D12DD5605231ECABD6107B7C8A6AF1C` |
 
 - Contenu de chaque plugin : 9 overrides QUST (108 ReferenceAlias, 108 targets, 9 ANAM) et les 2 quêtes du
   patch ; aucun autre record. Masters `Skyrim.esm`, `Skyshards.esp` ; HEDR 1.70 ; flag ESL.
@@ -449,8 +449,8 @@ Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dan
 
 | Archive | SHA-256 |
 |---|---|
-| `SkyshardsQuestMarkers-1.1.1-esl.zip` | `16b6be377098c1153e5f2b1c2511ffd9d6fb37d097ddd985aeb758431e97734e` |
-| `SkyshardsQuestMarkers-1.1.1-original.zip` | `46d523ba89fe99502d96880fd20c0cd65be65d503f02aeb90b989eb3ff9bdf09` |
+| `SkyshardsQuestMarkers-1.1.2-esl.zip` | `2d6ecc907cdba261697552b6d136871a810c37fe0b2cc6c72bdb1cd7b4730ba2` |
+| `SkyshardsQuestMarkers-1.1.2-original.zip` | `fa38e85e9650f8eccc3632dbeb62d7a43ddd0db45de00e5195aab6e281197d6f` |
 
 Chaque archive porte aussi l'installeur FOMOD (`fomod/`, décision 37).
 
