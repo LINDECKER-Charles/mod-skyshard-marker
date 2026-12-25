@@ -81,7 +81,7 @@ EndFunction
 
 ; Version of the patch, checked against PatchSettings.Version by the build.
 String Function Version()
-	Return "1.1.1"
+	Return "1.1.2"
 EndFunction
 
 Event OnUpdate()
