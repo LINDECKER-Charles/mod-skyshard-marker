@@ -26,7 +26,8 @@ the launcher of the local AI Video Toolkit).
 5. `python tools/video/make.py`: every frame of the shots of `blender/shots.py` in Blender, then the film in English and in
    French, in `work/video/out`. Stopped, it goes on where it was; it gives way to Skyrim while the game runs. After a
    change to a shot, delete its folder in `work/video/frames` first: the frames already there are kept. `--draft` makes
-   a rough film first, in a few minutes.
+   a rough film first, in a few minutes. `--sound` mixes the soundtrack again and puts it on the finished films, without
+   rendering a picture.
 
 ## Checks before the long render
 

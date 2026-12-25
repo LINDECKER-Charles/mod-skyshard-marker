@@ -2,6 +2,7 @@
 
     python tools/video/make.py            goes on where it was if it has been stopped
     python tools/video/make.py --draft    a rough one in a few minutes: one frame out of five, small, in English
+    python tools/video/make.py --sound    mixes the soundtrack again and puts it on the finished films, in a few seconds
     python tools/video/make.py --status   what is left, without rendering
 
 One Blender at a time, and none while Skyrim or two other Blender run: it goes on ten minutes after the game closes.
@@ -37,6 +38,9 @@ class Pass:
     options: tuple
     languages: tuple
     film: str
+
+    def target(self, language):
+        return WORK / "out" / f"{self.film}-{language}.mp4"
 
     def frame(self, name, f):
         return WORK / self.folder / name / f"f{f:04}.png"
@@ -112,26 +116,50 @@ def hold(todo):
                 os.link(todo.frame(name, f - f % todo.step), todo.frame(name, f))
 
 
+def check(target):
+    subprocess.run([AVT, "check", target])  # its warnings are for the reader: nothing depends on them
+
+
 def film(todo):
-    out = WORK / "out"
-    out.mkdir(exist_ok=True)
+    (WORK / "out").mkdir(exist_ok=True)
     for language in todo.languages:
         clips = ["--clips", todo.folder] if language == todo.languages[0] else []
         subprocess.run([sys.executable, HERE / "build_film.py", language, *clips], check=True)
-        target = out / f"{todo.film}-{language}.mp4"
+        target = todo.target(language)
         subprocess.run([AVT, "hyperframes", "render", "-q", "delivery", "--no-best-effort", "--video-frame-format", "png",
                         "-w", "8", "-o", target, "."], cwd=WORK / f"film-{language}", check=True)
-        subprocess.run([AVT, "check", target])  # its warnings are for the reader: nothing depends on them
+        check(target)
+
+
+def sound(todo):
+    """A new soundtrack on the finished films: the pictures are copied as they are."""
+    subprocess.run([sys.executable, "-I", HERE / "soundtrack.py"], check=True)
+    for language in todo.languages:
+        target = todo.target(language)
+        fresh = target.with_suffix(".new.mp4")
+        subprocess.run([AVT, "ffmpeg", "-v", "error", "-y", "-i", target, "-i", WORK / "film" / "assets" / "soundtrack.wav",
+                        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart", fresh], check=True)
+        try:
+            fresh.replace(target)
+        except PermissionError:  # Windows keeps a film that a player has open
+            print(f"{target.name} is open in another program: the new film is next to it, {fresh.name}", flush=True)
+            target = fresh
+        check(target)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--sound", action="store_true")
     ap.add_argument("--status", action="store_true")
     args = ap.parse_args()
     todo = DRAFT if args.draft else FINAL
     if args.status:
         print(*(f"{name}: {n} frames left" for name, n in todo.left().items()), f"total: {sum(todo.left().values())}", sep="\n")
+        return
+    if args.sound:
+        sound(todo)
         return
     shots(todo)
     if todo.step > 1:
