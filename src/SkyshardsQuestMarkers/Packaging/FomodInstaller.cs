@@ -21,7 +21,7 @@ internal static class FomodInstaller
     public const string BannerPath = Directory + "/images/banner.png";
 
     public const string ModuleName = "Skyshards Quest Markers";
-    public const string Author = "ShirouEmiya2420";
+    public const string Author = "HexAnti";
     public const string Website = "https://www.nexusmods.com/skyrimspecialedition/mods/204115";
     public const string ThanksOption = "Thanks";
 
