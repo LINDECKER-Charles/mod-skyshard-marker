@@ -361,7 +361,7 @@ que là.
       cristal semble découpé sur le sol, même enfoncé.
     - Musique : un seul morceau, « Secunda » (`mus_explore_night_02`), d'un seul tenant, à la demande du mainteneur ; sa
       mélodie entre avec le dernier lieu et le son s'éteint sous le carton de fin. Les deux sons de Skyshards sont accordés
-      à sa tonalité (−2 et +1 demi-tons).
+      sur ses notes (−2 et +1 demi-tons).
     - Convention de rotation vérifiée contre le terrain lointain compilé par Bethesda : écart médian de 0,0 unité.
     - Le film indique, au début et au carton de fin, qu'il ne s'agit pas de captures en jeu, et crédite Bethesda et
       Deadmano. Les colonnes de lumière de Skyshards n'y sont pas (option du MCM du mod).
