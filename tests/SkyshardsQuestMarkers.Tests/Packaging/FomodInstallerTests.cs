@@ -84,7 +84,9 @@ public sealed class FomodInstallerTests
         var second = FomodInstaller.Entries(SkyshardsVariant.Esl, banner);
 
         Assert.Equal(
-            [FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath],
+            [FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath,
+             "fomod/QuestText/plugins/skyshards_text/__init__.py", "fomod/QuestText/plugins/skyshards_text/quest_text.py",
+             "fomod/QuestText/Skyshards-Quest-Text.md", "fomod/QuestText/Skyshards-Quest-Text-LICENSE.txt"],
             first.Select(e => e.RelativePath));
         Assert.All(first.Zip(second), pair => Assert.Equal(pair.First.Content, pair.Second.Content));
         Assert.All(first.Take(2), e => Assert.NotEqual(0xEF, e.Content[0]));

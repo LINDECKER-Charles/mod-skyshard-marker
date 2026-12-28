@@ -297,7 +297,8 @@ GitHub le crée sans restriction au premier run. Le premier envoi est manuel : v
   l'ensemble des quêtes suivies.
 - **Un autre plugin qui surcharge une quête de hold** est en conflit : le dernier chargé l'emporte, et le patcher refuse
   de construire par-dessus.
-- **Traductions** : le plugin embarque les records de quête anglais, donc les énigmes des 9 quêtes de hold s'affichent en
-  anglais, sauf avec une version construite depuis le `Skyshards.esp` traduit (`--base`).
+- **Traductions**. Les deux ESP distribués contiennent les textes anglais. [Quest Text](../mo2/README.md) reprend
+  les champs FULL, CNAM et NNAM intégrés à la base active dans une copie virtuelle. Le générateur mainteneur accepte
+  toujours une base traduite avec `--base`.
 - **Pas de rétroactivité côté moteur**, d'où la quête de synchro ; non testé en jeu avec Skyshards Randomized
   (compatibilité attendue : un Skyshard retiré est un objectif complété).

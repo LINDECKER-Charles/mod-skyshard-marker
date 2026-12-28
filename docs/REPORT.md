@@ -407,8 +407,8 @@ fichier est dans [`docs/esl/verification.md`](esl/verification.md) et
 
 | Variante | Base | Plugin | SHA-256 du plugin |
 |---|---|---|---|
-| `esl` | Tweaks and ESLed 1.0 | 33 788 octets | `8AF9BF6FA164EC3CC33F654E7147C45C3BA350B0E875BA0D33ED12105EC41B3B` |
-| `original` | Skyshards 1.6.0 | 33 749 octets | `D003FDE198D252BFBC9101740725A8004D12DD5605231ECABD6107B7C8A6AF1C` |
+| `esl` | Tweaks and ESLed 1.0 | 33 788 octets | `E370E1B8AD1FA83FA5E9C829769CC12BE3D197E309883DFEB7E142C64F65FF20` |
+| `original` | Skyshards 1.6.0 | 33 749 octets | `8B2315AC69837A43FA42E0C68E06C382481594D9A020C1E28B3F59D67CBDAC12` |
 
 - Contenu de chaque plugin : 9 overrides QUST (108 ReferenceAlias, 108 targets, 9 ANAM) et les 2 quêtes du
   patch ; aucun autre record. Masters `Skyrim.esm`, `Skyshards.esp` ; HEDR 1.70 ; flag ESL.
@@ -432,7 +432,16 @@ fichier est dans [`docs/esl/verification.md`](esl/verification.md) et
 | Quêtes ajoutées | Start Game Enabled sans Run Once, alias Player forcé, scripts attendus ; tableaux du script de synchro conformes au mapping |
 | Scripts | 8 fichiers exactement ; `.pex` normalisés, sources identiques à `src/Papyrus`, propriétés VMAD = propriétés `Auto` |
 
-## Dépôt dans MO2
+## Textes du profil (1.2.0)
+
+L’extension facultative [Quest Text](../mo2/README.md) se trouve dans `fomod/QuestText`, hors des fichiers copiés
+dans Data. Elle lit le fichier prioritaire de MO2 et présente au jeu une copie du patch propre au profil.
+Elle reprend les 9 titres, 117 entrées du journal et 126 objectifs sans conversion d’encodage.
+La suite Python compare la sortie complète à un résultat attendu sur les deux variantes, y compris les deux
+quêtes techniques et les 108 cibles. Les essais de changement de langue utilisent des traductions simulées.
+L’affichage en jeu et la traduction exacte du joueur restent à vérifier.
+
+## Dépôt dans MO2 (historique, inchangé en 1.2.0)
 
 Commande `dotnet run --project src/SkyshardsQuestMarkers -- deploy` (variante `esl`, celle du `Skyshards.esp`
 gagnant).
@@ -449,8 +458,8 @@ Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dan
 
 | Archive | SHA-256 |
 |---|---|
-| `SkyshardsQuestMarkers-1.1.2-esl.zip` | `2d6ecc907cdba261697552b6d136871a810c37fe0b2cc6c72bdb1cd7b4730ba2` |
-| `SkyshardsQuestMarkers-1.1.2-original.zip` | `fa38e85e9650f8eccc3632dbeb62d7a43ddd0db45de00e5195aab6e281197d6f` |
+| `SkyshardsQuestMarkers-1.2.0-esl.zip` | `60fea0b1d614565e3622e964e756f813dc082d917bb1614e0d48294bfef1c675` |
+| `SkyshardsQuestMarkers-1.2.0-original.zip` | `c7add0d8373b0a743b8fea3fb08f57c585f39d899f8a3c91f0f59d1fe3446706` |
 
 Chaque archive porte aussi l'installeur FOMOD (`fomod/`, décision 37).
 
@@ -468,7 +477,7 @@ Vérifications faites pour la publication sur Nexus :
 | Tweaks and ESLed 1.1.0 | seuls ses fichiers optionnels « Lite » changent ; le `Skyshards.esp` ESL de la release reste celui de la 1.0 : pas de rebuild |
 | Patch équivalent existant | aucun marqueur de quête pour le système Full trouvé sur Nexus |
 | Mods qui déplacent des Skyshards, Skyshards Randomized | compatibles : l'alias pointe la ref, pas une position ; un Skyshard retiré est un objectif complété |
-| Traductions | marqueurs valides si les FormIDs sont conservés, énigmes des quêtes de hold en anglais ; `--base` produit un patch qui garde les textes traduits |
+| Traductions | Quest Text pour les textes intégrés à un Skyshards.esp compatible, ou génération avec `--base` |
 
 Tout le matériel est dans `docs/nexus/` : description BBCode, résumé, fichiers, prérequis, permissions,
 changelog, post épinglé, liste des captures et checklist de publication. Les visuels sont dans `docs/images/`,

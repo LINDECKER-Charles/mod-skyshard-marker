@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Optional Quest Text beta for MO2. Keep the titles, objectives and journal entries embedded in your active Skyshards.esp across all nine hold quests. The marker patch still works on its own in English.
+- To enable it, close MO2 and copy the plugins folder from fomod/QuestText in the ZIP next to ModOrganizer.exe. Launch Skyrim or SKSE through MO2. The companion follows translation changes on the next launch.
+- Both builds include a guide in Spanish, English and French and a manual Python command for other managers. Separate translation plugins, external string tables, MCM text and notifications are outside this beta.
+
 ## 1.1.2
 
 - The installer names HexAnti as the author of the mod. In the game, only the version shown on the MCM page changes.

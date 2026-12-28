@@ -277,7 +277,8 @@ first run. The first upload is manual: see [`nexus/`](nexus/publication-checklis
   Skyshards but one: Whiterun begins with 17 open objectives, the only hold over the limit by itself, until the next
   absorption; The Reach and The Rift begin at 14. The limit applies to all tracked quests together.
 - **Another plugin overriding a hold quest** conflicts: the last loaded wins, and the patcher refuses to build over it.
-- **Translations**: the plugin carries the English quest records, so riddles of the 9 hold quests show in English
-  unless a build is made from the translated `Skyshards.esp` (`--base`).
+- **Translations**. Both distributed ESPs contain English text. [Quest Text](../mo2/README.md) copies embedded
+  FULL, CNAM and NNAM fields from the active base into a virtual copy. Maintainers can still build from a
+  translated file using `--base`.
 - **Not retroactive by the engine**, hence the sync quest; not tested in game with Skyshards Randomized (expected to
   work: a removed Skyshard is a completed objective).

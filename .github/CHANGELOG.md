@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- Optional Quest Text beta for MO2. Keep the titles, objectives and journal entries embedded in your active Skyshards.esp across all nine hold quests. The marker patch still works on its own in English.
+- To enable it, close MO2 and copy the plugins folder from fomod/QuestText in the ZIP next to ModOrganizer.exe. Launch Skyrim or SKSE through MO2. The companion follows translation changes on the next launch.
+- Both builds include a guide in Spanish, English and French and a manual Python command for other managers. Separate translation plugins, external string tables, MCM text and notifications are outside this beta.
+
 ## [1.1.2] - 2026-12-25
 
 ### Fixed
@@ -44,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warning on load, markers left off, when the installed build does not match the `Skyshards.esp` of the load order.
 - ESL-flagged plugin with header 1.70 (works on 1.5.97 and 1.6+).
 
+[1.2.0]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.2.0
 [1.1.2]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.1.2
 [1.1.1]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.1.1
 [1.1.0]: https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases/tag/v1.1.0

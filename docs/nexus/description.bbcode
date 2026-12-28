@@ -70,7 +70,7 @@ Markers are shown only for the quest you track: open the Journal, select the hol
 [list]
 [*]Moving patches: Skyshards - Tweaks - Patches (Ryn's Bleakwind Basin, Ryn's Karthspire, RedBag's Rorikstead, Great City of Winterhold), Orc Stronghold AIO patch, Winterhold Restored patch. The alias points at the Skyshard reference, not at a position.
 [*]Skyshards Randomized: removed Skyshards appear as completed objectives, so they get no marker. Read from the mod pages, not tested in game.
-[*]Translations of Skyshards: this patch carries the English hold-quest records, so with a translation the riddles of the 9 hold quests display in English. Markers still work if the translation keeps the same FormIDs as the file you installed (translation of the original Skyshards.esp: Original file; translation of the ESLed file: ESL file). A build for a translated plugin can be generated with the open-source patcher.
+[*]Translations of Skyshards. Use the matching Original or ESLed build. For text embedded in Skyshards.esp, close MO2 and copy the plugins folder from fomod/QuestText in the ZIP next to ModOrganizer.exe. Launch Skyrim or SKSE through MO2. See the included guide for manual generation.
 [*]Plugins editing the hold quests (DMN_SkyshardsSkyrim<Hold>): whichever loads last wins.
 [*]Not related to "Skyshards Framework" or "Skyshards Offer Skills".
 [*]Compatibility with other mods was verified by reading their pages, not by in-game testing, unless stated.
@@ -82,7 +82,7 @@ Markers are shown only for the quest you track: open the Journal, select the hol
 [*]Full quest system only.
 [*]No markers for a hold whose quest has not started (no Skyshard absorbed there yet).
 [*]Skyrim shows at most 16 quest markers at once on the compass; the map shows all of them. Whiterun alone (17 Skyshards left when its quest starts) or several holds tracked together can exceed it: track one hold at a time.
-[*]With a translation of Skyshards, the hold-quest riddles display in English.
+[*]The standard patch uses English. The optional Quest Text beta requires embedded text and matching quest IDs. Separate translation plugins and external string tables are unsupported.
 [/list]
 
 [size=5][b]FAQ[/b][/size]
@@ -106,7 +106,7 @@ No. Objective texts are unchanged.
 No. In Lite mode no hold quests run. Switch back to Full in the Skyshards Configurator book. Note that the optional "Lite mode" start files of Tweaks and ESLed switch to Lite.
 
 [b]Does it work with translations?[/b]
-Markers do, riddles of the 9 hold quests show in English. See Compatibility details.
+Yes, with the optional Quest Text beta for matching translated Skyshards.esp files. See Compatibility details.
 
 [b]Will it break my save?[/b]
 No damage is known. It adds two small quests and some scripts, and overrides the 9 hold quests. As with any scripted mod, do not uninstall it mid-playthrough.
