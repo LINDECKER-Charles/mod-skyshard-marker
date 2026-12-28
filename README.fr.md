@@ -15,7 +15,7 @@ Les énigmes ne changent pas, et c'est toujours Skyshards qui pilote les quêtes
 
 Téléchargez la version qui correspond à votre Skyshards sur
 [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204115) ou dans les
-[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases) : les archives sont les mêmes.
+[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases) : les deux variantes incluent le guide de traduction.
 
 ## Fonctionnalités
 
@@ -90,10 +90,10 @@ Avec SkyUI, la page de menu **Skyshards Quest Markers** montre la même chose, e
   Restored...) : compatibles. Un marqueur suit la référence du Skyshard, pas une position.
 - **Skyshards Randomized** : compatibilité attendue. Un Skyshard retiré est un objectif complété, il n'a donc pas de
   marqueur. Non testé en jeu.
-- **Traductions de Skyshards** : les marqueurs fonctionnent si la traduction conserve les FormIDs du fichier visé par la
-  version, mais les énigmes des 9 quêtes de hold s'affichent en anglais, car le patch embarque les records de quête
-  anglais. Une version construite pour un `Skyshards.esp` traduit garde ses textes : voir
-  [Compiler depuis les sources](#compiler-depuis-les-sources).
+- **Traductions de Skyshards**. Le patch standard contient les textes anglais. Ferme MO2 puis copie le dossier
+  `plugins` de `fomod/QuestText` du ZIP à côté de `ModOrganizer.exe`. L’extension facultative [Quest Text en bêta](mo2/README.md)
+  reprend les titres, énigmes et entrées du journal du `Skyshards.esp` actif à chaque lancement de Skyrim ou SKSE.
+  Garde la variante Original ou ESLed correspondante. Le guide propose une commande pour les autres gestionnaires.
 - **Autres plugins qui modifient les 9 quêtes de hold** (`DMN_SkyshardsSkyrim<Hold>`) : conflit, le dernier chargé
   l'emporte.
 

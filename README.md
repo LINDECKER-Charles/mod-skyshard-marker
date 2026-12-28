@@ -15,7 +15,7 @@ and Skyshards still drives the quests.
 
 Download the build that matches your Skyshards from
 [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204115) or the
-[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases): both carry the same archives.
+[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases): the two main builds use the same archive layout.
 
 ## Features
 
@@ -86,9 +86,10 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
   compatible. A marker follows the Skyshard reference, not a position.
 - **Skyshards Randomized**: expected to be compatible. A removed Skyshard is a completed objective, so it gets no
   marker. Not tested in game.
-- **Translations of Skyshards**: markers work if the translation keeps the FormIDs of the file the build targets,
-  but the riddles of the 9 hold quests show in English, because the patch carries the English quest records. A build
-  for a translated `Skyshards.esp` keeps its texts: see [Building from source](#building-from-source).
+- **Translations of Skyshards**. The standard patch contains English text. With MO2, copy the `plugins` folder
+  from `fomod/QuestText` in the ZIP next to `ModOrganizer.exe` while MO2 is closed. The optional [Quest Text beta](mo2/README.md)
+  reads titles, riddles and journal entries from the active `Skyshards.esp` each time you launch Skyrim or SKSE.
+  Use the matching Original or ESLed build. Other managers can use the manual command in the guide.
 - **Other plugins editing the 9 hold quests** (`DMN_SkyshardsSkyrim<Hold>`): conflict, the last one loaded wins.
 
 ## Limitations
