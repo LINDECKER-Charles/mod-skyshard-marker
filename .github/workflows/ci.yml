@@ -80,6 +80,18 @@ jobs:
         with:
           python-version-file: release/.python-version
 
+      - name: Test the optional quest text companion
+        run: python -m unittest discover -s mo2/tests -v
+
+      - name: Package the quest text companion separately
+        run: python mo2/package.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skyshards-quest-text
+          path: work/quest-text/*.zip
+          if-no-files-found: error
+
       - name: Test the Nexus Mods publisher
         run: python -m unittest discover --start-directory release/tests --top-level-directory .
 
