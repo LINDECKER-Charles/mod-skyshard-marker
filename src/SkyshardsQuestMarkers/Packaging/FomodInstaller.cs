@@ -34,7 +34,20 @@ internal static class FomodInstaller
         (InfoPath, Serialize(Info())),
         (ModuleConfigPath, Serialize(ModuleConfig(variant, ModLayout.Files))),
         (BannerPath, banner),
+        ("fomod/QuestText/plugins/skyshards_text/__init__.py", Companion("Init")),
+        ("fomod/QuestText/plugins/skyshards_text/quest_text.py", Companion("Core")),
+        ("fomod/QuestText/Skyshards-Quest-Text.md", Companion("Guide")),
+        ("fomod/QuestText/Skyshards-Quest-Text-LICENSE.txt", Companion("License")),
     ];
+
+    // The MO2 extension stays outside requiredInstallFiles. It never belongs in the game's Data directory.
+    private static byte[] Companion(string part)
+    {
+        using var stream = typeof(FomodInstaller).Assembly.GetManifestResourceStream("QuestText." + part)
+            ?? throw new PatcherException($"Missing Quest Text resource {part}.");
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return Encoding.UTF8.GetBytes(reader.ReadToEnd().ReplaceLineEndings("\n"));
+    }
 
     public static XDocument Info() =>
         new(
@@ -83,7 +96,9 @@ internal static class FomodInstaller
     public static string Thanks(SkyshardsVariant variant) =>
         $"Thank you for installing Skyshards Quest Markers {PatchSettings.Version}. "
         + "Skyshards is the work of Deadmano; this patch only adds quest markers to its hold quests. "
-        + $"This build is the one for {variant.BaseModName}.";
+        + $"This build is the one for {variant.BaseModName}. "
+        + "Using a translated Skyshards.esp? After installation, close MO2 and copy the plugins folder "
+        + "from fomod/QuestText in this ZIP next to ModOrganizer.exe. Optional beta. See the guide in that folder.";
 
     /// <summary>One <c>file</c> per root file, one <c>folder</c> per top-level folder, in layout order.</summary>
     private static IEnumerable<XElement> RequiredInstall(IEnumerable<string> installedFiles) =>
