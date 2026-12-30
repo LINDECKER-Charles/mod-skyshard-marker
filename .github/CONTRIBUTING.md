@@ -119,6 +119,7 @@ subject of 72 characters at most; English is accepted from outside contributors.
 | `src/SkyshardsQuestMarkers/Mapping/`, `Skyshards/`, `Plugins/QuestOverrideGuard.cs`, `data/` | `mapping` |
 | `src/SkyshardsQuestMarkers/Patching/` (except `PatchQuests.cs`) | `patch` |
 | `src/Papyrus/`, `src/SkyshardsQuestMarkers/Papyrus/`, `Patching/PatchQuests.cs`, `ModLayout.cs`, `ShippedFile.cs` | `scripts` |
+| `src/QuestText/`, `src/SkyshardsQuestMarkers/Skse/`, `tools/quest-text/` | `skse` |
 | `src/SkyshardsQuestMarkers/Verification/` | `verify` |
 | `src/SkyshardsQuestMarkers/Deployment/` | `deploy` |
 | `src/SkyshardsQuestMarkers/Packaging/` | `package` |

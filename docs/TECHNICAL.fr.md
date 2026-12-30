@@ -14,11 +14,13 @@ Un dossier de mod, identique dans `dist/<variante>/`, dans le dossier de mod MO2
 | Fichier | Rôle |
 |---|---|
 | `SkyshardsQuestMarkers.esp` | plugin généré : 9 surcharges de quête et 2 quêtes ajoutées, aucun autre record |
+| `SKSE/Plugins/SkyshardsQuestMarkers.dll`, `SkyshardsQuestMarkers_NOTICES.txt` | plugin SKSE qui rétablit les textes de quête du Skyshards installé, et les mentions de ses bibliothèques |
 | `Scripts/*.pex` | les 3 scripts compilés |
 | `Source/Scripts/*.psc`, `SkyshardsQM_LICENSE.txt` | leurs sources et la licence GPL qui doit les accompagner |
 
-Rien n'y est un exécutable. Le plugin est généré par le patcher C# (`src/SkyshardsQuestMarkers/`, bâti sur Mutagen) et
-jamais édité à la main ; les scripts sont écrits à la main dans `src/Papyrus/`.
+Le plugin est généré par le patcher C# (`src/SkyshardsQuestMarkers/`, bâti sur Mutagen) et jamais édité à la main ; les
+scripts sont écrits à la main dans `src/Papyrus/`. La DLL, seul code natif, est écrite en C++ dans `src/QuestText/` : les
+marqueurs n'en dépendent pas.
 
 ## Deux variantes, et pourquoi
 
@@ -195,10 +197,45 @@ Le compilateur Papyrus n'est pas déterministe : `build` réutilise donc les `.p
 machine). Compiler demande le compilateur du Creation Kit et ne se fait qu'après une modification des scripts, ou avec
 `--recompile` (`Papyrus/`, [CONTRIBUTING](../.github/CONTRIBUTING.md#scripts)).
 
+## Textes des quêtes (plugin SKSE)
+
+Un plugin qui surcharge une quête en porte tous les textes : le patch afficherait donc les siens, en anglais, quelle que
+soit la langue de Skyshards. `src/QuestText/` annule cela en mémoire à chaque démarrage du jeu. La règle : afficher le
+texte qu'aurait la quête sans le patch, c'est-à-dire celui du dernier plugin qui la définit avant lui.
+
+- `core/` ne connaît pas le jeu et se teste hors ligne : il lit les titres (`FULL`), objectifs (`NNAM`) et entrées du
+  journal (`CNAM`) des quêtes d'un plugin, en octets bruts, compare deux plugins et mesure le début d'une fonction.
+- `plugin/` applique le résultat une fois les données du jeu chargées. Le jeu garde les titres et les objectifs en
+  mémoire : ils y sont remplacés. Il ne garde **aucune** entrée du journal : `TESQuestStageItem::GetLogEntry` (Address
+  Library 24778 / 25259) la relit dans le dernier plugin de la quête à chaque affichage, c'est donc cette fonction qui est
+  détournée. L'entrée qu'elle renvoie n'est remplacée que si c'est celle du patch.
+
+Le jeu garde tels quels les octets d'un plugin non localisé, sans aucune conversion, et la DLL aussi : une traduction
+s'affiche comme elle le ferait sans le patch, quel que soit son encodage.
+
+Ce qu'il ne fait pas :
+
+- Il ne remplace un texte que si le texte courant est celui du patch : un texte changé par un autre mod reste.
+- Il ne touche pas au jeu quand il n'y a rien à faire : textes identiques (Skyshards anglais), quête de hold gagnée par un
+  autre plugin, plugin localisé, Address Library absente, Skyrim VR. La fonction n'est pas détournée si aucune entrée du
+  journal ne diffère, ni si ses premières instructions ne sont pas celles attendues ; un détournement déjà en place est
+  gardé et appelé.
+- Il n'écrit dans aucun fichier ni aucune sauvegarde, sauf son journal : `SKSE/SkyshardsQuestMarkers.log` dans le dossier
+  de documents du jeu, avec le nombre de textes repris pour chaque quête, leur provenance, et les premières entrées du
+  journal remplacée et gardée.
+
+`tools/quest-text/mock_translation.py` fabrique un `Skyshards.esp` dont tous les textes de quête commencent par
+`[TEST é]`, pour vérifier en jeu sans traduction.
+
+**Le compiler** demande Visual Studio avec les outils C++ (MSVC 14.52 ou plus récent), CMake, Ninja et vcpkg
+(`VCPKG_ROOT`) : `./src/QuestText/build.ps1` construit la DLL dans `work/skse/`, lance les tests, puis vérifie qu'elle n'a besoin que
+de DLL de Windows et du runtime Visual C++. CommonLibSSE NG est figé par empreinte. `build` prend ensuite cette DLL, ou garde celle de `dist/` tant que
+ses sources n'ont pas changé : deux compilateurs donnent des octets différents.
+
 ## Vérification
 
 `Verification/` relit le dossier de mod généré, au niveau des octets (`RawPlugin`) et via Mutagen, et produit
-`docs/<variante>/verification.md`. Rien n'atteint `dist/` sans que les 14 contrôles passent :
+`docs/<variante>/verification.md`. Rien n'atteint `dist/` sans que les 15 contrôles passent :
 
 - format TES4, version d'en-tête, drapeau ESL avec FormIDs fixes, masters exacts ;
 - contenu : les 9 QUST de hold et les 2 quêtes ajoutées, rien d'autre ;
@@ -210,7 +247,8 @@ machine). Compiler demande le compilateur du Creation Kit et ne se fait qu'aprè
 - quêtes ajoutées (drapeaux, alias joueur, scripts attendus, tableaux de synchro égaux à l'association) ;
 - scripts : exactement les fichiers attendus, `.pex` normalisés, `.psc` identiques à `src/Papyrus`, propriétés VMAD
   égales aux propriétés `Auto` hors propriétés `Hidden` (jamais dans le VMAD), `SkyshardsQM_Sync.Version()` égal à
-  `PatchSettings.Version`.
+  `PatchSettings.Version` ;
+- plugin SKSE : la DLL porte l'empreinte des sources actuelles de `src/QuestText`, et ses mentions sont celles du dépôt.
 
 Les tests unitaires (`tests/SkyshardsQuestMarkers.Tests/`, xUnit) utilisent des plugins synthétiques et n'ont besoin
 d'aucune donnée du jeu.
@@ -297,8 +335,9 @@ GitHub le crée sans restriction au premier run. Le premier envoi est manuel : v
   l'ensemble des quêtes suivies.
 - **Un autre plugin qui surcharge une quête de hold** est en conflit : le dernier chargé l'emporte, et le patcher refuse
   de construire par-dessus.
-- **Traductions**. Les deux ESP distribués contiennent les textes anglais. [Quest Text](../mo2/README.md) reprend
-  les champs FULL, CNAM et NNAM intégrés à la base active dans une copie virtuelle. Le générateur mainteneur accepte
-  toujours une base traduite avec `--base`.
+- **Traductions**. Les deux ESP distribués contiennent les textes anglais, remplacés en mémoire par le
+  [plugin SKSE](#textes-des-quêtes-plugin-skse). Cas non couverts : plugins localisés (textes dans des fichiers
+  `.STRINGS`), Skyrim VR, jeu sans SKSE ou sans Address Library. Un patch construit depuis un fichier traduit avec
+  `--base` n'a besoin de rien de tout cela.
 - **Pas de rétroactivité côté moteur**, d'où la quête de synchro ; non testé en jeu avec Skyshards Randomized
   (compatibilité attendue : un Skyshard retiré est un objectif complété).

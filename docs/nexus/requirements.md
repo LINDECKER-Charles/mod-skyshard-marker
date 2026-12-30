@@ -6,13 +6,14 @@
 |---|---|---|
 | Skyshards | 60748 | Both files |
 | Skyshards - Tweaks and ESLed | 115820 | Tweaks and ESLed file only |
+| Address Library for SKSE Plugins | 32444 | Optional, for the quest texts of a translated Skyshards |
 | SkyUI | 12604 | Optional, for the MCM |
 
 ## Other
 
-- Off-site requirements: none.
+- Off-site requirements: SKSE64 (https://skse.silverlock.org/), optional, for the quest texts of a translated Skyshards.
 - DLC requirements: none beyond what Skyshards needs.
-- SKSE: not required by this mod's own scripts (SkyUI needs it, if you use the MCM).
+- SKSE: not required by the markers nor by this mod's own scripts (SkyUI needs it, if you use the MCM).
 
 ## Mods requiring this file
 

@@ -1,16 +1,18 @@
 using System.Text;
 using SkyshardsQuestMarkers.Papyrus;
+using SkyshardsQuestMarkers.Skse;
 
 namespace SkyshardsQuestMarkers;
 
 /// <summary>
 /// Files of the mod folder, identical in <c>work/build/&lt;variante&gt;/</c>, <c>dist/&lt;variante&gt;/</c>, the MO2
-/// mod folder and the release archive: the plugin, the compiled scripts, their sources and the license the GPL
-/// requires next to them. Text files are shipped with CRLF line endings whatever the checkout.
+/// mod folder and the release archive: the plugin, the SKSE plugin and the notices of its libraries, the compiled
+/// scripts, their sources and the license the GPL requires next to them. Text files are shipped with CRLF line endings whatever the checkout.
 /// </summary>
 internal static class ModLayout
 {
     public const string ScriptsDirectory = "Scripts";
+    public const string SksePluginsDirectory = "SKSE/Plugins";
     public const string SourcesDirectory = "Source/Scripts";
     public const string LicenseFileName = "SkyshardsQM_LICENSE.txt";
 
@@ -18,10 +20,16 @@ internal static class ModLayout
     public static IReadOnlyList<string> Files { get; } =
     [
         Workspace.PatchFileName,
+        SksePluginPath,
+        SkseNotices,
         .. PatchScripts.All.Select(CompiledScript),
         .. PatchScripts.All.Select(ShippedSource),
         License,
     ];
+
+    public static string SksePluginPath => $"{SksePluginsDirectory}/{SksePlugin.FileName}";
+
+    public static string SkseNotices => $"{SksePluginsDirectory}/{SksePlugin.NoticesFileName}";
 
     public static string License => $"{SourcesDirectory}/{LicenseFileName}";
 
@@ -60,6 +68,13 @@ internal static class ModLayout
         }
 
         Write(modDirectory, License, CrlfText(sources.LicensePath));
+    }
+
+    /// <summary>Adds the SKSE plugin and the notices of the libraries it is linked with to <paramref name="modDirectory"/>.</summary>
+    public static void AddSksePlugin(string modDirectory, SksePlugin plugin, SksePluginSources sources)
+    {
+        Write(modDirectory, SksePluginPath, File.ReadAllBytes(plugin.Path));
+        Write(modDirectory, SkseNotices, CrlfText(sources.NoticesPath));
     }
 
     /// <summary>Copies the layout files from a verified staging folder; files of <paramref name="target"/> outside the layout are removed.</summary>

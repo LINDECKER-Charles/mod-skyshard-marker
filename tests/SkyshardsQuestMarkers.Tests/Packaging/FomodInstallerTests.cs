@@ -69,7 +69,7 @@ public sealed class FomodInstallerTests
         var required = Config("esl").Root!.Element("requiredInstallFiles")!.Elements().ToList();
 
         Assert.Equal(
-            [("file", Workspace.PatchFileName), ("folder", ModLayout.ScriptsDirectory), ("folder", "Source")],
+            [("file", Workspace.PatchFileName), ("folder", "SKSE"), ("folder", ModLayout.ScriptsDirectory), ("folder", "Source")],
             required.Select(e => (e.Name.LocalName, e.Attribute("source")!.Value)));
         Assert.All(required, e => Assert.Equal(e.Attribute("source")!.Value, e.Attribute("destination")!.Value));
         Assert.DoesNotContain(required, e => e.Attribute("source")!.Value.StartsWith("fomod", StringComparison.OrdinalIgnoreCase));
@@ -84,9 +84,7 @@ public sealed class FomodInstallerTests
         var second = FomodInstaller.Entries(SkyshardsVariant.Esl, banner);
 
         Assert.Equal(
-            [FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath,
-             "fomod/QuestText/plugins/skyshards_text/__init__.py", "fomod/QuestText/plugins/skyshards_text/quest_text.py",
-             "fomod/QuestText/Skyshards-Quest-Text.md", "fomod/QuestText/Skyshards-Quest-Text-LICENSE.txt"],
+            [FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath],
             first.Select(e => e.RelativePath));
         Assert.All(first.Zip(second), pair => Assert.Equal(pair.First.Content, pair.Second.Content));
         Assert.All(first.Take(2), e => Assert.NotEqual(0xEF, e.Content[0]));

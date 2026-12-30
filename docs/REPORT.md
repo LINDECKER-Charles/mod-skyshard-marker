@@ -126,7 +126,7 @@ que là.
     - Flag ESL ; `NextObjectID` 0x802. La description du plugin donne le nom, la version, la base et le
       crédit à Deadmano (GPL-3.0).
 13. **Publication conditionnée à la vérification.**
-    - `build` génère le dossier de mod dans `work/build/<variante>/` et le vérifie (14 contrôles).
+    - `build` génère le dossier de mod dans `work/build/<variante>/` et le vérifie (15 contrôles depuis la 1.3.0).
     - Il ne publie dans `dist/<variante>/`, avec `docs/<variante>/verification.md`, que si tout passe. Sinon
       le rapport d'échec reste dans `work/build/verification-<variante>.md` et `dist/` n'est pas touché.
     - La génération du plugin est déterministe, et les scripts compilés sont repris tant que leurs sources
@@ -347,6 +347,21 @@ que là.
     propriétés VMAD, que les sauvegardes existantes ne recevraient pas. Variables de script uniquement : rien ne change
     dans le plugin hors la version du patch. Confirmé en jeu par le mainteneur : la page s'affiche désormais
     rapidement.
+40. **Textes dans la langue du joueur sans réglage (1.3.0), à la demande du mainteneur.** L'extension MO2 de la 1.2.0
+    demandait une copie manuelle à côté de `ModOrganizer.exe` et ne servait qu'à MO2 : retirée. Un plugin SKSE en C++
+    (`src/QuestText/`, CommonLibSSE NG) rétablit en mémoire les titres, objectifs et entrées du journal du dernier plugin
+    qui définit la quête avant le patch. Écartés : un script Papyrus (aucune fonction, SKSE compris, ne change le texte
+    d'un objectif ou d'une entrée du journal) ; un ESP par langue (une version à maintenir par traduction, et le joueur
+    doit choisir) ; Dynamic String Distributor (prérequis de plus, et textes à livrer dans chaque langue). Compromis :
+    premier code natif du mod, donc une DLL par nature liée à la version du jeu. Limité ainsi : les marqueurs n'en
+    dépendent pas ; une seule fonction du jeu détournée, seulement si un texte diffère et si son début est reconnu ;
+    sans SKSE ou sans Address Library, on retombe sur l'anglais de la 1.2.0. Le plugin déclare à SKSE ne pas exiger
+    Address Library : SKSE afficherait sinon une erreur à chaque lancement aux joueurs qui ne l'ont pas. Encodage
+    vérifié dans l'exe 1.7.104 : pour un plugin non localisé, la lecture des chaînes (Address Library AE 15461) copie
+    les octets du fichier sans conversion, seul un préfixe `<ID=xxxxxxxx>` est sauté.
+41. **Provenance de la DLL.** Deux compilateurs donnent des octets différents : comme pour les `.pex`, `dist/` garde sa DLL
+    tant que ses sources n'ont pas changé. CMake y inscrit l'empreinte SHA-256 des sources, que `build`, `verify` et les
+    tests recalculent. La CI la recompile et rejoue ses tests, sans remplacer celle de `dist/`.
 
 ## Mapping objectifs ↔ Skyshards
 
@@ -413,7 +428,7 @@ fichier est dans [`docs/esl/verification.md`](esl/verification.md) et
 - Contenu de chaque plugin : 9 overrides QUST (108 ReferenceAlias, 108 targets, 9 ANAM) et les 2 quêtes du
   patch ; aucun autre record. Masters `Skyrim.esm`, `Skyshards.esp` ; HEDR 1.70 ; flag ESL.
 - Dossier de mod : le plugin et 7 fichiers de scripts (3 `.pex`, 3 `.psc`, la licence).
-- **Résultat : 14/14 contrôles OK pour chaque variante.**
+- **Résultat : 15/15 contrôles OK pour chaque variante.**
 
 | Contrôle | Ce qui est prouvé |
 |---|---|
@@ -430,27 +445,20 @@ fichier est dans [`docs/esl/verification.md`](esl/verification.md) et
 | ANAM | supérieur au plus grand AliasID de chaque quête |
 | Targets | 108, une par objectif mappé, vers l'alias de sa ref ; aucune sur les autres objectifs |
 | Quêtes ajoutées | Start Game Enabled sans Run Once, alias Player forcé, scripts attendus ; tableaux du script de synchro conformes au mapping |
-| Scripts | 8 fichiers exactement ; `.pex` normalisés, sources identiques à `src/Papyrus`, propriétés VMAD = propriétés `Auto` |
+| Plugin SKSE | DLL compilée depuis les sources actuelles de `src/QuestText`, mentions des bibliothèques identiques |
+| Scripts | 10 fichiers exactement ; `.pex` normalisés, sources identiques à `src/Papyrus`, propriétés VMAD = propriétés `Auto` |
 
-## Textes du profil (1.2.0)
-
-L’extension facultative [Quest Text](../mo2/README.md) se trouve dans `fomod/QuestText`, hors des fichiers copiés
-dans Data. Elle lit le fichier prioritaire de MO2 et présente au jeu une copie du patch propre au profil.
-Elle reprend les 9 titres, 117 entrées du journal et 126 objectifs sans conversion d’encodage.
-La suite Python compare la sortie complète à un résultat attendu sur les deux variantes, y compris les deux
-quêtes techniques et les 108 cibles. Les essais de changement de langue utilisent des traductions simulées.
-L’affichage en jeu et la traduction exacte du joueur restent à vérifier.
-
-## Dépôt dans MO2 (historique, inchangé en 1.2.0)
+## Dépôt dans MO2
 
 Commande `dotnet run --project src/SkyshardsQuestMarkers -- deploy` (variante `esl`, celle du `Skyshards.esp`
-gagnant).
+gagnant). Dernier dépôt : 1.3.0, le 30 décembre 2026.
 
-- Dossier `<mods>\Skyshards Quest Markers\` : les 8 fichiers de `dist/esl/`, plus le `meta.ini` du premier
-  dépôt. Le dernier dépôt a écrit les 7 fichiers de scripts et remplacé le plugin ; rien d'autre n'a changé.
+- Dossier `<mods>\Skyshards Quest Markers\` : les 10 fichiers de `dist/esl/`, plus le `meta.ini` du premier dépôt, que
+  `deploy` ne réécrit pas (MO2 affiche donc encore la version 1.1.1).
 - Le mod est activé dans le profil `Default` et `SkyshardsQuestMarkers.esp` se charge après `Skyshards.esp`
-  (constat en lecture : `modlist.txt` et `plugins.txt` n'ont pas été écrits).
-- Un second `deploy` ne réécrit rien (« déjà à jour »).
+  (constat en lecture : `modlist.txt`, `plugins.txt` et `loadorder.txt` identiques avant et après).
+- Le dossier `<mods>\Skyshards Quest Markers - TEST traduction\` (le `Skyshards.esp` de « Tweaks and ESLed » marqué par
+  `tools/quest-text/mock_translation.py`), créé pour le test en jeu des textes, a été supprimé après ce test.
 
 ## Archives de release
 
@@ -458,8 +466,8 @@ Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dan
 
 | Archive | SHA-256 |
 |---|---|
-| `SkyshardsQuestMarkers-1.2.0-esl.zip` | `60fea0b1d614565e3622e964e756f813dc082d917bb1614e0d48294bfef1c675` |
-| `SkyshardsQuestMarkers-1.2.0-original.zip` | `c7add0d8373b0a743b8fea3fb08f57c585f39d899f8a3c91f0f59d1fe3446706` |
+| `SkyshardsQuestMarkers-1.3.0-esl.zip` | `1a96e7f72147d9b4ab7fc3976a288eaee6f80e89cd657c396d129137c6fa4d88` |
+| `SkyshardsQuestMarkers-1.3.0-original.zip` | `e2a3eec2d166734eaa2a142ed7bcffafc306d51dc15f67712b48dc089c3dce4a` |
 
 Chaque archive porte aussi l'installeur FOMOD (`fomod/`, décision 37).
 
@@ -477,7 +485,7 @@ Vérifications faites pour la publication sur Nexus :
 | Tweaks and ESLed 1.1.0 | seuls ses fichiers optionnels « Lite » changent ; le `Skyshards.esp` ESL de la release reste celui de la 1.0 : pas de rebuild |
 | Patch équivalent existant | aucun marqueur de quête pour le système Full trouvé sur Nexus |
 | Mods qui déplacent des Skyshards, Skyshards Randomized | compatibles : l'alias pointe la ref, pas une position ; un Skyshard retiré est un objectif complété |
-| Traductions | Quest Text pour les textes intégrés à un Skyshards.esp compatible, ou génération avec `--base` |
+| Traductions | plugin SKSE pour les textes intégrés au `Skyshards.esp` actif, ou génération avec `--base` |
 
 Tout le matériel est dans `docs/nexus/` : description BBCode, résumé, fichiers, prérequis, permissions,
 changelog, post épinglé, liste des captures et checklist de publication. Les visuels sont dans `docs/images/`,
@@ -524,6 +532,13 @@ quête démarre au premier Skyshard absorbé, Whiterun commence avec 17 objectif
 hold à dépasser la limite à elle seule, d'un marqueur, jusqu'à la deuxième absorption. The Reach et The Rift
 commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 
+## Testé en jeu
+
+- **Textes (1.3.0), le 30 décembre 2026**, par le mainteneur : Skyrim 1.7.104, SKSE 2.3.1, variante `esl`, avec un
+  `Skyshards.esp` marqué par `tools/quest-text/mock_translation.py`. Les textes marqués s'affichent.
+  `SkyshardsQuestMarkers.log` : 252 textes repris sur 252 dans les 9 quêtes, fonction du journal détournée, entrée de
+  l'étape 30 de Haafingar remplacée. `skse64.log` : DLL chargée sans erreur.
+
 ## Reste à tester en jeu
 
 À faire par le mainteneur, avec la variante `esl` déjà déposée et activée dans le profil `Default`.
@@ -541,6 +556,11 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 6. Les 15 lignes en confiance moyenne, puis les 2 énigmes *plausibles* : le marqueur tombe au lieu décrit.
 7. Whiterun : comportement de la boussole avec 17 marqueurs.
 8. Captures d'écran pour Nexus (`docs/nexus/screenshots.md`).
+9. Textes (1.3.0), cas non couverts par le test ci-dessus : avec le `Skyshards.esp` anglais, 0 texte repris et fonction du
+   journal non détournée (`SkyshardsQuestMarkers.log`) ; une vraie traduction ; la variante `original` ; une version du
+   jeu autre que la 1.7.104, dont la 1.5.97.
+   Sans chercher de Skyshard, sur une partie à ne pas sauvegarder : `startquest DMN_SkyshardsSkyrimWinterhold`, puis
+   `setstage DMN_SkyshardsSkyrimWinterhold 10` et `setobjectivedisplayed DMN_SkyshardsSkyrimWinterhold 10 1`.
 
 ## Avant publication
 

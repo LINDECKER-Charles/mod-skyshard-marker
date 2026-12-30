@@ -28,6 +28,7 @@ public sealed class ReleasePackagerTests : IDisposable
         _banner = Path.Combine(_root, "banner.png");
         File.WriteAllText(_banner, "PNG banner");
         Write(Workspace.PatchFileName, "TES4 verified");
+        Write(ModLayout.SksePluginPath, "MZ verified");
         Write(Script, "PEX verified");
         Write(Source, "Scriptname verified");
     }
@@ -44,11 +45,9 @@ public sealed class ReleasePackagerTests : IDisposable
         Assert.Equal(FileHash.Sha256(_archive), sha256);
         using var zip = ZipFile.OpenRead(_archive);
         Assert.Equal(
-            [Workspace.PatchFileName, Script, Source, FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath,
-             "fomod/QuestText/plugins/skyshards_text/__init__.py", "fomod/QuestText/plugins/skyshards_text/quest_text.py",
-             "fomod/QuestText/Skyshards-Quest-Text.md", "fomod/QuestText/Skyshards-Quest-Text-LICENSE.txt"],
+            [Workspace.PatchFileName, ModLayout.SksePluginPath, Script, Source, FomodInstaller.InfoPath, FomodInstaller.ModuleConfigPath, FomodInstaller.BannerPath],
             zip.Entries.Select(e => e.FullName));
-        Assert.All(zip.Entries.Take(3), entry => Assert.Equal(File.ReadAllBytes(ModLayout.PathIn(_source, entry.FullName)), Content(entry)));
+        Assert.All(zip.Entries.Take(4), entry => Assert.Equal(File.ReadAllBytes(ModLayout.PathIn(_source, entry.FullName)), Content(entry)));
         Assert.Equal(File.ReadAllBytes(_banner), Content(zip.GetEntry(FomodInstaller.BannerPath)!));
         Assert.All(zip.Entries, entry => Assert.Equal(ReleasePackager.EntryTimestamp.DateTime, entry.LastWriteTime.DateTime));
     }

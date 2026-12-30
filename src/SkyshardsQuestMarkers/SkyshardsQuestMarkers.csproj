@@ -8,10 +8,6 @@
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../../mo2/skyshards_text/__init__.py" LogicalName="QuestText.Init" />
-    <EmbeddedResource Include="../../mo2/skyshards_text/quest_text.py" LogicalName="QuestText.Core" />
-    <EmbeddedResource Include="../../mo2/README.md" LogicalName="QuestText.Guide" />
-    <EmbeddedResource Include="../../LICENSE" LogicalName="QuestText.License" />
     <InternalsVisibleTo Include="SkyshardsQuestMarkers.Tests" />
   </ItemGroup>
 </Project>

@@ -24,7 +24,8 @@ Download the build that matches your Skyshards from
 - Riddle texts and Skyshards' own logic untouched.
 - Works on a save in progress: the hold quests already running get their markers a few seconds after loading.
 - Optional SkyUI menu page: a switch to show or hide the markers, a manual refresh and the status of each hold.
-- No SKSE needed (SkyUI needs it, for the optional menu page only).
+- Quest titles, riddles and journal entries in the language of your Skyshards, with SKSE: nothing to set up.
+- The markers work without SKSE (the quest texts are then in English).
 - ESL-flagged plugin with a 1.70 header: Skyrim SE 1.5.97 and 1.6.x / AE.
 
 ## Which file do I need?
@@ -46,6 +47,9 @@ playing.
 - Skyrim Special Edition or Anniversary Edition, 1.5.97 or 1.6.x.
 - Skyshards 1.6.0, plus Skyshards - Tweaks and ESLed for the `esl` build.
 - Skyshards' **Full** quest system, its default. The Lite system, a single global quest, is not supported.
+- Optional, for the quest texts of a translated Skyshards: [SKSE64](https://skse.silverlock.org/) and
+  [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444), both for your version
+  of the game. With an English Skyshards, they change nothing.
 - Optional: [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604), for the menu page.
 
 ## Installation
@@ -86,16 +90,18 @@ With SkyUI, the menu page **Skyshards Quest Markers** shows the same thing and m
   compatible. A marker follows the Skyshard reference, not a position.
 - **Skyshards Randomized**: expected to be compatible. A removed Skyshard is a completed objective, so it gets no
   marker. Not tested in game.
-- **Translations of Skyshards**. The standard patch contains English text. With MO2, copy the `plugins` folder
-  from `fomod/QuestText` in the ZIP next to `ModOrganizer.exe` while MO2 is closed. The optional [Quest Text beta](mo2/README.md)
-  reads titles, riddles and journal entries from the active `Skyshards.esp` each time you launch Skyrim or SKSE.
-  Use the matching Original or ESLed build. Other managers can use the manual command in the guide.
+- **Translations of Skyshards**. With SKSE and Address Library, the hold quests keep the titles, riddles and journal
+  entries of your Skyshards, whatever its language, or of a translation plugin loaded between Skyshards and this patch.
+  Nothing to set up: the mod reads them each time the game starts. Use the build that matches your Skyshards. Without
+  SKSE, these texts are in English. The menu page and the notifications are always in English.
 - **Other plugins editing the 9 hold quests** (`DMN_SkyshardsSkyrim<Hold>`): conflict, the last one loaded wins.
 
 ## Limitations
 
 - Full quest system only.
 - No marker in a hold whose quest has not started yet.
+- Quest texts of a translation whose strings are in separate `.STRINGS` files (a *localized* plugin) are not read: they
+  stay in English.
 - The compass shows at most 16 quest markers at once, an engine limit; the map shows all of them. Whiterun alone
   (17 Skyshards left when its quest starts), or several holds tracked together, can go over it: track one hold at a
   time.

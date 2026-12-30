@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-30
+
+### Added
+
+- The hold quests keep the titles, riddles and journal entries of your Skyshards, in its language. Nothing to set up: a small SKSE plugin reads them each time the game starts, from your Skyshards or from a translation plugin loaded between Skyshards and this patch. It needs SKSE and Address Library for SKSE Plugins.
+- Without SKSE or Address Library, the markers work as before and the quest texts are in English. With an English Skyshards, nothing changes.
+- Not covered: translations whose strings are in separate .STRINGS files. The MCM page and the notifications stay in English.
+
+### Removed
+
+- The optional Quest Text beta for MO2 (1.2.0), which the SKSE plugin replaces. If you installed it, close MO2 and delete the folder plugins/skyshards_text next to ModOrganizer.exe.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added

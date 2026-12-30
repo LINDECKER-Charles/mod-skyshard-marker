@@ -1,4 +1,5 @@
 using SkyshardsQuestMarkers.Papyrus;
+using SkyshardsQuestMarkers.Skse;
 using SkyshardsQuestMarkers.Skyshards;
 using SkyshardsQuestMarkers.Verification;
 
@@ -15,7 +16,7 @@ public sealed class ShippedArtifactsTests
 
     [Theory]
     [MemberData(nameof(Variants))]
-    public void DistFolderHoldsTheScriptsBuiltFromTheRepositorySources(string variant)
+    public void DistFolderHoldsTheFilesBuiltFromTheRepositorySources(string variant)
     {
         var workspace = Workspace.Locate();
         var paths = workspace.For(SkyshardsVariant.All.Single(v => v.Id == variant));
@@ -25,5 +26,6 @@ public sealed class ShippedArtifactsTests
         ScriptChecks.CheckFiles(paths.DistDirectory, ScriptSources.Of(workspace), failures);
 
         Assert.Empty(failures);
+        Assert.Empty(SksePluginCheck.Run(paths.DistDirectory, SksePluginSources.Of(workspace)).Failures);
     }
 }

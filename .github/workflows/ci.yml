@@ -80,18 +80,6 @@ jobs:
         with:
           python-version-file: release/.python-version
 
-      - name: Test the optional quest text companion
-        run: python -m unittest discover -s mo2/tests -v
-
-      - name: Package the quest text companion separately
-        run: python mo2/package.py
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: skyshards-quest-text
-          path: work/quest-text/*.zip
-          if-no-files-found: error
-
       - name: Test the Nexus Mods publisher
         run: python -m unittest discover --start-directory release/tests --top-level-directory .
 
@@ -110,10 +98,37 @@ jobs:
             artifacts/release-notes.md
           if-no-files-found: error
 
+  # The DLL that ships is the committed one, whose sources the unit tests above identify by their digest. This job
+  # proves that those sources build with public tools, runs the C++ tests and checks what the DLL needs and exports.
+  skse:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # vcpkg at the commit of the manifest: the image has its own, older or newer.
+      - name: vcpkg
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $baseline = (Get-Content src/QuestText/vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          $root = Join-Path $env:RUNNER_TEMP vcpkg
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/microsoft/vcpkg.git $root
+          git -C $root checkout --quiet $baseline
+          & "$root/bootstrap-vcpkg.bat" -disableMetrics
+          "VCPKG_ROOT=$root" >> $env:GITHUB_ENV
+
+      - run: ./src/QuestText/build.ps1
+        shell: pwsh
+
   # Write token and signing identity, without running any of the repository's code: no checkout, only the archives the
   # build job produced and tested.
   release:
-    needs: build
+    needs: [build, skse]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

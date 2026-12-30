@@ -15,7 +15,7 @@ Les énigmes ne changent pas, et c'est toujours Skyshards qui pilote les quêtes
 
 Téléchargez la version qui correspond à votre Skyshards sur
 [Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/204115) ou dans les
-[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases) : les deux variantes incluent le guide de traduction.
+[releases](https://github.com/LINDECKER-Charles/mod-skyshard-marker/releases) : les archives des deux variantes ont la même organisation.
 
 ## Fonctionnalités
 
@@ -26,7 +26,8 @@ Téléchargez la version qui correspond à votre Skyshards sur
   secondes après le chargement.
 - Page de menu SkyUI facultative : interrupteur pour afficher ou masquer les marqueurs, rafraîchissement manuel et état
   de chaque hold.
-- SKSE inutile (SkyUI en a besoin, pour la page de menu facultative seulement).
+- Titres, énigmes et entrées du journal dans la langue de votre Skyshards, avec SKSE : aucun réglage.
+- Les marqueurs fonctionnent sans SKSE (les textes des quêtes sont alors en anglais).
 - Plugin ESL avec en-tête 1.70 : Skyrim SE 1.5.97 et 1.6.x / AE.
 
 ## De quel fichier ai-je besoin ?
@@ -90,10 +91,10 @@ Avec SkyUI, la page de menu **Skyshards Quest Markers** montre la même chose, e
   Restored...) : compatibles. Un marqueur suit la référence du Skyshard, pas une position.
 - **Skyshards Randomized** : compatibilité attendue. Un Skyshard retiré est un objectif complété, il n'a donc pas de
   marqueur. Non testé en jeu.
-- **Traductions de Skyshards**. Le patch standard contient les textes anglais. Ferme MO2 puis copie le dossier
-  `plugins` de `fomod/QuestText` du ZIP à côté de `ModOrganizer.exe`. L’extension facultative [Quest Text en bêta](mo2/README.md)
-  reprend les titres, énigmes et entrées du journal du `Skyshards.esp` actif à chaque lancement de Skyrim ou SKSE.
-  Garde la variante Original ou ESLed correspondante. Le guide propose une commande pour les autres gestionnaires.
+- **Traductions de Skyshards**. Avec SKSE et Address Library, les quêtes de hold gardent les titres, énigmes et entrées
+  du journal de votre Skyshards, quelle que soit sa langue, ou d'un plugin de traduction chargé entre Skyshards et ce
+  patch. Rien à régler : le mod les lit à chaque démarrage du jeu. Prenez la version qui correspond à votre Skyshards.
+  Sans SKSE, ces textes sont en anglais. La page de menu et les notifications sont toujours en anglais.
 - **Autres plugins qui modifient les 9 quêtes de hold** (`DMN_SkyshardsSkyrim<Hold>`) : conflit, le dernier chargé
   l'emporte.
 
@@ -101,6 +102,8 @@ Avec SkyUI, la page de menu **Skyshards Quest Markers** montre la même chose, e
 
 - Système de quêtes Full uniquement.
 - Aucun marqueur dans une hold dont la quête n'a pas encore démarré.
+- Les textes d'une traduction rangés dans des fichiers `.STRINGS` séparés (plugin *localisé*) ne sont pas lus : ils
+  restent en anglais.
 - La boussole affiche au plus 16 marqueurs de quête à la fois, une limite du moteur ; la carte les affiche tous.
   Whiterun à elle seule (17 Skyshards restants au démarrage de sa quête), ou plusieurs holds suivies ensemble,
   peuvent dépasser cette limite : suivez une hold à la fois.
