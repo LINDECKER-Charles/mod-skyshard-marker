@@ -356,7 +356,9 @@ que là.
     premier code natif du mod, donc une DLL par nature liée à la version du jeu. Limité ainsi : les marqueurs n'en
     dépendent pas ; une seule fonction du jeu détournée, seulement si un texte diffère et si son début est reconnu ;
     sans SKSE ou sans Address Library, on retombe sur l'anglais de la 1.2.0. Le plugin déclare à SKSE ne pas exiger
-    Address Library : SKSE afficherait sinon une erreur à chaque lancement aux joueurs qui ne l'ont pas.
+    Address Library : SKSE afficherait sinon une erreur à chaque lancement aux joueurs qui ne l'ont pas. Encodage
+    vérifié dans l'exe 1.7.104 : pour un plugin non localisé, la lecture des chaînes (Address Library AE 15461) copie
+    les octets du fichier sans conversion, seul un préfixe `<ID=xxxxxxxx>` est sauté.
 41. **Provenance de la DLL.** Deux compilateurs donnent des octets différents : comme pour les `.pex`, `dist/` garde sa DLL
     tant que ses sources n'ont pas changé. CMake y inscrit l'empreinte SHA-256 des sources, que `build`, `verify` et les
     tests recalculent. La CI la recompile et rejoue ses tests, sans remplacer celle de `dist/`.
@@ -446,16 +448,18 @@ fichier est dans [`docs/esl/verification.md`](esl/verification.md) et
 | Plugin SKSE | DLL compilée depuis les sources actuelles de `src/QuestText`, mentions des bibliothèques identiques |
 | Scripts | 10 fichiers exactement ; `.pex` normalisés, sources identiques à `src/Papyrus`, propriétés VMAD = propriétés `Auto` |
 
-## Dépôt dans MO2 (historique, inchangé en 1.2.0)
+## Dépôt dans MO2
 
 Commande `dotnet run --project src/SkyshardsQuestMarkers -- deploy` (variante `esl`, celle du `Skyshards.esp`
-gagnant).
+gagnant). Dernier dépôt : 1.3.0, le 30 décembre 2026.
 
-- Dossier `<mods>\Skyshards Quest Markers\` : les 8 fichiers de `dist/esl/`, plus le `meta.ini` du premier
-  dépôt. Le dernier dépôt a écrit les 7 fichiers de scripts et remplacé le plugin ; rien d'autre n'a changé.
+- Dossier `<mods>\Skyshards Quest Markers\` : les 10 fichiers de `dist/esl/`, plus le `meta.ini` du premier dépôt, que
+  `deploy` ne réécrit pas (MO2 affiche donc encore la version 1.1.1).
 - Le mod est activé dans le profil `Default` et `SkyshardsQuestMarkers.esp` se charge après `Skyshards.esp`
-  (constat en lecture : `modlist.txt` et `plugins.txt` n'ont pas été écrits).
-- Un second `deploy` ne réécrit rien (« déjà à jour »).
+  (constat en lecture : `modlist.txt`, `plugins.txt` et `loadorder.txt` identiques avant et après).
+- Dossier `<mods>\Skyshards Quest Markers - TEST traduction\`, nouveau et non activé : le `Skyshards.esp` de « Tweaks and
+  ESLed » marqué par `tools/quest-text/mock_translation.py`, pour le point 9 des tests en jeu. À supprimer ensuite ; tant
+  qu'il est activé, il est le `Skyshards.esp` gagnant : ne pas relancer `build` ni `package`.
 
 ## Archives de release
 
@@ -463,8 +467,8 @@ Commande `dotnet run --project src/SkyshardsQuestMarkers -- package`, sortie dan
 
 | Archive | SHA-256 |
 |---|---|
-| `SkyshardsQuestMarkers-1.3.0-esl.zip` | `954353c5e4370bdd6b0df57132ac034303aca5a9137a957ed8af59e017b2c34b` |
-| `SkyshardsQuestMarkers-1.3.0-original.zip` | `fc303effafb3ee20e40e93a67f287781f55414de058d73d88ef5b895e0665987` |
+| `SkyshardsQuestMarkers-1.3.0-esl.zip` | `1a96e7f72147d9b4ab7fc3976a288eaee6f80e89cd657c396d129137c6fa4d88` |
+| `SkyshardsQuestMarkers-1.3.0-original.zip` | `e2a3eec2d166734eaa2a142ed7bcffafc306d51dc15f67712b48dc089c3dce4a` |
 
 Chaque archive porte aussi l'installeur FOMOD (`fomod/`, décision 37).
 
@@ -549,6 +553,8 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 9. Textes (1.3.0) : avec un `Skyshards.esp` marqué par `tools/quest-text/mock_translation.py`, le titre, les énigmes et
    les entrées du journal d'une quête de hold commencent par `[TEST é]`, et `SkyshardsQuestMarkers.log` compte 252 textes
    repris. Avec le `Skyshards.esp` anglais : 0 texte repris, fonction du journal non détournée.
+   Sans chercher de Skyshard, sur une partie à ne pas sauvegarder : `startquest DMN_SkyshardsSkyrimWinterhold`, puis
+   `setstage DMN_SkyshardsSkyrimWinterhold 10` et `setobjectivedisplayed DMN_SkyshardsSkyrimWinterhold 10 1`.
 
 ## Avant publication
 
