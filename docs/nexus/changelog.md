@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- The hold quests keep the titles, riddles and journal entries of your Skyshards, in its language. Nothing to set up: a small SKSE plugin reads them each time the game starts. It needs SKSE and Address Library for SKSE Plugins.
+- Without SKSE or Address Library, the markers work as before and the quest texts are in English. With an English Skyshards, nothing changes.
+- Not covered: translations whose strings are in separate .STRINGS files. The MCM page and the notifications stay in English.
+- Removed: the optional Quest Text beta for MO2 (1.2.0), replaced by the SKSE plugin. If you installed it, close MO2 and delete the folder plugins/skyshards_text next to ModOrganizer.exe.
+
 ## 1.2.0
 
 - Optional Quest Text beta for MO2. Keep the titles, objectives and journal entries embedded in your active Skyshards.esp across all nine hold quests. The marker patch still works on its own in English.

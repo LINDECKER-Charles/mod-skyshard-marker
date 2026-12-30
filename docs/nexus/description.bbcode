@@ -14,7 +14,8 @@ Track a hold's quest, open the map, and see where the remaining Skyshards of tha
 [*]Riddle texts untouched.
 [*]Safe to add mid-playthrough: running hold quests are fixed automatically after loading a save.
 [*]Optional SkyUI menu page: show or hide the markers at any time, manual refresh, status per hold.
-[*]No SKSE needed: only SkyUI, for the optional menu page, requires it.
+[*]Quest titles, riddles and journal entries in the language of your Skyshards, with SKSE and Address Library: nothing to set up.
+[*]The markers work without SKSE (the quest texts are then in English).
 [*]ESL-flagged plugin, works on Skyrim SE 1.5.97 and on 1.6.x / AE.
 [/list]
 
@@ -70,7 +71,7 @@ Markers are shown only for the quest you track: open the Journal, select the hol
 [list]
 [*]Moving patches: Skyshards - Tweaks - Patches (Ryn's Bleakwind Basin, Ryn's Karthspire, RedBag's Rorikstead, Great City of Winterhold), Orc Stronghold AIO patch, Winterhold Restored patch. The alias points at the Skyshard reference, not at a position.
 [*]Skyshards Randomized: removed Skyshards appear as completed objectives, so they get no marker. Read from the mod pages, not tested in game.
-[*]Translations of Skyshards. Use the matching Original or ESLed build. For text embedded in Skyshards.esp, close MO2 and copy the plugins folder from fomod/QuestText in the ZIP next to ModOrganizer.exe. Launch Skyrim or SKSE through MO2. See the included guide for manual generation.
+[*]Translations of Skyshards: with SKSE and Address Library, the hold quests keep the titles, riddles and journal entries of your Skyshards, or of a translation plugin loaded between Skyshards and this patch. The mod reads them each time the game starts. Use the file that matches your Skyshards.
 [*]Plugins editing the hold quests (DMN_SkyshardsSkyrim<Hold>): whichever loads last wins.
 [*]Not related to "Skyshards Framework" or "Skyshards Offer Skills".
 [*]Compatibility with other mods was verified by reading their pages, not by in-game testing, unless stated.
@@ -82,7 +83,7 @@ Markers are shown only for the quest you track: open the Journal, select the hol
 [*]Full quest system only.
 [*]No markers for a hold whose quest has not started (no Skyshard absorbed there yet).
 [*]Skyrim shows at most 16 quest markers at once on the compass; the map shows all of them. Whiterun alone (17 Skyshards left when its quest starts) or several holds tracked together can exceed it: track one hold at a time.
-[*]The standard patch uses English. The optional Quest Text beta requires embedded text and matching quest IDs. Separate translation plugins and external string tables are unsupported.
+[*]Without SKSE and Address Library, the quest texts are in English. So are those of a translation whose strings are in separate .STRINGS files. The menu page and the notifications are always in English.
 [/list]
 
 [size=5][b]FAQ[/b][/size]
@@ -106,7 +107,7 @@ No. Objective texts are unchanged.
 No. In Lite mode no hold quests run. Switch back to Full in the Skyshards Configurator book. Note that the optional "Lite mode" start files of Tweaks and ESLed switch to Lite.
 
 [b]Does it work with translations?[/b]
-Yes, with the optional Quest Text beta for matching translated Skyshards.esp files. See Compatibility details.
+Yes. With SKSE and Address Library installed, the quests show the texts of your Skyshards, in its language. Install the mod, nothing else to do.
 
 [b]Will it break my save?[/b]
 No damage is known. It adds two small quests and some scripts, and overrides the 9 hold quests. As with any scripted mod, do not uninstall it mid-playthrough.
