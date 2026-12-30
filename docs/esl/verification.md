@@ -8,13 +8,13 @@ publié dans `dist/` que si tous les contrôles passent.
 
 | | |
 |---|---|
-| Dossier | `dist/esl`, 8 fichiers (liste en fin de rapport) |
-| Plugin | `SkyshardsQuestMarkers.esp`, 33788 octets, SHA-256 `E370E1B8AD1FA83FA5E9C829769CC12BE3D197E309883DFEB7E142C64F65FF20` |
+| Dossier | `dist/esl`, 10 fichiers (liste en fin de rapport) |
+| Plugin | `SkyshardsQuestMarkers.esp`, 33788 octets, SHA-256 `63F7EC6DB372B4EB57ECBA4D725681546FD5212484398E606CE657694D81F909` |
 | Base | `Skyshards.esp` de « Skyshards - Tweaks and ESLed » (Nexus 115820), SHA-256 `0616B20B9DE2F110D2F9641AF79A4DD2D1F356E3EF07B0AF7CBE29BE39FBB671`, fichier de la release |
 | Header | 1.70 (`--header 1.70`) |
 | Masters | Skyrim.esm, Skyshards.esp |
 
-**Résultat : 14/14 contrôles OK.**
+**Résultat : 15/15 contrôles OK.**
 
 ## Contrôles
 
@@ -33,7 +33,8 @@ publié dans `dist/` que si tous les contrôles passent.
 | ANAM | OK | ANAM > max AliasID dans les 9 quêtes, jamais inférieur à l'original |
 | Targets | OK | 108 targets (Eastmarch 12, Falkreath 10, Haafingar 8, Hjaalmarch 12, The Pale 10, The Reach 15, The Rift 15, Whiterun 18, Winterhold 8) : une par objectif mappé, vers l'alias forcé sur sa ref, sans flag ni condition ; aucune sur les autres objectifs |
 | Quêtes ajoutées | OK | SkyshardsQM_SyncQuest et SkyshardsQM_ConfigQuest : Start Game Enabled sans Run Once, ni nom, ni objectif, ni stage, alias Player forcé sur le joueur, scripts SkyshardsQM_Sync/SkyshardsQM_PlayerAlias et SkyshardsQM_Config/SKI_PlayerLoadGameAlias ; tableaux du script de synchro conformes au mapping (108 Skyshards), AliasIds = alias forcés relus dans les quêtes de hold |
-| Scripts | OK | 8 fichiers exactement ; 3 PEX normalisés (date, utilisateur, machine), objet et parent de leur source ; sources identiques à src/Papyrus (CRLF, ASCII), propriétés Auto identiques à celles des PEX, SkyshardsQM_Sync.Version() = PatchSettings.Version ; VMAD : propriétés = propriétés Auto hors Hidden, valeurs de type compatible ; licence identique à LICENSE |
+| Scripts | OK | 10 fichiers exactement ; 3 PEX normalisés (date, utilisateur, machine), objet et parent de leur source ; sources identiques à src/Papyrus (CRLF, ASCII), propriétés Auto identiques à celles des PEX, SkyshardsQM_Sync.Version() = PatchSettings.Version ; VMAD : propriétés = propriétés Auto hors Hidden, valeurs de type compatible ; licence identique à LICENSE |
+| Plugin SKSE | OK | SkyshardsQuestMarkers.dll compilé depuis src/QuestText (empreinte SHA-256 des sources), mentions des bibliothèques identiques |
 
 ## Quêtes overridées
 
@@ -54,11 +55,13 @@ publié dans `dist/` que si tous les contrôles passent.
 
 | Fichier | Octets | SHA-256 |
 |---|---:|---|
-| `SkyshardsQuestMarkers.esp` | 33788 | `E370E1B8AD1FA83FA5E9C829769CC12BE3D197E309883DFEB7E142C64F65FF20` |
-| `Scripts/SkyshardsQM_Sync.pex` | 9368 | `DA28761FF3EA43FA73CCE531E3FFE1272AA032F2F70774562974C1ABD784DD7A` |
-| `Scripts/SkyshardsQM_PlayerAlias.pex` | 706 | `63F717EB42F63957C96712BC97458339C8D14E45E606631A0064D837D8A0CF03` |
-| `Scripts/SkyshardsQM_Config.pex` | 4970 | `B213C441011BAE92FA6A6922295469660D3F2E402E0C4E0E4A970764A877BB49` |
-| `Source/Scripts/SkyshardsQM_Sync.psc` | 14923 | `CF7F1426C9FAE3E56E12C8FD26A7A8EFBC868B67E052ABEB058F06DADC2D70BA` |
+| `SkyshardsQuestMarkers.esp` | 33788 | `63F7EC6DB372B4EB57ECBA4D725681546FD5212484398E606CE657694D81F909` |
+| `SKSE/Plugins/SkyshardsQuestMarkers.dll` | 623104 | `8B94034791A9A242D91BFE7A1D405736D560B8E526B56C24EE3538339A31D974` |
+| `SKSE/Plugins/SkyshardsQuestMarkers_NOTICES.txt` | 7331 | `776AF1A17CF9EBF244D894CC9A52CAC5D9AAF7CFFD946D62368DBBCFA06EF988` |
+| `Scripts/SkyshardsQM_Sync.pex` | 9368 | `0D2F6E9C49CC081CF67E936D23C844D70BE4B827904CB9D1B24B6ECC4ECC7D29` |
+| `Scripts/SkyshardsQM_PlayerAlias.pex` | 706 | `321E9C55F395FFDB96C38283EBDA93AD185AA344EF72823706D0D3AE5219657C` |
+| `Scripts/SkyshardsQM_Config.pex` | 4970 | `E35B063C1D18D43DD6ACB31C05B6045B2E4B9E84E6B659D100E263BCF515DCD0` |
+| `Source/Scripts/SkyshardsQM_Sync.psc` | 14923 | `CB382A4C21DE7D3A0E5DEAABF169BE5052A7CD1EC495F8CDFE307B4F7736CB4E` |
 | `Source/Scripts/SkyshardsQM_PlayerAlias.psc` | 822 | `6ECDC53DDA3D590CC4A42F5AEE204ECEB61BE6A1B3E3F4C9F9F5B38D7DABEAA3` |
 | `Source/Scripts/SkyshardsQM_Config.psc` | 4815 | `91209BB22B1AC3B26304C5ACC15C4ECE2DDE5A3F10C4D2F18100C9AA15137995` |
 | `Source/Scripts/SkyshardsQM_LICENSE.txt` | 35823 | `230184F60BAE2FEAF244F10A8BAC053C8FF33A183BCC365B4D8B876D2B7F4809` |
