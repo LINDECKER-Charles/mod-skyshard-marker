@@ -31,6 +31,12 @@ internal sealed record Workspace(string RepoRoot)
     /// <summary>Sources of the scripts shipped with the patch.</summary>
     public string PapyrusSourceDirectory => Path.Combine(RepoRoot, "src", "Papyrus");
 
+    /// <summary>Sources of the SKSE plugin shipped with the patch.</summary>
+    public string SksePluginSourceDirectory => Path.Combine(RepoRoot, "src", "QuestText");
+
+    /// <summary>DLL left by <c>src/QuestText/build.ps1</c>.</summary>
+    public string BuiltSksePlugin => Path.Combine(WorkDirectory, "skse", "build", Skse.SksePlugin.FileName);
+
     /// <summary>Banner shown by the FOMOD installer of the release archives.</summary>
     public string BannerPath => Path.Combine(RepoRoot, "docs", "images", "banner.png");
 

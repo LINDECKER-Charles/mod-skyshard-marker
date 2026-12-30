@@ -42,7 +42,7 @@ public sealed class PatchVerifierTests : IDisposable
         var report = _skyshards.Verify();
 
         Assert.Empty(report.Failures);
-        Assert.Equal(14, report.Checks.Count);
+        Assert.Equal(15, report.Checks.Count);
         Assert.Equal(Holds.ExpectedTotal, report.Quests.Sum(q => q.AddedTargets));
         Assert.All(report.Quests, q => Assert.Equal(q.MappedObjectives, q.AddedAliasIds.Count));
     }
@@ -88,7 +88,7 @@ public sealed class PatchVerifierTests : IDisposable
         Assert.Contains($"| Plugin | `SkyshardsQuestMarkers.esp`, {plugin.Size} octets, SHA-256 `{plugin.Sha256}` |", report, StringComparison.Ordinal);
         Assert.Contains("| Header | 1.70 (`--header 1.70`) |", report, StringComparison.Ordinal);
         Assert.Contains("SHA-256 `ABC`, **différent de la release**", report, StringComparison.Ordinal);
-        Assert.Contains("**Résultat : 14/14 contrôles OK.**", report, StringComparison.Ordinal);
+        Assert.Contains("**Résultat : 15/15 contrôles OK.**", report, StringComparison.Ordinal);
         Assert.Contains("| Whiterun | DMN_SkyshardsSkyrimWhiterun |", report, StringComparison.Ordinal);
         Assert.Contains("| 6–23 | 6 → 24 | 18 |", report, StringComparison.Ordinal);
         Assert.Contains("| **Total** | | | **108** | **108** | | | **108** |", report, StringComparison.Ordinal);
@@ -398,6 +398,26 @@ public sealed class PatchVerifierTests : IDisposable
         _skyshards.WriteFile($"{ModLayout.ScriptsDirectory}/SqmUnexpected.pex", [0x01]);
 
         AssertFailing(_skyshards.Verify(), Scripts);
+    }
+
+    [Fact]
+    public void SksePluginOfOtherSourcesFailsItsCheck()
+    {
+        _skyshards.WritePatch();
+
+        _skyshards.WriteFile(ModLayout.SksePluginPath, Encoding.ASCII.GetBytes($"MZ sources {new string('0', 64)}"));
+
+        AssertFailing(_skyshards.Verify(), SksePluginCheck.Name);
+    }
+
+    [Fact]
+    public void OutdatedNoticesFailTheSksePluginCheck()
+    {
+        _skyshards.WritePatch();
+
+        _skyshards.AlterFile(ModLayout.SkseNotices, bytes => bytes[..^1]);
+
+        AssertFailing(_skyshards.Verify(), SksePluginCheck.Name);
     }
 
     [Fact]

@@ -6,9 +6,13 @@
 *.esl binary
 *.bsa binary
 *.pex binary
+*.dll binary
 
 # Published mod folders are kept byte for byte as verified (sources and license in CRLF, see ModLayout)
 dist/** -text
+
+# Sources of the SKSE plugin: their digest is in the DLL and must not depend on the checkout
+src/QuestText/** text eol=lf
 
 # Shell scripts run under bash: LF on every checkout
 *.sh text eol=lf

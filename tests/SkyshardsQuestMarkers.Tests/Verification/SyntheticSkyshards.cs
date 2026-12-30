@@ -1,3 +1,4 @@
+using System.Text;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
@@ -8,6 +9,7 @@ using SkyshardsQuestMarkers.Mapping;
 using SkyshardsQuestMarkers.Papyrus;
 using SkyshardsQuestMarkers.Patching;
 using SkyshardsQuestMarkers.Plugins;
+using SkyshardsQuestMarkers.Skse;
 using SkyshardsQuestMarkers.Skyshards;
 using SkyshardsQuestMarkers.Tests.Papyrus;
 using SkyshardsQuestMarkers.Verification;
@@ -19,7 +21,8 @@ namespace SkyshardsQuestMarkers.Tests.Verification;
 /// in the real objective layout (0, one riddle per Skyshard at 10·n, 500, Whiterun's ANAM at 6), the Skyshard
 /// activator, the quest system global and one placed Skyshard per riddle, plus one mapping entry per riddle. The
 /// patch is built into a mod folder with the repository's script sources and compiled stand-ins declaring the same
-/// auto properties (<see cref="PexBuilder"/>): no Papyrus compiler is needed.
+/// auto properties (<see cref="PexBuilder"/>), and a stand-in of the SKSE plugin holding the digest of its sources: no
+/// compiler is needed.
 /// </summary>
 internal sealed class SyntheticSkyshards : IDisposable
 {
@@ -33,6 +36,9 @@ internal sealed class SyntheticSkyshards : IDisposable
         ModDirectory = Path.Combine(Root, "mod");
         Sources = ScriptSources.Of(Workspace.Locate());
         Compiled = WriteCompiledScripts(Path.Combine(Root, "pex"), Sources);
+        SkseSources = SksePluginSources.Of(Workspace.Locate());
+        SksePlugin = new SksePlugin(Path.Combine(Root, SksePlugin.FileName), "stand-in");
+        File.WriteAllText(SksePlugin.Path, $"MZ sources {SkseSources.Digest()}", Encoding.ASCII);
 
         var mod = new SkyrimMod(PluginContext.SkyshardsEsp, SkyrimRelease.SkyrimSE, 1.70f);
         mod.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
@@ -94,6 +100,11 @@ internal sealed class SyntheticSkyshards : IDisposable
     /// <summary>Compiled stand-ins of the shipped scripts, copied into the mod folder by <see cref="WritePatch"/>.</summary>
     public CompiledScripts Compiled { get; }
 
+    public SksePluginSources SkseSources { get; }
+
+    /// <summary>Stand-in of the shipped DLL, copied into the mod folder by <see cref="WritePatch"/>.</summary>
+    public SksePlugin SksePlugin { get; }
+
     public IGlobalGetter QuestSystem { get; }
 
     public IReadOnlyList<MappingEntry> Mapping { get; }
@@ -114,7 +125,7 @@ internal sealed class SyntheticSkyshards : IDisposable
 
     public static PscFile Source(ScriptSources sources, ShippedScript script) => PscFile.Parse(File.ReadAllText(sources.PathOf(script)));
 
-    /// <summary>Builds the mod folder as the build verb does — plugin, scripts, sources, license — after an optional alteration of the plugin.</summary>
+    /// <summary>Builds the mod folder as the build verb does — plugin, SKSE plugin, scripts, sources, license — after an optional alteration of the plugin.</summary>
     public void WritePatch(Action<SkyrimMod>? alter = null)
     {
         using var original = PluginContext.OpenOverlay(PluginContext.SkyshardsEsp, OriginalPath);
@@ -122,6 +133,7 @@ internal sealed class SyntheticSkyshards : IDisposable
         alter?.Invoke(patch);
         Directories.Recreate(ModDirectory);
         PatchWriter.Write(patch, PatchPath);
+        ModLayout.AddSksePlugin(ModDirectory, SksePlugin, SkseSources);
         ModLayout.AddScripts(ModDirectory, Compiled, Sources);
     }
 
@@ -139,7 +151,7 @@ internal sealed class SyntheticSkyshards : IDisposable
     public void DeleteFile(string relativePath) => File.Delete(ModLayout.PathIn(ModDirectory, relativePath));
 
     public VerificationReport Verify() =>
-        PatchVerifier.Verify(new VerificationInput(ModDirectory, new ModPath(PluginContext.SkyshardsEsp, OriginalPath), Settings, Mapping, Sources));
+        PatchVerifier.Verify(new VerificationInput(ModDirectory, new ModPath(PluginContext.SkyshardsEsp, OriginalPath), Settings, Mapping, Sources, SkseSources));
 
     public void Dispose() => Directory.Delete(Root, recursive: true);
 

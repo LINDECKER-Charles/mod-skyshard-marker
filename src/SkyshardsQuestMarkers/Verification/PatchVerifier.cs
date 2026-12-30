@@ -3,13 +3,15 @@ using Mutagen.Bethesda.Plugins;
 using SkyshardsQuestMarkers.Mapping;
 using SkyshardsQuestMarkers.Papyrus;
 using SkyshardsQuestMarkers.Patching;
+using SkyshardsQuestMarkers.Skse;
 
 namespace SkyshardsQuestMarkers.Verification;
 
-/// <param name="ModDirectory">Mod folder under test: the plugin, its scripts and their sources (<see cref="ModLayout"/>).</param>
+/// <param name="ModDirectory">Mod folder under test: the plugin, the SKSE plugin, the scripts and their sources (<see cref="ModLayout"/>).</param>
 /// <param name="Original">Skyshards plugin the patch was built from (working copy of the MO2 winner).</param>
 /// <param name="Sources">Repository sources the shipped scripts must come from.</param>
-internal sealed record VerificationInput(string ModDirectory, ModPath Original, PatchSettings Settings, IReadOnlyList<MappingEntry> Mapping, ScriptSources Sources)
+/// <param name="SkseSources">Repository sources the shipped SKSE plugin must come from.</param>
+internal sealed record VerificationInput(string ModDirectory, ModPath Original, PatchSettings Settings, IReadOnlyList<MappingEntry> Mapping, ScriptSources Sources, SksePluginSources SkseSources)
 {
     public string PatchPath => ModLayout.PathIn(ModDirectory, Workspace.PatchFileName);
 }
@@ -91,6 +93,7 @@ internal static class PatchVerifier
         checks.AddRange(markers.Checks);
         checks.Add(AddedQuestChecks.Run(input));
         checks.Add(ScriptChecks.Run(input));
+        checks.Add(SksePluginCheck.Run(input.ModDirectory, input.SkseSources));
         return new VerificationReport(files, checks, markers.Quests);
     }
 

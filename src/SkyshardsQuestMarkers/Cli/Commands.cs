@@ -9,6 +9,7 @@ using SkyshardsQuestMarkers.Papyrus;
 using SkyshardsQuestMarkers.Patching;
 using SkyshardsQuestMarkers.Plugins;
 using SkyshardsQuestMarkers.Setup;
+using SkyshardsQuestMarkers.Skse;
 using SkyshardsQuestMarkers.Skyshards;
 using SkyshardsQuestMarkers.Verification;
 
@@ -77,18 +78,19 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
     }
 
     /// <summary>
-    /// Steps 4 and 5, per base: generates the mod folder (plugin and scripts) from the mapping into work/, verifies it,
+    /// Steps 4 and 5, per base: generates the mod folder (plugin, SKSE plugin and scripts) from the mapping into work/, verifies it,
     /// then publishes it to dist/ and the report to docs/. A failed verification leaves both untouched.
     /// </summary>
-    /// <param name="recompile">Compile the scripts even when dist/ holds scripts built from the current sources.</param>
+    /// <param name="recompile">Compile the scripts, and take the DLL of the build script, even when dist/ holds files built from the current sources.</param>
     public int Build(bool recompile)
     {
         var prepared = Prepare(verbose: false);
         var inputs = LoadMappingInputs(prepared);
+        var sksePlugin = PrepareSksePlugin(recompile);
         var scripts = CompileScripts(prepared, recompile);
         foreach (var target in prepared.Bases)
         {
-            BuildPatch(prepared, inputs, scripts, target);
+            BuildPatch(prepared, inputs, sksePlugin, scripts, target);
         }
 
         return 0;
@@ -245,6 +247,15 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         Log.Ok($"-> {Relative(releaseDirectory)} ({string.Join(", ", archives.Select(a => a.FileName))}, {Path.GetFileName(checksums)})");
     }
 
+    /// <summary>Provides the shipped SKSE plugin once per run: every base ships the same DLL.</summary>
+    private SksePlugin PrepareSksePlugin(bool recompile)
+    {
+        Log.Step("Plugin SKSE");
+        var plugin = SksePlugin.Prepare(workspace, SkyshardsVariant.All.Select(v => workspace.For(v).DistDirectory), recompile);
+        Log.Ok($"{SksePlugin.FileName} : {plugin.Origin}");
+        return plugin;
+    }
+
     /// <summary>Provides the shipped scripts once per run: every base ships the same files.</summary>
     private CompiledScripts CompileScripts(PreparedEnvironment prepared, bool recompile)
     {
@@ -254,7 +265,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         return compiled;
     }
 
-    private void BuildPatch(PreparedEnvironment prepared, MappingInputs inputs, CompiledScripts scripts, SkyshardsBase target)
+    private void BuildPatch(PreparedEnvironment prepared, MappingInputs inputs, SksePlugin sksePlugin, CompiledScripts scripts, SkyshardsBase target)
     {
         using var context = Open(target, prepared);
         var mapping = BuildMapping(target, context, inputs, persist: true);
@@ -265,6 +276,7 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
         var patch = PatchBuilder.Build(context.Skyshards, mapping.Entries, settings);
         Directories.Recreate(paths.StagingDirectory);
         PatchWriter.Write(patch, paths.StagedPatchPath);
+        ModLayout.AddSksePlugin(paths.StagingDirectory, sksePlugin, SksePluginSources.Of(workspace));
         ModLayout.AddScripts(paths.StagingDirectory, scripts, ScriptSources.Of(workspace));
         Log.Info($"Masters        : {string.Join(", ", settings.Masters)}");
         Log.Info($"Header         : {settings.HeaderVersion.ToString("0.00", CultureInfo.InvariantCulture)}, flag ESL");
@@ -313,7 +325,8 @@ internal sealed class Commands(Workspace workspace, CliArguments arguments)
             new ModPath(PluginContext.SkyshardsEsp, target.Plugin.StagedPath),
             settings,
             mapping,
-            ScriptSources.Of(workspace)));
+            ScriptSources.Of(workspace),
+            SksePluginSources.Of(workspace)));
         var width = report.Checks.Max(c => c.Name.Length);
         foreach (var check in report.Checks)
         {
