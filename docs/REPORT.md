@@ -457,9 +457,8 @@ gagnant). Dernier dépôt : 1.3.0, le 30 décembre 2026.
   `deploy` ne réécrit pas (MO2 affiche donc encore la version 1.1.1).
 - Le mod est activé dans le profil `Default` et `SkyshardsQuestMarkers.esp` se charge après `Skyshards.esp`
   (constat en lecture : `modlist.txt`, `plugins.txt` et `loadorder.txt` identiques avant et après).
-- Dossier `<mods>\Skyshards Quest Markers - TEST traduction\`, nouveau et non activé : le `Skyshards.esp` de « Tweaks and
-  ESLed » marqué par `tools/quest-text/mock_translation.py`, pour le point 9 des tests en jeu. À supprimer ensuite ; tant
-  qu'il est activé, il est le `Skyshards.esp` gagnant : ne pas relancer `build` ni `package`.
+- Le dossier `<mods>\Skyshards Quest Markers - TEST traduction\` (le `Skyshards.esp` de « Tweaks and ESLed » marqué par
+  `tools/quest-text/mock_translation.py`), créé pour le test en jeu des textes, a été supprimé après ce test.
 
 ## Archives de release
 
@@ -533,6 +532,13 @@ quête démarre au premier Skyshard absorbé, Whiterun commence avec 17 objectif
 hold à dépasser la limite à elle seule, d'un marqueur, jusqu'à la deuxième absorption. The Reach et The Rift
 commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 
+## Testé en jeu
+
+- **Textes (1.3.0), le 30 décembre 2026**, par le mainteneur : Skyrim 1.7.104, SKSE 2.3.1, variante `esl`, avec un
+  `Skyshards.esp` marqué par `tools/quest-text/mock_translation.py`. Les textes marqués s'affichent.
+  `SkyshardsQuestMarkers.log` : 252 textes repris sur 252 dans les 9 quêtes, fonction du journal détournée, entrée de
+  l'étape 30 de Haafingar remplacée. `skse64.log` : DLL chargée sans erreur.
+
 ## Reste à tester en jeu
 
 À faire par le mainteneur, avec la variante `esl` déjà déposée et activée dans le profil `Default`.
@@ -550,9 +556,9 @@ commencent à 14. La limite vaut pour l'ensemble des quêtes suivies.
 6. Les 15 lignes en confiance moyenne, puis les 2 énigmes *plausibles* : le marqueur tombe au lieu décrit.
 7. Whiterun : comportement de la boussole avec 17 marqueurs.
 8. Captures d'écran pour Nexus (`docs/nexus/screenshots.md`).
-9. Textes (1.3.0) : avec un `Skyshards.esp` marqué par `tools/quest-text/mock_translation.py`, le titre, les énigmes et
-   les entrées du journal d'une quête de hold commencent par `[TEST é]`, et `SkyshardsQuestMarkers.log` compte 252 textes
-   repris. Avec le `Skyshards.esp` anglais : 0 texte repris, fonction du journal non détournée.
+9. Textes (1.3.0), cas non couverts par le test ci-dessus : avec le `Skyshards.esp` anglais, 0 texte repris et fonction du
+   journal non détournée (`SkyshardsQuestMarkers.log`) ; une vraie traduction ; la variante `original` ; une version du
+   jeu autre que la 1.7.104, dont la 1.5.97.
    Sans chercher de Skyshard, sur une partie à ne pas sauvegarder : `startquest DMN_SkyshardsSkyrimWinterhold`, puis
    `setstage DMN_SkyshardsSkyrimWinterhold 10` et `setobjectivedisplayed DMN_SkyshardsSkyrimWinterhold 10 1`.
 
